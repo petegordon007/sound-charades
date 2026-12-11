@@ -8,23 +8,23 @@ Sound Charades is a pass-and-play party game for one phone: a player sees a secr
 
 **Rules for version 1**
 
-1. Split into two teams (3 to 10 players).
+1. Split into 2 to 6 teams. A team can be just one person: then everyone else guesses, and only the player making the sound scores.
 2. On your turn, pick a difficulty: Easy (1 point), Medium (2) or Hard (3).
 3. The app shows a prompt only you can see, such as "monkey" or "roller coaster".
 4. Make the sound. No words, no letters, no miming.
 5. Your team has 60 seconds. Tap **Got it** to score, or **Skip** to draw a new prompt at the same level.
-6. Pass the phone to the other team. A round is one turn for each team, so both teams always get the same number of turns.
+6. Pass the phone to the next team. A round is one turn for each team, so every team gets the same number of turns.
 7. Before the game, choose how it ends:
-   - **Target score:** after each round, if a team has reached the target, the team with more points wins.
-   - **Fixed rounds:** after the last round (for example round 5), the team with more points wins.
+   - **Target score:** after each round, if a team has reached the target, the team with the most points wins.
+   - **Fixed rounds:** after the last round (for example round 5), the team with the most points wins.
 
-   Either way, if the scores are level, play a tie-break round.
+   Either way, if two or more teams share the top score, those teams play a tie-break round.
 
 **Scope**
 
 | In version 1 | Later |
 | --- | --- |
-| Two teams on one device | Online play, each person on their own phone |
+| 2 to 6 teams on one device | Online play, each person on their own phone |
 | 3 difficulty levels, about 150 prompts | Custom decks you write yourself |
 | 60-second timer, Got it and Skip | Record the sound and play it back for laughs |
 | Scoreboard and winner screen | Categories (animals, machines, actions) |
@@ -95,12 +95,13 @@ Phases 0 to 3 are the heart of the project; aim for one or two short sessions ea
 Build in this order. Each step leaves the game playable and gets its own commit.
 
 0. Create the `phase-3-teams-scoring` branch.
-1. **Two teams and turn rotation.** "Pass to Team Red" (or Blue) in the team's colour. The result screen shows this turn's points and both team totals, then **Next turn**. The teams are Red and Blue until step 4.
-2. **Pick level.** After **I'm ready**, three cards: Easy 1, Medium 2, Hard 3. Skip draws from the same level, and prompts don't repeat within a game. Add about 6 medium and 6 hard prompts to test with.
-3. **Equal turns and the winner.** Check for a winner only at the end of a round, after the second team's turn. If a team has reached the target, the higher score wins and the winner screen shows both scores and **Play again**. Until step 6 exists, a draw shows "It's a draw".
-4. **Team setup screen.** Team names (default Red and Blue) and target score (10, 15 or 20; default 15). **Play again** returns here with the names kept.
-5. **Fixed rounds option.** On the setup screen, players choose how the game ends: **Target score** (the default) or **Fixed rounds** (3, 5 or 7; default 5). In fixed rounds the screens show "Round 2 of 5", and after the last round the team with more points wins.
-6. **Tie-break round.** Replaces the draw from step 3, in both game modes. The rules aren't decided yet, so plan this step in detail before building it.
+1. **Two teams and turn rotation.** (Done.) "Pass to Team Red" (or Blue) in the team's colour. The result screen shows this turn's points and both team totals, then **Next turn**. The teams are Red and Blue until step 5.
+2. **Any number of teams (2 to 6).** Six team colours as CSS variables: red, blue, yellow, purple, orange and pink (no green: it looks too like the lime action colour). The scoreboard builds one row per team from the state. The Pass screen shows just the name ("Pass the phone to Red"), so a one-person team reads well. Default names are the colour names. Test by temporarily starting a game with 4 teams.
+3. **Pick level.** After **I'm ready**, three cards: Easy 1, Medium 2, Hard 3. Skip draws from the same level. Prompts already don't repeat within a game (done in step 1). Add about 6 medium and 6 hard prompts to test with.
+4. **Equal turns and the winner.** Check for a winner only at the end of a round, after the last team's turn. If a team has reached the target, the team with the most points wins, and the winner screen shows every team's score and **Play again**. Until step 7 exists, a shared top score shows "It's a draw".
+5. **Team setup screen.** Starts with 2 teams; **+ Add team** up to 6 and **×** to remove one, down to 2. Each name box is in its team's colour. Target score: 10, 15 or 20 (default 15). **Play again** returns here with the teams kept.
+6. **Fixed rounds option.** On the setup screen, players choose how the game ends: **Target score** (the default) or **Fixed rounds** (3, 5 or 7; default 5). In fixed rounds the screens show "Round 2 of 5", and after the last round the team with the most points wins. The setup screen shows roughly how long the game will take, since a round is one turn per team (5 rounds with 6 teams is about 30 minutes).
+7. **Tie-break round.** Replaces the draw from step 4, in both game modes. Only the teams that share the top score play it. The rules aren't decided yet, so plan this step in detail before building it.
 
 Decided for Phase 3: the timer stays at 60 seconds (the setting moves to Phase 5), the app opens on Team setup (Home moves to Phase 5), and a refresh starts a new game (saving comes later).
 
@@ -116,8 +117,8 @@ The game needs seven screens, and three of them (Pass, Act and Scoreboard) decid
 | Screen | What's on it | Design note |
 | --- | --- | --- |
 | Home | Title, Play, How to play, Settings | Sets the playful tone |
-| Team setup | Team names; game length: target score or fixed rounds | Sensible defaults; one tap to start |
-| Pass | "Pass to Team Red", big I'm ready button | Hides the prompt until the right player holds the phone |
+| Team setup | 2 to 6 teams with names; game length: target score or fixed rounds | Sensible defaults; one tap to start |
+| Pass | "Pass the phone to Red", big I'm ready button | Hides the prompt until the right player holds the phone |
 | Pick level | Three big cards: Easy 1, Medium 2, Hard 3 | Colour-coded by difficulty |
 | Act | Prompt in huge text, countdown ring, Got it, Skip | Readable at arm's length; buttons reachable with one thumb |
 | Turn result | Points this turn, Next turn | Quick celebration, then move on |
