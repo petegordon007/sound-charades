@@ -1,5 +1,18 @@
 {
-  "easy": [],
+  "easy": [
+    "monkey",
+    "train",
+    "doorbell",
+    "cow",
+    "rooster",
+    "police siren",
+    "dog barking",
+    "rain",
+    "ambulance",
+    "duck",
+    "car horn",
+    "sneeze"
+  ],
   "medium": [],
   "hard": []
 }
