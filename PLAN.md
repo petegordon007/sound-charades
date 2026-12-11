@@ -46,14 +46,13 @@ Confirmed:
 
 ## How to learn with AI
 
-Use every feature as one lap of the same six-step loop, and never accept code you cannot explain back.
+Use every feature as one lap of the same five-step loop, and never accept code you cannot explain back.
 
 1. **Describe** the feature in plain words: what the player sees and does.
 2. **Plan first.** Ask Claude Code for a plan before any code (or switch on plan mode). Question the plan, then approve it.
 3. **Build small.** One feature per session, a few files at a time.
 4. **Read and run.** Ask "explain what you changed and why", then test it in your browser yourself.
 5. **Commit.** When it works, save it with git so you can always go back.
-6. **Reflect.** Add two lines to a LEARNING.md file: what you built and one thing you learned.
 
 Three ways to use Claude, and when:
 
@@ -120,7 +119,6 @@ Keep the game rules in one file with no screen code, so the logic stays simple t
 ```
 sound-charades/
   CLAUDE.md          instructions Claude Code reads every session
-  LEARNING.md        your notes on what you learned
   index.html         the page and all screens
   css/styles.css     design tokens and layout
   js/main.js         starts the app, switches screens
