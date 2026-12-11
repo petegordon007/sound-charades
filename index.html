@@ -12,12 +12,12 @@
 <body>
   <main id="app">
 
-    <!-- Screen 1: hand the phone over (phase "ready") -->
-    <section id="screen-ready" class="screen">
+    <!-- Screen 1: hand the phone to the next team (phase "pass") -->
+    <section id="screen-pass" class="screen">
       <p class="label">Sound Charades</p>
 
       <div class="screen-middle">
-        <div class="wave" aria-hidden="true">
+        <div class="wave wave-team" aria-hidden="true">
           <span style="height: 30px"></span>
           <span style="height: 64px"></span>
           <span style="height: 104px"></span>
@@ -28,8 +28,8 @@
           <span style="height: 76px"></span>
           <span style="height: 24px"></span>
         </div>
-        <p class="label">Pass the phone to the player</p>
-        <h1>Your turn</h1>
+        <p class="label">Pass the phone to</p>
+        <h1 class="team-name">Team <span id="pass-team-name">Red</span></h1>
         <p class="soft">Everyone else, look away</p>
       </div>
 
@@ -69,12 +69,25 @@
     <!-- Screen 3: the turn is over (phase "turnEnd") -->
     <section id="screen-turn-end" class="screen" hidden>
       <div class="result">
-        <p class="label">Time's up</p>
+        <p class="label">Time's up · <span id="result-team-name" class="team-name">Red</span></p>
         <h1><span id="result-points" class="accent">+0</span> <span id="result-unit">points</span></h1>
         <p id="result-detail" class="soft">0 guessed · 0 skipped</p>
       </div>
 
-      <button id="play-again-button" class="button button-action">Play again</button>
+      <!-- Both team totals. Each row has its own team colour. -->
+      <div class="scoreboard">
+        <p class="label">Scores</p>
+        <div class="score-row team-red">
+          <span id="score-name-0" class="score-name team-name">Red</span>
+          <span id="score-value-0" class="score-value">0</span>
+        </div>
+        <div class="score-row team-blue">
+          <span id="score-name-1" class="score-name team-name">Blue</span>
+          <span id="score-value-1" class="score-value">0</span>
+        </div>
+      </div>
+
+      <button id="next-turn-button" class="button button-action">Next turn</button>
     </section>
 
   </main>

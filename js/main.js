@@ -1,18 +1,18 @@
 // Connects the page (DOM) to the game rules in game.js.
 
 import {
-  createTurn,
+  createGame,
   startTurn,
   gotIt,
   skip,
   setSecondsLeft,
   endTurn,
+  nextTurn,
   TURN_SECONDS,
 } from './game.js';
 import { startTimer } from './timer.js';
 import { render } from './ui.js';
 
-let deck = [];   // the easy prompts, once loaded
 let state;       // the current game state
 
 // The one place the state changes: save the new state, then redraw.
@@ -22,7 +22,7 @@ function update(newState) {
 }
 
 function handleStart() {
-  if (state.phase !== 'ready') return; // ignore a second tap
+  if (state.phase !== 'pass') return; // ignore a second tap
   update(startTurn(state));
   startTimer(
     TURN_SECONDS,
@@ -39,17 +39,16 @@ function handleSkip() {
   update(skip(state));
 }
 
-function handlePlayAgain() {
-  update(createTurn(deck));
+function handleNextTurn() {
+  update(nextTurn(state));
 }
 
 // Load the prompts, show the first screen, then start listening for taps.
 const response = await fetch('data/prompts.json');
 const prompts = await response.json();
-deck = prompts.easy;
-update(createTurn(deck));
+update(createGame(prompts.easy));
 
 document.getElementById('start-button').addEventListener('click', handleStart);
 document.getElementById('got-it-button').addEventListener('click', handleGotIt);
 document.getElementById('skip-button').addEventListener('click', handleSkip);
-document.getElementById('play-again-button').addEventListener('click', handlePlayAgain);
+document.getElementById('next-turn-button').addEventListener('click', handleNextTurn);
