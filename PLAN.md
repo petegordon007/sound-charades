@@ -13,8 +13,12 @@ Sound Charades is a pass-and-play party game for one phone: a player sees a secr
 3. The app shows a prompt only you can see, such as "monkey" or "roller coaster".
 4. Make the sound. No words, no letters, no miming.
 5. Your team has 60 seconds. Tap **Got it** to score, or **Skip** to draw a new prompt at the same level.
-6. Pass the phone to the other team. Both teams always get the same number of turns.
-7. After each round (one turn per team), if a team has reached the target score, the team with more points wins. If the scores are level, play a tie-break round.
+6. Pass the phone to the other team. A round is one turn for each team, so both teams always get the same number of turns.
+7. Before the game, choose how it ends:
+   - **Target score:** after each round, if a team has reached the target, the team with more points wins.
+   - **Fixed rounds:** after the last round (for example round 5), the team with more points wins.
+
+   Either way, if the scores are level, play a tie-break round.
 
 **Scope**
 
@@ -93,9 +97,10 @@ Build in this order. Each step leaves the game playable and gets its own commit.
 0. Create the `phase-3-teams-scoring` branch.
 1. **Two teams and turn rotation.** "Pass to Team Red" (or Blue) in the team's colour. The result screen shows this turn's points and both team totals, then **Next turn**. The teams are Red and Blue until step 4.
 2. **Pick level.** After **I'm ready**, three cards: Easy 1, Medium 2, Hard 3. Skip draws from the same level, and prompts don't repeat within a game. Add about 6 medium and 6 hard prompts to test with.
-3. **Equal turns and the winner.** Check for a winner only at the end of a round, after the second team's turn. If a team has reached the target, the higher score wins and the winner screen shows both scores and **Play again**. Until step 5 exists, a draw shows "It's a draw".
+3. **Equal turns and the winner.** Check for a winner only at the end of a round, after the second team's turn. If a team has reached the target, the higher score wins and the winner screen shows both scores and **Play again**. Until step 6 exists, a draw shows "It's a draw".
 4. **Team setup screen.** Team names (default Red and Blue) and target score (10, 15 or 20; default 15). **Play again** returns here with the names kept.
-5. **Tie-break round.** Replaces the draw from step 3. The rules aren't decided yet, so plan this step in detail before building it.
+5. **Fixed rounds option.** On the setup screen, players choose how the game ends: **Target score** (the default) or **Fixed rounds** (3, 5 or 7; default 5). In fixed rounds the screens show "Round 2 of 5", and after the last round the team with more points wins.
+6. **Tie-break round.** Replaces the draw from step 3, in both game modes. The rules aren't decided yet, so plan this step in detail before building it.
 
 Decided for Phase 3: the timer stays at 60 seconds (the setting moves to Phase 5), the app opens on Team setup (Home moves to Phase 5), and a refresh starts a new game (saving comes later).
 
@@ -111,7 +116,7 @@ The game needs seven screens, and three of them (Pass, Act and Scoreboard) decid
 | Screen | What's on it | Design note |
 | --- | --- | --- |
 | Home | Title, Play, How to play, Settings | Sets the playful tone |
-| Team setup | Team names, target score | Sensible defaults; one tap to start |
+| Team setup | Team names; game length: target score or fixed rounds | Sensible defaults; one tap to start |
 | Pass | "Pass to Team Red", big I'm ready button | Hides the prompt until the right player holds the phone |
 | Pick level | Three big cards: Easy 1, Medium 2, Hard 3 | Colour-coded by difficulty |
 | Act | Prompt in huge text, countdown ring, Got it, Skip | Readable at arm's length; buttons reachable with one thumb |

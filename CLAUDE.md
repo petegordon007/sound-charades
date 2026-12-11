@@ -2,8 +2,8 @@ Sound Charades
 
 A pass-and-play party game in the phone browser. A player makes the sound
 of a secret prompt (no words, no miming) and their team guesses before
-the timer runs out. Two teams, three difficulty levels, first to the
-target score wins.
+the timer runs out. Two teams, three difficulty levels. The game ends
+at a target score or after a fixed number of rounds, chosen at setup.
 Project plan
 
 The full plan is in PLAN.md: rules, screens, folder structure and
