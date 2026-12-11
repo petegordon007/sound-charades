@@ -13,7 +13,8 @@ Sound Charades is a pass-and-play party game for one phone: a player sees a secr
 3. The app shows a prompt only you can see, such as "monkey" or "roller coaster".
 4. Make the sound. No words, no letters, no miming.
 5. Your team has 60 seconds. Tap **Got it** to score, or **Skip** to draw a new prompt at the same level.
-6. Pass the phone to the other team. First team to the target score wins.
+6. Pass the phone to the other team. Both teams always get the same number of turns.
+7. After each round (one turn per team), if a team has reached the target score, the team with more points wins. If the scores are level, play a tie-break round.
 
 **Scope**
 
@@ -80,10 +81,28 @@ Seven phases take you from an empty folder to a game you can share; each one end
 | 2. Core turn | Prompt card, 60-second timer, Got it and Skip | HTML, CSS, JavaScript events, timers | One player can play one full turn |
 | 3. Teams and scoring | Setup screen, turn rotation, scoreboard, winner | Game state, data structures | A whole game runs start to finish |
 | 4. Content | About 150 prompts in 3 levels | Using AI to generate and check content | Every prompt has been read by you |
-| 5. Polish | Sounds, animations, vibration, settings, accessibility | Debugging, testing on a real phone | Friends play without asking how |
+| 5. Polish | Home screen, sounds, animations, vibration, settings, accessibility | Debugging, testing on a real phone | Friends play without asking how |
 | 6. Ship | Live on GitHub Pages, fixes from a playtest | Deploying, using feedback | You've sent the link to players |
 
 Phases 0 to 3 are the heart of the project; aim for one or two short sessions each.
+
+### Phase 3 steps
+
+Build in this order. Each step leaves the game playable and gets its own commit.
+
+0. Create the `phase-3-teams-scoring` branch.
+1. **Two teams and turn rotation.** "Pass to Team Red" (or Blue) in the team's colour. The result screen shows this turn's points and both team totals, then **Next turn**. The teams are Red and Blue until step 4.
+2. **Pick level.** After **I'm ready**, three cards: Easy 1, Medium 2, Hard 3. Skip draws from the same level, and prompts don't repeat within a game. Add about 6 medium and 6 hard prompts to test with.
+3. **Equal turns and the winner.** Check for a winner only at the end of a round, after the second team's turn. If a team has reached the target, the higher score wins and the winner screen shows both scores and **Play again**. Until step 5 exists, a draw shows "It's a draw".
+4. **Team setup screen.** Team names (default Red and Blue) and target score (10, 15 or 20; default 15). **Play again** returns here with the names kept.
+5. **Tie-break round.** Replaces the draw from step 3. The rules aren't decided yet, so plan this step in detail before building it.
+
+Decided for Phase 3: the timer stays at 60 seconds (the setting moves to Phase 5), the app opens on Team setup (Home moves to Phase 5), and a refresh starts a new game (saving comes later).
+
+### Phase 5 steps (so far)
+
+- **Home screen:** title, Play, How to play, Settings.
+- **Timer length** as a setting, instead of on the Team setup screen.
 
 ## UI design plan
 
@@ -92,7 +111,7 @@ The game needs seven screens, and three of them (Pass, Act and Scoreboard) decid
 | Screen | What's on it | Design note |
 | --- | --- | --- |
 | Home | Title, Play, How to play, Settings | Sets the playful tone |
-| Team setup | Team names, target score, timer length | Sensible defaults; one tap to start |
+| Team setup | Team names, target score | Sensible defaults; one tap to start |
 | Pass | "Pass to Team Red", big I'm ready button | Hides the prompt until the right player holds the phone |
 | Pick level | Three big cards: Easy 1, Medium 2, Hard 3 | Colour-coded by difficulty |
 | Act | Prompt in huge text, countdown ring, Got it, Skip | Readable at arm's length; buttons reachable with one thumb |
