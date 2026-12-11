@@ -1,0 +1,250 @@
+# Sound Charades: project plan
+
+Dec 11, 2026
+
+## The game
+
+Sound Charades is a pass-and-play party game for one phone: a player sees a secret prompt, makes the sound of it, and their team guesses before the timer runs out. It is inspired by [Soundiculous](https://gamelygames.com/products/soundiculous) (3 to 10 players, ages 8+, easy/medium/hard sounds), but the name, prompts and look are our own.
+
+**Rules for version 1**
+
+1. Split into two teams (3 to 10 players).
+2. On your turn, pick a difficulty: Easy (1 point), Medium (2) or Hard (3).
+3. The app shows a prompt only you can see, such as "monkey" or "roller coaster".
+4. Make the sound. No words, no letters, no miming.
+5. Your team has 60 seconds. Tap **Got it** to score, or **Skip** to draw a new prompt at the same level.
+6. Pass the phone to the other team. First team to the target score wins.
+
+**Scope**
+
+| In version 1 | Later |
+| --- | --- |
+| Two teams on one device | Online play, each person on their own phone |
+| 3 difficulty levels, about 150 prompts | Custom decks you write yourself |
+| 60-second timer, Got it and Skip | Record the sound and play it back for laughs |
+| Scoreboard and winner screen | Categories (animals, machines, actions) |
+| Works in a phone browser | Installable app (PWA) |
+
+## Decisions and assumptions
+
+Build it as a plain web page that runs in a phone browser: nothing to install, easy to share, and every line of code is readable while you learn.
+
+| Decision | Choice | Why |
+| --- | --- | --- |
+| Platform | Web app in the phone browser, portrait | No app store; test on any device |
+| Language | Plain HTML, CSS and JavaScript | No framework hiding what happens; easy to read |
+| Play mode | Pass-and-play on one device | No server needed; online play is a big later jump |
+| Prompts | A JSON file in the project | Easy to edit and to grow with AI help |
+| Saving | Browser localStorage | Remembers settings and a game in progress |
+| Version control | Git and GitHub from day one | Lets you undo anything Claude Code changes |
+| Hosting | GitHub Pages (free) | One link to share with players |
+
+Confirmed:
+
+- **Audience: family and friends.** Prompts must suit mixed ages, from 8 up to grandparents. They should be safe to act out in front of anyone, with lots of silly ones.
+- **One shared phone.** Online play is out of scope, so the game needs no server or accounts.
+
+## How to learn with AI
+
+Use every feature as one lap of the same six-step loop, and never accept code you cannot explain back.
+
+1. **Describe** the feature in plain words: what the player sees and does.
+2. **Plan first.** Ask Claude Code for a plan before any code (or switch on plan mode). Question the plan, then approve it.
+3. **Build small.** One feature per session, a few files at a time.
+4. **Read and run.** Ask "explain what you changed and why", then test it in your browser yourself.
+5. **Commit.** When it works, save it with git so you can always go back.
+6. **Reflect.** Add two lines to a LEARNING.md file: what you built and one thing you learned.
+
+Three ways to use Claude, and when:
+
+| Role | Ask it to | Use it when |
+| --- | --- | --- |
+| Tutor | Explain a concept, quiz you, compare two approaches | Something new or confusing appears |
+| Pair programmer | Plan and write code with you | Building a feature |
+| Reviewer | Check code you wrote yourself | You want to practise and get feedback |
+
+Habits that speed up learning:
+
+- Keep CLAUDE.md up to date: Claude Code reads it at the start of every session.
+- Start a fresh session (`/clear`) for each new feature so old context doesn't confuse it.
+- Break things on purpose, then fix them with Claude's help: debugging teaches the most.
+- Every few features, write a small piece yourself first, then ask for a review.
+
+## Roadmap
+
+Seven phases take you from an empty folder to a game you can share; each one ends with something you can play or show.
+
+| Phase | What you build | What you learn | Done when |
+| --- | --- | --- | --- |
+| 0. Setup | Project folder, git, CLAUDE.md, a hello page | Claude Code basics, git commits | The page opens in your browser |
+| 1. Design | Sketches, then mockups of the key screens | Prompting for design, iterating on visuals | You've picked one visual direction |
+| 2. Core turn | Prompt card, 60-second timer, Got it and Skip | HTML, CSS, JavaScript events, timers | One player can play one full turn |
+| 3. Teams and scoring | Setup screen, turn rotation, scoreboard, winner | Game state, data structures | A whole game runs start to finish |
+| 4. Content | About 150 prompts in 3 levels | Using AI to generate and check content | Every prompt has been read by you |
+| 5. Polish | Sounds, animations, vibration, settings, accessibility | Debugging, testing on a real phone | Friends play without asking how |
+| 6. Ship | Live on GitHub Pages, fixes from a playtest | Deploying, using feedback | You've sent the link to players |
+
+Phases 0 to 3 are the heart of the project; aim for one or two short sessions each.
+
+## UI design plan
+
+The game needs seven screens, and three of them (Pass, Act and Scoreboard) decide whether it feels fun, so design those first.
+
+| Screen | What's on it | Design note |
+| --- | --- | --- |
+| Home | Title, Play, How to play, Settings | Sets the playful tone |
+| Team setup | Team names, target score, timer length | Sensible defaults; one tap to start |
+| Pass | "Pass to Team Red", big I'm ready button | Hides the prompt until the right player holds the phone |
+| Pick level | Three big cards: Easy 1, Medium 2, Hard 3 | Colour-coded by difficulty |
+| Act | Prompt in huge text, countdown ring, Got it, Skip | Readable at arm's length; buttons reachable with one thumb |
+| Turn result | Points this turn, Next turn | Quick celebration, then move on |
+| Scoreboard and winner | Team scores, winner banner, Play again | Big moment: confetti or a sound |
+
+**Style direction**
+
+- Playful and bold: chunky rounded headings, a sound-wave motif, one colour per team.
+- Big tap targets (at least 48 px) and high contrast for a noisy, dim living room.
+- Portrait, one-handed, no reading needed mid-turn.
+
+**Design process**
+
+1. Sketch the three key screens on paper (5 minutes, no detail).
+2. Ask Claude for two or three visual directions as mockups and compare them side by side.
+3. Pick one and turn it into design tokens: colours, fonts and spacing as CSS variables.
+4. Build the screens using only those tokens, so the look stays consistent.
+
+## Technical plan
+
+Keep the game rules in one file with no screen code, so the logic stays simple to read, test and change.
+
+```
+sound-charades/
+  CLAUDE.md          instructions Claude Code reads every session
+  LEARNING.md        your notes on what you learned
+  index.html         the page and all screens
+  css/styles.css     design tokens and layout
+  js/main.js         starts the app, switches screens
+  js/game.js         rules and game state (no screen code)
+  js/timer.js        the countdown
+  js/ui.js           draws each screen from the state
+  data/prompts.json  the prompt deck
+```
+
+The game moves through a fixed cycle of phases: `setup → pass → pick → acting → turnEnd → pass … → gameOver`. One state object holds everything:
+
+```json
+{
+  "phase": "acting",
+  "teams": [{ "name": "Red", "score": 4 }, { "name": "Blue", "score": 6 }],
+  "currentTeam": 0,
+  "targetScore": 15,
+  "prompt": { "text": "roller coaster", "level": "medium" },
+  "secondsLeft": 42
+}
+```
+
+Prompts are stored by level:
+
+```json
+{ "easy": ["monkey", "train"], "medium": ["roller coaster"], "hard": ["scuba diving"] }
+```
+
+Useful browser features for later phases:
+
+- **Wake Lock** keeps the screen on during a turn.
+- **Vibration** buzzes the phone when time is nearly up.
+- **localStorage** lets a game resume after a refresh.
+- Time the countdown from the clock (`Date.now()`), not by counting ticks, so it stays accurate.
+
+To test on your phone, run a small local server on your computer and open its address on the same Wi-Fi; Claude Code can set this up in one step.
+
+## Starter kit
+
+Export this plan as Markdown and save it as PLAN.md in an empty project folder. Put this CLAUDE.md beside it, open Claude Code there, and work through the five prompts in order.
+
+```markdown
+# Sound Charades
+
+A pass-and-play party game in the phone browser. A player makes the sound
+of a secret prompt (no words, no miming) and their team guesses before
+the timer runs out. Two teams, three difficulty levels, first to the
+target score wins.
+
+## Project plan
+The full plan is in PLAN.md: rules, screens, folder structure and
+roadmap. Read the relevant section before starting a new phase.
+
+## About me
+I'm learning to build software with AI. When you use a concept for the
+first time, explain it in one or two sentences. Prefer simple, readable
+code over clever code.
+
+## Tech
+- Plain HTML, CSS and JavaScript (ES modules). No frameworks or build
+  tools unless I ask.
+- Game rules and state live in js/game.js with no DOM code.
+- Prompts live in data/prompts.json.
+- Colours, fonts and spacing are CSS variables in css/styles.css.
+
+## How we work
+- For anything bigger than a small fix, show me a plan and wait for my OK.
+- One feature at a time; keep changes small.
+- After a change, tell me exactly how to test it in the browser.
+- When a feature works, suggest a git commit message.
+- Mobile-first, portrait, tap targets at least 48px.
+```
+
+**Prompt 1: set up**
+
+```
+Read CLAUDE.md and PLAN.md. Create the folder structure from the
+Technical plan section of PLAN.md, with a
+placeholder index.html that says "Sound Charades". Initialise git and make
+the first commit. Explain each file you create in one line.
+```
+
+**Prompt 2: plan the core turn**
+
+```
+Don't write code yet. Plan the core turn: show a random easy prompt, a
+60-second countdown, and Got it / Skip buttons that update a score. List
+the steps and the files each step changes.
+```
+
+**Prompt 3: build one step**
+
+```
+Do step 1 only. Then explain the code to me as if I'm new to JavaScript,
+and tell me how to test it.
+```
+
+**Prompt 4: check understanding**
+
+```
+Quiz me with three short questions about the code you just wrote. Wait
+for my answers before telling me if I'm right.
+```
+
+**Prompt 5: review your own code**
+
+```
+I changed the timer colour myself so it turns red under 10 seconds.
+Review my change: what works, what you'd improve, and why.
+```
+
+## Learning checklist
+
+Tick each skill off when you can explain it to someone else without Claude's help.
+
+- [ ] Ask Claude Code for a plan and change it before approving
+- [ ] Commit with git, and undo a change you don't like
+- [ ] Explain how index.html, styles.css and main.js work together
+- [ ] Lay out a screen with CSS flexbox and CSS variables
+- [ ] Respond to a button tap with a JavaScript event listener
+- [ ] Describe the game's state object and how a turn changes it
+- [ ] Load data from a JSON file
+- [ ] Find a bug with the browser's developer tools
+- [ ] Save and reload data with localStorage
+- [ ] Put the game online with GitHub Pages
+
+Next step: run Prompt 1. When you're ready for Phase 1, ask for mockups of the Pass, Act and Scoreboard screens.
