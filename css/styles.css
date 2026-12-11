@@ -1,0 +1,16 @@
+/* Design tokens: change these to restyle the whole game. */
+:root {
+  --color-bg: #fffaf0;
+  --color-text: #222222;
+  --font-body: system-ui, sans-serif;
+  --space-m: 16px;
+  --tap-min: 48px;
+}
+
+body {
+  margin: 0;
+  padding: var(--space-m);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+}
