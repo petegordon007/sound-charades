@@ -2,9 +2,6 @@
 
 import { TURN_SECONDS } from './game.js';
 
-// The CSS class that colours things for each team, by team index.
-const TEAM_CLASSES = ['team-red', 'team-blue'];
-
 // Find the parts of the page we update, once, when the file loads.
 const app = document.getElementById('app');
 const screens = {
@@ -21,14 +18,7 @@ const resultTeamName = document.getElementById('result-team-name');
 const resultPoints = document.getElementById('result-points');
 const resultUnit = document.getElementById('result-unit');
 const resultDetail = document.getElementById('result-detail');
-const scoreNames = [
-  document.getElementById('score-name-0'),
-  document.getElementById('score-name-1'),
-];
-const scoreValues = [
-  document.getElementById('score-value-0'),
-  document.getElementById('score-value-1'),
-];
+const scoreboardRows = document.getElementById('scoreboard-rows');
 
 // The ring's full length is its circumference: 2 × π × radius (116).
 // Drawing a dash that long, then sliding it along, makes the ring shrink.
@@ -45,8 +35,8 @@ export function render(state) {
     screens[phase].hidden = phase !== state.phase;
   }
 
-  // Colour the screens in the current team's colour.
-  app.className = TEAM_CLASSES[state.currentTeam];
+  // Colour the screens in the current team's colour, e.g. "team-red".
+  app.className = 'team-' + team.color;
 
   // Pass screen
   passTeamName.textContent = team.name;
@@ -65,8 +55,35 @@ export function render(state) {
   resultPoints.textContent = '+' + turn.score;
   resultUnit.textContent = turn.score === 1 ? 'point' : 'points';
   resultDetail.textContent = `${turn.guessed} guessed · ${turn.skipped} skipped`;
-  state.teams.forEach((t, index) => {
-    scoreNames[index].textContent = t.name;
-    scoreValues[index].textContent = t.score;
+
+  // Only rebuild the scoreboard when it's on screen, not on every timer tick.
+  if (state.phase === 'turnEnd') {
+    drawScoreboard(state.teams);
+  }
+}
+
+// Make one row per team and put them in the scoreboard, replacing old rows.
+// Each row looks like:
+//   <div class="score-row team-red">
+//     <span class="score-name team-name">Red</span>
+//     <span class="score-value">4</span>
+//   </div>
+function drawScoreboard(teams) {
+  const rows = teams.map((team) => {
+    const row = document.createElement('div');
+    row.className = 'score-row team-' + team.color;
+
+    const name = document.createElement('span');
+    name.className = 'score-name team-name';
+    name.textContent = team.name;
+
+    const value = document.createElement('span');
+    value.className = 'score-value';
+    value.textContent = team.score;
+
+    row.append(name, value);
+    return row;
   });
+
+  scoreboardRows.replaceChildren(...rows);
 }

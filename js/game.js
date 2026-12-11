@@ -7,7 +7,7 @@
 //   'pass'    → hand the phone to the next team's player
 //   'acting'  → the timer is running; Got it / Skip
 //   'turnEnd' → show this turn's points and both team scores
-// then back to 'pass' for the other team.
+// then back to 'pass' for the next team.
 
 // How many points a correct guess is worth at each level.
 export const POINTS = { easy: 1, medium: 2, hard: 3 };
@@ -15,12 +15,24 @@ export const POINTS = { easy: 1, medium: 2, hard: 3 };
 // How long a turn lasts, in seconds.
 export const TURN_SECONDS = 60;
 
+// Up to 6 teams can play. Each one has its own colour, in this order.
+// `color` names a CSS class (team-red, team-blue …) in styles.css.
+export const DEFAULT_TEAMS = [
+  { name: 'Red', color: 'red' },
+  { name: 'Blue', color: 'blue' },
+  { name: 'Yellow', color: 'yellow' },
+  { name: 'Purple', color: 'purple' },
+  { name: 'Orange', color: 'orange' },
+  { name: 'Pink', color: 'pink' },
+];
+
 // Make the state for a whole new game.
 // `deck` is a list of prompt texts, e.g. ["monkey", "train"].
-export function createGame(deck, teamNames = ['Red', 'Blue']) {
+// `teams` is a list like DEFAULT_TEAMS; the first 2 are used if left out.
+export function createGame(deck, teams = DEFAULT_TEAMS.slice(0, 2)) {
   return {
     phase: 'pass',
-    teams: teamNames.map((name) => ({ name: name, score: 0 })),
+    teams: teams.map((team) => ({ name: team.name, color: team.color, score: 0 })),
     currentTeam: 0,             // index into `teams`: 0 = first team
     deck: deck,                 // every prompt we can draw from
     used: [],                   // prompts already shown this game
@@ -110,13 +122,13 @@ export function endTurn(state) {
   };
 }
 
-// Hand over to the other team and get a fresh turn ready.
+// Hand over to the next team and get a fresh turn ready.
 export function nextTurn(state) {
   if (state.phase !== 'turnEnd') return state;
   return {
     ...state,
     phase: 'pass',
-    // % gives the remainder, so with 2 teams: 0 → 1, and 1 → 0.
+    // % gives the remainder, so with 3 teams: 0 → 1 → 2 → 0 …
     currentTeam: (state.currentTeam + 1) % state.teams.length,
     turn: createTurn('easy'),
   };

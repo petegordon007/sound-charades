@@ -16,9 +16,13 @@
   --color-action: #C8F560;
   --color-on-action: #111219;  /* text on top of --color-action */
 
-  /* Colours: teams */
+  /* Colours: teams (no green: it looks too like --color-action) */
   --color-team-red: #FF6B6B;
   --color-team-blue: #4CC9F0;
+  --color-team-yellow: #FFD166;
+  --color-team-purple: #B794F6;
+  --color-team-orange: #FF9F43;
+  --color-team-pink: #F15BB5;
 
   /* Fonts */
   --font-display: 'Bricolage Grotesque', system-ui, sans-serif;
@@ -146,6 +150,22 @@ h1 {
   --color-team: var(--color-team-blue);
 }
 
+.team-yellow {
+  --color-team: var(--color-team-yellow);
+}
+
+.team-purple {
+  --color-team: var(--color-team-purple);
+}
+
+.team-orange {
+  --color-team: var(--color-team-orange);
+}
+
+.team-pink {
+  --color-team: var(--color-team-pink);
+}
+
 .team-name {
   color: var(--color-team);
 }
@@ -249,28 +269,38 @@ h1 {
   gap: var(--space-s);
 }
 
-/* One team per row: name on the left, total on the right. */
+.scoreboard-rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+/* One team per row: name on the left, total on the right.
+   Kept compact so 6 rows still fit on a phone screen. */
 .score-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: var(--space-m) var(--space-l);
+  gap: var(--space-m);
+  padding: var(--space-s) var(--space-l);
   background: var(--color-surface);
   border-left: 6px solid var(--color-team);
   border-radius: var(--radius-card);
 }
 
-.score-name {
+.score-name,
+.score-value {
   font-family: var(--font-display);
   font-weight: 800;
   font-size: var(--text-l);
 }
 
-.score-value {
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: var(--text-xl);
-  line-height: 1;
+/* A very long name ends in "…" instead of pushing the score off screen. */
+.score-name {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 /* ---------- Buttons ---------- */
