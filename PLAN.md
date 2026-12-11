@@ -96,7 +96,7 @@ Build in this order. Each step leaves the game playable and gets its own commit.
 
 0. Create the `phase-3-teams-scoring` branch.
 1. **Two teams and turn rotation.** (Done.) "Pass to Team Red" (or Blue) in the team's colour. The result screen shows this turn's points and both team totals, then **Next turn**. The teams are Red and Blue until step 5.
-2. **Any number of teams (2 to 6).** Six team colours as CSS variables: red, blue, yellow, purple, orange and pink (no green: it looks too like the lime action colour). The scoreboard builds one row per team from the state. The Pass screen shows just the name ("Pass the phone to Red"), so a one-person team reads well. Default names are the colour names. Test by temporarily starting a game with 4 teams.
+2. **Any number of teams (2 to 6).** (Done.) Six team colours as CSS variables: red, blue, yellow, purple, orange and pink (no green: it looks too like the lime action colour). The scoreboard builds one row per team from the state. The Pass screen shows just the name ("Pass the phone to Red"), so a one-person team reads well. Default names are the colour names. Test by temporarily starting a game with 4 teams.
 3. **Pick level.** After **I'm ready**, three cards: Easy 1, Medium 2, Hard 3. Skip draws from the same level. Prompts already don't repeat within a game (done in step 1). Add about 6 medium and 6 hard prompts to test with.
 4. **Equal turns and the winner.** Check for a winner only at the end of a round, after the last team's turn. If a team has reached the target, the team with the most points wins, and the winner screen shows every team's score and **Play again**. Until step 7 exists, a shared top score shows "It's a draw".
 5. **Team setup screen.** Starts with 2 teams; **+ Add team** up to 6 and **×** to remove one, down to 2. Each name box is in its team's colour. Target score: 10, 15 or 20 (default 15). **Play again** returns here with the teams kept.
@@ -270,4 +270,8 @@ Tick each skill off when you can explain it to someone else without Claude's hel
 - [ ] Save and reload data with localStorage
 - [ ] Put the game online with GitHub Pages
 
-Next step: run Prompt 1. When you're ready for Phase 1, ask for mockups of the Pass, Act and Scoreboard screens.
+## Where we left off
+
+Phases 0 to 2 are done. Phase 3 is in progress on the `phase-3-teams-scoring` branch: steps 1 and 2 are done (2 to 6 teams take turns, with a scoreboard). **Next: Phase 3, step 3 (Pick level).** Ask Claude Code for a plan of that step before building it.
+
+Testing tip: to test quickly, temporarily change `TURN_SECONDS` to `5`, or `DEFAULT_TEAMS.slice(0, 2)` to `slice(0, 6)` in `js/game.js`. Change them back before committing.
