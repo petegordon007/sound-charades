@@ -1,10 +1,51 @@
-/* Design tokens: change these to restyle the whole game. */
+/* Design tokens: change these to restyle the whole game.
+   Look: "Night stage" (direction B from the Phase 1 mockups). */
 :root {
-  --color-bg: #fffaf0;
-  --color-text: #222222;
-  --font-body: system-ui, sans-serif;
+  /* Colours: backgrounds */
+  --color-bg: #111219;         /* page background */
+  --color-surface: #1D1F2B;    /* cards, Skip button */
+  --color-track: #23252F;      /* empty part of the timer ring */
+  --color-border: #3A3D50;     /* outlines */
+
+  /* Colours: text */
+  --color-text: #F5F5F7;       /* main text */
+  --color-text-soft: #C9CBD6;  /* secondary text */
+  --color-text-muted: #A3A6B8; /* small labels */
+
+  /* Colours: the one bright colour for buttons you press */
+  --color-action: #C8F560;
+  --color-on-action: #111219;  /* text on top of --color-action */
+
+  /* Colours: teams */
+  --color-team-red: #FF6B6B;
+  --color-team-blue: #4CC9F0;
+
+  /* Fonts */
+  --font-display: 'Bricolage Grotesque', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+
+  /* Text sizes */
+  --text-s: 14px;       /* labels */
+  --text-m: 16px;       /* body text */
+  --text-l: 26px;       /* button text */
+  --text-xl: 48px;      /* screen headings */
+  --text-prompt: 64px;  /* the secret prompt */
+  --text-timer: 96px;   /* seconds left */
+
+  /* Spacing */
+  --space-xs: 8px;
+  --space-s: 12px;
   --space-m: 16px;
-  --tap-min: 48px;
+  --space-l: 24px;
+  --space-xl: 48px;
+
+  /* Shapes */
+  --radius-card: 24px;
+  --radius-pill: 999px; /* fully rounded ends */
+
+  /* Tap targets */
+  --tap-min: 48px;       /* smallest anything tappable may be */
+  --button-height: 76px; /* main buttons: I'm ready, Got it, Next turn */
 }
 
 body {
@@ -13,4 +54,12 @@ body {
   background: var(--color-bg);
   color: var(--color-text);
   font-family: var(--font-body);
+  font-size: var(--text-m);
+}
+
+h1 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--text-xl);
+  line-height: 1;
 }
