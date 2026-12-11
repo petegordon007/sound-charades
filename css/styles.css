@@ -48,9 +48,15 @@
   --button-height: 76px; /* main buttons: I'm ready, Got it, Next turn */
 }
 
+/* ---------- Basics ---------- */
+
+/* Make width and height include padding and border: easier sums. */
+* {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
-  padding: var(--space-m);
   background: var(--color-bg);
   color: var(--color-text);
   font-family: var(--font-body);
@@ -58,8 +64,207 @@ body {
 }
 
 h1 {
+  margin: 0;
   font-family: var(--font-display);
   font-weight: 800;
   font-size: var(--text-xl);
   line-height: 1;
+}
+
+/* ---------- Screens ---------- */
+
+/* Each screen fills the phone: top part, middle, buttons at the bottom. */
+.screen {
+  min-height: 100vh;   /* fallback for older browsers */
+  min-height: 100dvh;  /* the visible height, minus the browser's toolbars */
+  max-width: 480px;    /* stay phone-shaped on a computer */
+  margin: 0 auto;
+  padding: var(--space-xl) var(--space-l) var(--space-l);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-l);
+}
+
+/* `display: flex` above would beat the `hidden` attribute, so restate it. */
+.screen[hidden] {
+  display: none;
+}
+
+.screen-middle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-m);
+  text-align: center;
+}
+
+.top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* ---------- Text styles ---------- */
+
+.label {
+  margin: 0;
+  font-size: var(--text-s);
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.soft {
+  margin: 0;
+  color: var(--color-text-soft);
+}
+
+.accent {
+  color: var(--color-action);
+}
+
+.chip {
+  padding: var(--space-xs) var(--space-s);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  color: var(--color-action);
+  font-size: var(--text-s);
+  font-weight: 700;
+}
+
+/* ---------- Sound-wave decoration ---------- */
+
+.wave {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 140px;
+}
+
+.wave span {
+  width: 10px;
+  border-radius: 5px;
+  background: var(--color-action);
+}
+
+/* ---------- Countdown ring ---------- */
+
+.timer {
+  position: relative;
+  width: min(260px, 36vh);  /* shrink on short phones */
+  aspect-ratio: 1;          /* always a square */
+  align-self: center;
+}
+
+.timer svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg); /* start the ring at 12 o'clock */
+}
+
+.timer-track,
+.timer-progress {
+  fill: none;
+  stroke-width: 14;
+}
+
+.timer-track {
+  stroke: var(--color-track);
+}
+
+.timer-progress {
+  stroke: var(--color-action);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.3s linear;
+}
+
+/* The number sits on top of the ring, in the middle. */
+.timer-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.timer-number {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--text-timer);
+  line-height: 1;
+}
+
+/* ---------- The secret prompt ---------- */
+
+.prompt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+  text-align: center;
+}
+
+.prompt h1 {
+  font-size: var(--text-prompt);
+  overflow-wrap: anywhere; /* break a very long word rather than overflow */
+}
+
+/* ---------- Turn result ---------- */
+
+.result {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+}
+
+/* ---------- Buttons ---------- */
+
+.button {
+  width: 100%;
+  min-height: var(--button-height);
+  border: none;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-display);
+  font-size: var(--text-l);
+  font-weight: 800;
+  cursor: pointer;
+  touch-action: manipulation; /* no double-tap zoom on fast taps */
+}
+
+.button:active {
+  transform: scale(0.97);
+}
+
+.button:focus-visible {
+  outline: 3px solid var(--color-text);
+  outline-offset: 3px;
+}
+
+.button-action {
+  background: var(--color-action);
+  color: var(--color-on-action);
+}
+
+.button-quiet {
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+/* Skip and Got it side by side; Got it is twice as wide. */
+.button-row {
+  display: flex;
+  gap: var(--space-s);
+}
+
+.button-row .button-quiet {
+  flex: 1;
+}
+
+.button-row .button-action {
+  flex: 2;
 }

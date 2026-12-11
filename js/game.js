@@ -19,6 +19,8 @@ export function createTurn(deck, level = 'easy') {
     used: [],                   // prompts already shown this turn
     prompt: null,               // the prompt on screen right now
     score: 0,                   // points scored this turn
+    guessed: 0,                 // how many prompts were guessed
+    skipped: 0,                 // how many prompts were skipped
     secondsLeft: TURN_SECONDS,
   };
 }
@@ -53,14 +55,18 @@ export function drawPrompt(state) {
 // The team guessed it: add points, then show a new prompt.
 export function gotIt(state) {
   if (state.phase !== 'acting') return state;
-  const scored = { ...state, score: state.score + POINTS[state.level] };
+  const scored = {
+    ...state,
+    score: state.score + POINTS[state.level],
+    guessed: state.guessed + 1,
+  };
   return drawPrompt(scored);
 }
 
 // Skip this prompt: no points, just show a new one.
 export function skip(state) {
   if (state.phase !== 'acting') return state;
-  return drawPrompt(state);
+  return drawPrompt({ ...state, skipped: state.skipped + 1 });
 }
 
 // The timer reports how many seconds are left.

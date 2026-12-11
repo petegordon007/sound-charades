@@ -11,7 +11,72 @@
 </head>
 <body>
   <main id="app">
-    <h1>Sound Charades</h1>
+
+    <!-- Screen 1: hand the phone over (phase "ready") -->
+    <section id="screen-ready" class="screen">
+      <p class="label">Sound Charades</p>
+
+      <div class="screen-middle">
+        <div class="wave" aria-hidden="true">
+          <span style="height: 30px"></span>
+          <span style="height: 64px"></span>
+          <span style="height: 104px"></span>
+          <span style="height: 140px"></span>
+          <span style="height: 88px"></span>
+          <span style="height: 120px"></span>
+          <span style="height: 52px"></span>
+          <span style="height: 76px"></span>
+          <span style="height: 24px"></span>
+        </div>
+        <p class="label">Pass the phone to the player</p>
+        <h1>Your turn</h1>
+        <p class="soft">Everyone else, look away</p>
+      </div>
+
+      <button id="start-button" class="button button-action">I'm ready</button>
+    </section>
+
+    <!-- Screen 2: make the sound (phase "acting") -->
+    <section id="screen-acting" class="screen" hidden>
+      <div class="top-row">
+        <p class="soft">This turn <strong id="turn-score" class="accent">+0</strong></p>
+        <span class="chip">Easy · 1 pt</span>
+      </div>
+
+      <div class="timer" role="timer">
+        <svg viewBox="0 0 260 260" aria-hidden="true">
+          <circle class="timer-track" cx="130" cy="130" r="116"></circle>
+          <circle id="timer-progress" class="timer-progress" cx="130" cy="130" r="116"></circle>
+        </svg>
+        <div class="timer-text">
+          <span id="seconds-left" class="timer-number">60</span>
+          <span class="label">seconds</span>
+        </div>
+      </div>
+
+      <div class="prompt">
+        <p class="label">Make the sound of</p>
+        <h1 id="prompt-text">…</h1>
+        <p class="soft">No words. No miming.</p>
+      </div>
+
+      <div class="button-row">
+        <button id="skip-button" class="button button-quiet">Skip</button>
+        <button id="got-it-button" class="button button-action">Got it!</button>
+      </div>
+    </section>
+
+    <!-- Screen 3: the turn is over (phase "turnEnd") -->
+    <section id="screen-turn-end" class="screen" hidden>
+      <div class="result">
+        <p class="label">Time's up</p>
+        <h1><span id="result-points" class="accent">+0</span> <span id="result-unit">points</span></h1>
+        <p id="result-detail" class="soft">0 guessed · 0 skipped</p>
+      </div>
+
+      <button id="play-again-button" class="button button-action">Play again</button>
+    </section>
+
   </main>
   <script type="module" src="js/main.js"></script>
 </body>
