@@ -13,6 +13,20 @@
     "car horn",
     "sneeze"
   ],
-  "medium": [],
-  "hard": []
+  "medium": [
+    "roller coaster",
+    "popcorn",
+    "motorbike",
+    "bowling",
+    "angry bee",
+    "snoring"
+  ],
+  "hard": [
+    "scuba diving",
+    "leaky balloon",
+    "ice skating",
+    "robot in love",
+    "walking in mud",
+    "tennis match"
+  ]
 }

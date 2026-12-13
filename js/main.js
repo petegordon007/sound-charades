@@ -2,7 +2,8 @@
 
 import {
   createGame,
-  startTurn,
+  startPick,
+  pickLevel,
   gotIt,
   skip,
   setSecondsLeft,
@@ -21,9 +22,13 @@ function update(newState) {
   render(state);
 }
 
-function handleStart() {
-  if (state.phase !== 'pass') return; // ignore a second tap
-  update(startTurn(state));
+function handleReady() {
+  update(startPick(state));
+}
+
+function handlePickLevel(level) {
+  if (state.phase !== 'pick') return; // a second tap must not start a second timer
+  update(pickLevel(state, level));
   startTimer(
     TURN_SECONDS,
     (seconds) => update(setSecondsLeft(state, seconds)),
@@ -46,9 +51,13 @@ function handleNextTurn() {
 // Load the prompts, show the first screen, then start listening for taps.
 const response = await fetch('data/prompts.json');
 const prompts = await response.json();
-update(createGame(prompts.easy));
+update(createGame(prompts));
 
-document.getElementById('start-button').addEventListener('click', handleStart);
+document.getElementById('ready-button').addEventListener('click', handleReady);
+// Each card says which level it is in its data-level attribute.
+for (const card of document.querySelectorAll('.level-card')) {
+  card.addEventListener('click', () => handlePickLevel(card.dataset.level));
+}
 document.getElementById('got-it-button').addEventListener('click', handleGotIt);
 document.getElementById('skip-button').addEventListener('click', handleSkip);
 document.getElementById('next-turn-button').addEventListener('click', handleNextTurn);

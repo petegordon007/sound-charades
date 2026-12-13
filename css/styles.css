@@ -190,6 +190,74 @@ h1 {
   background: var(--color-team);
 }
 
+/* ---------- Pick a level ---------- */
+
+.pick-heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.level-cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+}
+
+/* Points on the left, name in the middle, sound wave on the right.
+   Neutral colours, so a card never looks like it belongs to a team. */
+.level-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-l);
+  width: 100%;
+  min-height: 120px;
+  padding: var(--space-m) var(--space-l);
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-card);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: var(--text-m);
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.level-points {
+  min-width: 40px; /* "1" is a narrow digit; this keeps the names lined up */
+  color: var(--color-action);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--text-prompt);
+  line-height: 1;
+}
+
+.level-text {
+  flex: 1; /* take the spare width, pushing the wave to the right */
+  display: flex;
+  flex-direction: column;
+}
+
+.level-name {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--text-l);
+}
+
+.level-wave {
+  height: 80px;
+}
+
+/* As tall as the "I'm ready" button on the screen before, so a double tap
+   there lands on this text and doesn't pick a level by accident. */
+.pick-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--button-height);
+}
+
 /* ---------- Countdown ring ---------- */
 
 .timer {
@@ -317,11 +385,13 @@ h1 {
   touch-action: manipulation; /* no double-tap zoom on fast taps */
 }
 
-.button:active {
+.button:active,
+.level-card:active {
   transform: scale(0.97);
 }
 
-.button:focus-visible {
+.button:focus-visible,
+.level-card:focus-visible {
   outline: 3px solid var(--color-text);
   outline-offset: 3px;
 }

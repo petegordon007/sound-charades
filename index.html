@@ -33,14 +33,69 @@
         <p class="soft">Everyone else, look away</p>
       </div>
 
-      <button id="start-button" class="button button-action">I'm ready</button>
+      <button id="ready-button" class="button button-action">I'm ready</button>
     </section>
 
-    <!-- Screen 2: make the sound (phase "acting") -->
+    <!-- Screen 2: choose a level (phase "pick"). The points match POINTS in game.js. -->
+    <section id="screen-pick" class="screen" hidden>
+      <div class="pick-heading">
+        <p id="pick-team-name" class="label team-name">Red</p>
+        <h1>Pick a level</h1>
+      </div>
+
+      <div class="level-cards">
+        <button class="level-card" data-level="easy">
+          <span class="level-points">1</span>
+          <span class="level-text">
+            <span class="level-name">Easy</span>
+            <span class="soft">point each</span>
+          </span>
+          <span class="wave level-wave" aria-hidden="true">
+            <span style="height: 10px"></span>
+            <span style="height: 18px"></span>
+            <span style="height: 24px"></span>
+            <span style="height: 16px"></span>
+            <span style="height: 10px"></span>
+          </span>
+        </button>
+        <button class="level-card" data-level="medium">
+          <span class="level-points">2</span>
+          <span class="level-text">
+            <span class="level-name">Medium</span>
+            <span class="soft">points each</span>
+          </span>
+          <span class="wave level-wave" aria-hidden="true">
+            <span style="height: 18px"></span>
+            <span style="height: 34px"></span>
+            <span style="height: 48px"></span>
+            <span style="height: 30px"></span>
+            <span style="height: 20px"></span>
+          </span>
+        </button>
+        <button class="level-card" data-level="hard">
+          <span class="level-points">3</span>
+          <span class="level-text">
+            <span class="level-name">Hard</span>
+            <span class="soft">points each</span>
+          </span>
+          <span class="wave level-wave" aria-hidden="true">
+            <span style="height: 32px"></span>
+            <span style="height: 56px"></span>
+            <span style="height: 80px"></span>
+            <span style="height: 48px"></span>
+            <span style="height: 36px"></span>
+          </span>
+        </button>
+      </div>
+
+      <p class="pick-note soft">The timer starts when you choose</p>
+    </section>
+
+    <!-- Screen 3: make the sound (phase "acting") -->
     <section id="screen-acting" class="screen" hidden>
       <div class="top-row">
         <p class="soft">This turn <strong id="turn-score" class="accent">+0</strong></p>
-        <span class="chip">Easy · 1 pt</span>
+        <span id="level-chip" class="chip">Easy · 1 pt</span>
       </div>
 
       <div class="timer" role="timer">
@@ -66,7 +121,7 @@
       </div>
     </section>
 
-    <!-- Screen 3: the turn is over (phase "turnEnd") -->
+    <!-- Screen 4: the turn is over (phase "turnEnd") -->
     <section id="screen-turn-end" class="screen" hidden>
       <div class="result">
         <p class="label">Time's up · <span id="result-team-name" class="team-name">Red</span></p>

@@ -5,6 +5,7 @@
 //
 // A game moves through these phases, over and over:
 //   'pass'    → hand the phone to the next team's player
+//   'pick'    → that player chooses Easy, Medium or Hard
 //   'acting'  → the timer is running; Got it / Skip
 //   'turnEnd' → show this turn's points and both team scores
 // then back to 'pass' for the next team.
@@ -27,24 +28,25 @@ export const DEFAULT_TEAMS = [
 ];
 
 // Make the state for a whole new game.
-// `deck` is a list of prompt texts, e.g. ["monkey", "train"].
+// `decks` holds one list of prompts per level,
+// e.g. { easy: ["monkey"], medium: ["popcorn"], hard: ["scuba diving"] }.
 // `teams` is a list like DEFAULT_TEAMS; the first 2 are used if left out.
-export function createGame(deck, teams = DEFAULT_TEAMS.slice(0, 2)) {
+export function createGame(decks, teams = DEFAULT_TEAMS.slice(0, 2)) {
   return {
     phase: 'pass',
     teams: teams.map((team) => ({ name: team.name, color: team.color, score: 0 })),
     currentTeam: 0,             // index into `teams`: 0 = first team
-    deck: deck,                 // every prompt we can draw from
+    decks: decks,               // every prompt we can draw from, by level
     used: [],                   // prompts already shown this game
-    turn: createTurn('easy'),   // details of the turn being played
+    turn: createTurn(),         // details of the turn being played
   };
 }
 
 // The details of one turn. A new turn simply replaces this whole object,
 // so the team scores (kept in `teams`) are never touched by it.
-function createTurn(level) {
+function createTurn() {
   return {
-    level: level,
+    level: null,                // 'easy', 'medium' or 'hard', once picked
     prompt: null,               // the prompt on screen right now
     score: 0,                   // points scored this turn
     guessed: 0,                 // how many prompts were guessed
@@ -53,21 +55,34 @@ function createTurn(level) {
   };
 }
 
-// The player has the phone: start acting and show the first prompt.
-export function startTurn(state) {
+// The player has the phone: let them choose a level.
+export function startPick(state) {
   if (state.phase !== 'pass') return state;
-  return drawPrompt({ ...state, phase: 'acting' });
+  return { ...state, phase: 'pick' };
 }
 
-// Pick a random prompt that hasn't been shown yet this game.
-// When every prompt has been used, start again with the full deck.
+// The player chose a level: start acting and show the first prompt.
+// The level then stays the same for the whole turn.
+export function pickLevel(state, level) {
+  if (state.phase !== 'pick') return state;
+  return drawPrompt({
+    ...state,
+    phase: 'acting',
+    turn: { ...state.turn, level: level },
+  });
+}
+
+// Pick a random prompt, from this turn's level, that hasn't been shown yet
+// this game. When the level runs out, put all of its prompts back.
 export function drawPrompt(state) {
+  const deck = state.decks[state.turn.level];
   let used = state.used;
-  let unused = state.deck.filter((text) => !used.includes(text));
+  let unused = deck.filter((text) => !used.includes(text));
 
   if (unused.length === 0) {
-    used = [];
-    unused = state.deck;
+    // Forget only this level's prompts; the other levels keep their place.
+    used = used.filter((text) => !deck.includes(text));
+    unused = deck;
   }
 
   const index = Math.floor(Math.random() * unused.length);
@@ -130,6 +145,6 @@ export function nextTurn(state) {
     phase: 'pass',
     // % gives the remainder, so with 3 teams: 0 → 1 → 2 → 0 …
     currentTeam: (state.currentTeam + 1) % state.teams.length,
-    turn: createTurn('easy'),
+    turn: createTurn(),
   };
 }

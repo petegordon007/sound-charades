@@ -1,15 +1,18 @@
 // Draws each screen from the game state. All DOM updates live here.
 
-import { TURN_SECONDS } from './game.js';
+import { POINTS, TURN_SECONDS } from './game.js';
 
 // Find the parts of the page we update, once, when the file loads.
 const app = document.getElementById('app');
 const screens = {
   pass: document.getElementById('screen-pass'),
+  pick: document.getElementById('screen-pick'),
   acting: document.getElementById('screen-acting'),
   turnEnd: document.getElementById('screen-turn-end'),
 };
 const passTeamName = document.getElementById('pass-team-name');
+const pickTeamName = document.getElementById('pick-team-name');
+const levelChip = document.getElementById('level-chip');
 const promptText = document.getElementById('prompt-text');
 const secondsLeft = document.getElementById('seconds-left');
 const timerProgress = document.getElementById('timer-progress');
@@ -19,6 +22,9 @@ const resultPoints = document.getElementById('result-points');
 const resultUnit = document.getElementById('result-unit');
 const resultDetail = document.getElementById('result-detail');
 const scoreboardRows = document.getElementById('scoreboard-rows');
+
+// The words to show for each level.
+const LEVEL_NAMES = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };
 
 // The ring's full length is its circumference: 2 × π × radius (116).
 // Drawing a dash that long, then sliding it along, makes the ring shrink.
@@ -41,7 +47,15 @@ export function render(state) {
   // Pass screen
   passTeamName.textContent = team.name;
 
+  // Pick level screen
+  pickTeamName.textContent = team.name;
+
   // Acting screen
+  if (turn.level) {
+    const points = POINTS[turn.level];
+    const unit = points === 1 ? 'pt' : 'pts';
+    levelChip.textContent = `${LEVEL_NAMES[turn.level]} · ${points} ${unit}`;
+  }
   if (turn.prompt) {
     promptText.textContent = turn.prompt.text;
   }
