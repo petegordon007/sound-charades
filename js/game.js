@@ -41,12 +41,16 @@ export const DEFAULT_TEAMS = [
   { name: 'Purple', color: 'purple' },
 ];
 
-// Make the state for the setup screen: the first 2 teams, with no names typed.
+// The order colours are handed out as teams are added. Red and Blue come
+// first because they are easy to tell apart.
+const ADD_ORDER = ['red', 'blue', 'yellow', 'green', 'orange', 'purple'];
+
+// Make the state for the setup screen: Red and Blue, with no names typed.
 export function createSetup(decks) {
-  const teams = DEFAULT_TEAMS.slice(0, MIN_TEAMS);
+  const colors = ADD_ORDER.slice(0, MIN_TEAMS);
   return {
     phase: 'setup',
-    teams: teams.map((team) => ({ name: '', color: team.color })),
+    teams: colors.map((color) => ({ name: '', color: color })),
     endMode: 'target',          // 'target' (target score) or 'rounds' (fixed rounds)
     targetScore: TARGET_SCORE,  // only used when endMode is 'target'
     totalRounds: TOTAL_ROUNDS,  // only used when endMode is 'rounds'
@@ -59,12 +63,20 @@ export function getDefaultName(color) {
   return DEFAULT_TEAMS.find((team) => team.color === color).name;
 }
 
-// Add a team at the end, in the first colour nobody is using.
+// Add a team in the next free colour, at its place in the rainbow.
+// Teams play in the order they are listed, so that is rainbow order too.
 export function addTeam(state) {
   if (state.phase !== 'setup' || state.teams.length >= MAX_TEAMS) return state;
   const usedColors = state.teams.map((team) => team.color);
-  const free = DEFAULT_TEAMS.find((team) => !usedColors.includes(team.color));
-  return { ...state, teams: [...state.teams, { name: '', color: free.color }] };
+  const freeColor = ADD_ORDER.find((color) => !usedColors.includes(color));
+  const teams = [...state.teams, { name: '', color: freeColor }];
+  return { ...state, teams: sortByRainbow(teams) };
+}
+
+// Put a list of teams in the same order as DEFAULT_TEAMS.
+function sortByRainbow(teams) {
+  const rainbow = DEFAULT_TEAMS.map((team) => team.color);
+  return [...teams].sort((a, b) => rainbow.indexOf(a.color) - rainbow.indexOf(b.color));
 }
 
 // Take out the team at this position in the list.
