@@ -5,7 +5,9 @@ import {
   addTeam,
   removeTeam,
   renameTeam,
+  setEndMode,
   setTargetScore,
+  setTotalRounds,
   startGame,
   startPick,
   pickLevel,
@@ -111,9 +113,18 @@ teamList.addEventListener('input', handleTeamTyping);
 teamList.addEventListener('keydown', handleTeamKey);
 teamList.addEventListener('click', handleTeamListTap);
 document.getElementById('add-team-button').addEventListener('click', handleAddTeam);
-for (const button of document.querySelectorAll('.target-button')) {
+for (const button of document.querySelectorAll('[data-mode]')) {
+  button.addEventListener('click', () => update(setEndMode(state, button.dataset.mode)));
+}
+// Data attributes are always text, so Number() turns "15" into 15.
+for (const button of document.querySelectorAll('[data-target]')) {
   button.addEventListener('click', () => {
     update(setTargetScore(state, Number(button.dataset.target)));
+  });
+}
+for (const button of document.querySelectorAll('[data-rounds]')) {
+  button.addEventListener('click', () => {
+    update(setTotalRounds(state, Number(button.dataset.rounds)));
   });
 }
 startGameButton.addEventListener('click', handleStartGame);

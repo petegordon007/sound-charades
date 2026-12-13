@@ -107,7 +107,8 @@ h1 {
 }
 
 /* `display: flex` above would beat the `hidden` attribute, so restate it. */
-.screen[hidden] {
+.screen[hidden],
+.option-row[hidden] {
   display: none;
 }
 
@@ -233,12 +234,12 @@ h1 {
   touch-action: manipulation;
 }
 
-.target-row {
+.option-row {
   display: flex;
   gap: var(--space-xs);
 }
 
-.target-button {
+.option-button {
   flex: 1;
   min-height: var(--tap-min);
   background: var(--color-surface);
@@ -252,8 +253,8 @@ h1 {
   touch-action: manipulation;
 }
 
-/* The chosen target score. */
-.target-button[aria-pressed="true"] {
+/* The chosen option. */
+.option-button[aria-pressed="true"] {
   border-color: var(--color-action);
   color: var(--color-action);
 }
@@ -498,7 +499,7 @@ h1 {
 .button:focus-visible,
 .team-input:focus-visible,
 .remove-team:focus-visible,
-.target-button:focus-visible,
+.option-button:focus-visible,
 .level-card:focus-visible {
   outline: 3px solid var(--color-text);
   outline-offset: 3px;

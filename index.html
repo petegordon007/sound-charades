@@ -12,7 +12,7 @@
 <body>
   <main id="app">
 
-    <!-- Screen 1: choose the teams and target score (phase "setup") -->
+    <!-- Screen 1: choose the teams and how the game ends (phase "setup") -->
     <section id="screen-setup" class="screen">
       <div class="pick-heading">
         <p class="label">Sound Charades</p>
@@ -26,12 +26,23 @@
       </div>
 
       <div class="setup-group">
-        <p id="target-label" class="label">Target score</p>
-        <div class="target-row" role="group" aria-labelledby="target-label">
-          <button class="target-button" data-target="10">10</button>
-          <button class="target-button" data-target="15">15</button>
-          <button class="target-button" data-target="20">20</button>
+        <p id="end-label" class="label">How does the game end?</p>
+        <div class="option-row" role="group" aria-labelledby="end-label">
+          <button class="option-button" data-mode="target">Target score</button>
+          <button class="option-button" data-mode="rounds">Fixed rounds</button>
         </div>
+        <!-- Only one of these two rows shows at a time. -->
+        <div id="target-options" class="option-row" role="group" aria-label="Target score">
+          <button class="option-button" data-target="10">10</button>
+          <button class="option-button" data-target="15">15</button>
+          <button class="option-button" data-target="20">20</button>
+        </div>
+        <div id="rounds-options" class="option-row" role="group" aria-label="Number of rounds" hidden>
+          <button class="option-button" data-rounds="3">3</button>
+          <button class="option-button" data-rounds="5">5</button>
+          <button class="option-button" data-rounds="7">7</button>
+        </div>
+        <p id="game-length" class="soft setup-note" hidden></p>
       </div>
 
       <p class="soft setup-note">Team of one? Everyone helps guess. Play fair and have fun!</p>
@@ -41,7 +52,10 @@
 
     <!-- Screen 2: hand the phone to the next team (phase "pass") -->
     <section id="screen-pass" class="screen" hidden>
-      <p class="label">Sound Charades</p>
+      <div class="top-row">
+        <p class="label">Sound Charades</p>
+        <p class="label round-label" hidden></p>
+      </div>
 
       <div class="screen-middle">
         <div class="wave wave-team" aria-hidden="true">
@@ -159,7 +173,10 @@
 
       <!-- Every team's total. ui.js fills in one row per team. -->
       <div class="scoreboard">
-        <p class="label">Scores</p>
+        <div class="top-row">
+          <p class="label">Scores</p>
+          <p class="label round-label" hidden></p>
+        </div>
         <div id="scoreboard-rows" class="scoreboard-rows"></div>
       </div>
 

@@ -6,6 +6,7 @@ import {
   MIN_TEAMS,
   MAX_TEAMS,
   getDefaultName,
+  getGameMinutes,
   isLastRound,
   isLastTurn,
   getTopTeams,
@@ -23,7 +24,14 @@ const screens = {
 };
 const teamList = document.getElementById('team-list');
 const addTeamButton = document.getElementById('add-team-button');
-const targetButtons = document.querySelectorAll('.target-button');
+const modeButtons = document.querySelectorAll('[data-mode]');
+const targetButtons = document.querySelectorAll('[data-target]');
+const roundsButtons = document.querySelectorAll('[data-rounds]');
+const targetOptions = document.getElementById('target-options');
+const roundsOptions = document.getElementById('rounds-options');
+const gameLength = document.getElementById('game-length');
+// "Round 2 of 5" appears on two screens, so it has a class instead of an id.
+const roundLabels = document.querySelectorAll('.round-label');
 const passTeamName = document.getElementById('pass-team-name');
 const pickTeamName = document.getElementById('pick-team-name');
 const levelChip = document.getElementById('level-chip');
@@ -70,6 +78,12 @@ export function render(state) {
   // Colour the screens in the current team's colour, e.g. "team-red".
   app.className = 'team-' + team.color;
 
+  // Only a fixed rounds game shows which round it is.
+  for (const label of roundLabels) {
+    label.hidden = state.endMode !== 'rounds';
+    label.textContent = `Round ${state.round} of ${state.totalRounds}`;
+  }
+
   // Pass screen
   passTeamName.textContent = team.name;
 
@@ -106,7 +120,7 @@ export function render(state) {
   }
 }
 
-// The setup screen: one row per team, and the chosen target score.
+// The setup screen: one row per team, and how the game ends.
 function drawSetup(state) {
   app.className = '';
 
@@ -115,11 +129,27 @@ function drawSetup(state) {
   teamList.replaceChildren(...rows);
   addTeamButton.hidden = state.teams.length >= MAX_TEAMS;
 
-  // aria-pressed tells screen readers which one is chosen; the CSS uses it too.
-  for (const button of targetButtons) {
-    const isChosen = Number(button.dataset.target) === state.targetScore;
-    button.setAttribute('aria-pressed', isChosen);
+  // Show only the numbers that belong to the chosen way to end the game.
+  const isRounds = state.endMode === 'rounds';
+  targetOptions.hidden = isRounds;
+  roundsOptions.hidden = !isRounds;
+  gameLength.hidden = !isRounds;
+  gameLength.textContent = `About ${getGameMinutes(state)} minutes`;
+
+  for (const button of modeButtons) {
+    markChosen(button, button.dataset.mode === state.endMode);
   }
+  for (const button of targetButtons) {
+    markChosen(button, Number(button.dataset.target) === state.targetScore);
+  }
+  for (const button of roundsButtons) {
+    markChosen(button, Number(button.dataset.rounds) === state.totalRounds);
+  }
+}
+
+// aria-pressed tells screen readers which one is chosen; the CSS uses it too.
+function markChosen(button, isChosen) {
+  button.setAttribute('aria-pressed', isChosen);
 }
 
 // Each row looks like:
@@ -156,7 +186,7 @@ function createTeamRow(team, index, canRemove) {
   return row;
 }
 
-// Once a team reaches the target, tell the teams still to play what to beat.
+// In the last round, tell the teams still to play what to beat.
 // After the very last turn, the button leads to the final screen instead.
 function drawLastRound(state) {
   const lastTurn = isLastTurn(state);

@@ -4,7 +4,7 @@
 // Nothing here changes the old state, touches the page or runs a timer.
 //
 // The app opens on:
-//   'setup'   → choose the teams and the target score
+//   'setup'   → choose the teams and how the game ends
 // Then a game moves through these phases, over and over:
 //   'pass'    → hand the phone to the next team's player
 //   'pick'    → that player chooses Easy, Medium or Hard
@@ -22,6 +22,9 @@ export const TURN_SECONDS = 60;
 // Reaching the target score makes the current round the last one.
 // This is the target chosen when the app opens; players can change it.
 export const TARGET_SCORE = 15;
+
+// The same, for a game with a fixed number of rounds.
+export const TOTAL_ROUNDS = 5;
 
 // How many teams can play.
 export const MIN_TEAMS = 2;
@@ -44,7 +47,9 @@ export function createSetup(decks) {
   return {
     phase: 'setup',
     teams: teams.map((team) => ({ name: '', color: team.color })),
-    targetScore: TARGET_SCORE,
+    endMode: 'target',          // 'target' (target score) or 'rounds' (fixed rounds)
+    targetScore: TARGET_SCORE,  // only used when endMode is 'target'
+    totalRounds: TOTAL_ROUNDS,  // only used when endMode is 'rounds'
     decks: decks,
   };
 }
@@ -75,9 +80,26 @@ export function renameTeam(state, index, name) {
   return { ...state, teams: teams };
 }
 
+// Choose how the game ends: 'target' or 'rounds'.
+export function setEndMode(state, endMode) {
+  if (state.phase !== 'setup') return state;
+  return { ...state, endMode: endMode };
+}
+
 export function setTargetScore(state, targetScore) {
   if (state.phase !== 'setup') return state;
   return { ...state, targetScore: targetScore };
+}
+
+export function setTotalRounds(state, totalRounds) {
+  if (state.phase !== 'setup') return state;
+  return { ...state, totalRounds: totalRounds };
+}
+
+// Roughly how long a fixed rounds game takes: one turn per team, per round.
+export function getGameMinutes(state) {
+  const turns = state.teams.length * state.totalRounds;
+  return Math.ceil((turns * TURN_SECONDS) / 60);
 }
 
 // Setup is finished. Teams with no name typed get their colour's name.
@@ -87,20 +109,23 @@ export function startGame(state) {
     name: team.name.trim() || getDefaultName(team.color),
     color: team.color,
   }));
-  return createGame(state.decks, teams, state.targetScore);
+  return createGame(state, teams);
 }
 
 // Make the state for a whole new game.
-// `decks` holds one list of prompts per level,
-// e.g. { easy: ["monkey"], medium: ["popcorn"], hard: ["scuba diving"] }.
+// `setup` is the state from the setup screen. Its `decks` hold one list of
+// prompts per level, e.g. { easy: ["monkey"], medium: ["popcorn"], hard: [] }.
 // `teams` is a list like DEFAULT_TEAMS.
-function createGame(decks, teams, targetScore) {
+function createGame(setup, teams) {
   return {
     phase: 'pass',
     teams: teams.map((team) => ({ name: team.name, color: team.color, score: 0 })),
-    targetScore: targetScore,
+    endMode: setup.endMode,
+    targetScore: setup.targetScore,
+    totalRounds: setup.totalRounds,
+    round: 1,                   // the round being played, counting from 1
     currentTeam: 0,             // index into `teams`: 0 = first team
-    decks: decks,               // every prompt we can draw from, by level
+    decks: setup.decks,         // every prompt we can draw from, by level
     used: [],                   // prompts already shown this game
     turn: createTurn(),         // details of the turn being played
   };
@@ -201,9 +226,11 @@ export function endTurn(state) {
   };
 }
 
-// Has any team reached the target? Then this is the last round.
-// Team scores only change when a turn ends, so this can't turn true mid-turn.
+// Is this the last round? With fixed rounds, count them. With a target score,
+// it's the last round once any team has reached the target. (Team scores only
+// change when a turn ends, so that can't turn true in the middle of a turn.)
 export function isLastRound(state) {
+  if (state.endMode === 'rounds') return state.round === state.totalRounds;
   return state.teams.some((team) => team.score >= state.targetScore);
 }
 
@@ -226,16 +253,21 @@ export function getTopTeams(state) {
 export function nextTurn(state) {
   if (state.phase !== 'turnEnd') return state;
   if (isLastTurn(state)) return { ...state, phase: 'gameOver' };
+
+  // % gives the remainder, so with 3 teams: 0 → 1 → 2 → 0 …
+  const nextTeam = (state.currentTeam + 1) % state.teams.length;
+
   return {
     ...state,
     phase: 'pass',
-    // % gives the remainder, so with 3 teams: 0 → 1 → 2 → 0 …
-    currentTeam: (state.currentTeam + 1) % state.teams.length,
+    currentTeam: nextTeam,
+    // Back to the first team means a new round has started.
+    round: nextTeam === 0 ? state.round + 1 : state.round,
     turn: createTurn(),
   };
 }
 
-// Go back to setup, keeping the same teams and target score.
+// Go back to setup, keeping the same teams and the same way to end the game.
 export function playAgain(state) {
   if (state.phase !== 'gameOver') return state;
   const teams = state.teams.map((team) => ({
@@ -243,5 +275,11 @@ export function playAgain(state) {
     name: team.name === getDefaultName(team.color) ? '' : team.name,
     color: team.color,
   }));
-  return { ...createSetup(state.decks), teams: teams, targetScore: state.targetScore };
+  return {
+    ...createSetup(state.decks),
+    teams: teams,
+    endMode: state.endMode,
+    targetScore: state.targetScore,
+    totalRounds: state.totalRounds,
+  };
 }
