@@ -92,6 +92,20 @@ h1 {
   gap: var(--space-l);
 }
 
+/* The main buttons are last on each screen. If a screen is too tall for the
+   phone, "sticky" keeps them in view while the rest scrolls behind them.
+   The shadow is a solid, page-coloured edge that hides what's behind. */
+.screen > .button:last-child,
+.screen > .button-row:last-child {
+  position: sticky;
+  bottom: var(--space-m);
+  box-shadow: 0 var(--space-s) 0 var(--space-s) var(--color-bg);
+}
+
+.screen > .button-row:last-child {
+  background: var(--color-bg);
+}
+
 /* `display: flex` above would beat the `hidden` attribute, so restate it. */
 .screen[hidden] {
   display: none;
@@ -520,4 +534,40 @@ h1 {
 
 .button-row .button-action {
   flex: 2;
+}
+
+/* ---------- Short screens ---------- */
+
+/* Small phones, and phones whose browser toolbars take up space.
+   Most of this just swaps in smaller design tokens. It comes last in the
+   file so that it overrides the normal sizes above. */
+@media (max-height: 740px) {
+  :root {
+    --text-xl: 40px;
+    --text-prompt: 52px;
+    --text-timer: 80px;
+    --space-xs: 6px;
+    --button-height: 64px;
+  }
+
+  .screen {
+    padding-top: var(--space-m);
+    padding-bottom: var(--space-m);
+    gap: var(--space-m);
+  }
+
+  .level-card {
+    min-height: 100px;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  .score-row {
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+
+  .final-wave {
+    display: none; /* leave the room for the scores */
+  }
 }
