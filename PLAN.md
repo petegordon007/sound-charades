@@ -8,17 +8,17 @@ Sound Charades is a pass-and-play party game for one phone: a player sees a secr
 
 **Rules for version 1**
 
-1. Split into 2 to 6 teams. A team can be just one person: then everyone else guesses, and only the player making the sound scores.
+1. Split into 2 to 6 teams. A team can be just one person: then everyone else guesses, and only the player making the sound scores. Everyone should still help guess: it's only fun if you play fair.
 2. On your turn, pick a difficulty: Easy (1 point), Medium (2) or Hard (3).
 3. The app shows a prompt only you can see, such as "monkey" or "roller coaster".
 4. Make the sound. No words, no letters, no miming.
-5. Your team has 60 seconds. Tap **Got it** to score, or **Skip** to draw a new prompt at the same level.
+5. Your team has 60 seconds. Tap **Got it** to score, or **Skip** to draw a new prompt at the same level. If time runs out just as they guess, the app asks whether they got it in time.
 6. Pass the phone to the next team. A round is one turn for each team, so every team gets the same number of turns.
 7. Before the game, choose how it ends:
-   - **Target score:** after each round, if a team has reached the target, the team with the most points wins.
-   - **Fixed rounds:** after the last round (for example round 5), the team with the most points wins.
+   - **Target score:** when a team finishes a turn on or above the target (for example 15), this becomes the last round. Any team that hasn't played yet this round still gets its turn, then the game ends.
+   - **Fixed rounds:** the game ends after the last round (for example round 5).
 
-   Either way, if two or more teams share the top score, those teams play a tie-break round.
+   Either way, the team with the most points wins, even if another team reached the target first. If two or more teams share the top score, they draw. There is no tie-break.
 
 **Scope**
 
@@ -97,18 +97,21 @@ Build in this order. Each step leaves the game playable and gets its own commit.
 0. Create the `phase-3-teams-scoring` branch.
 1. **Two teams and turn rotation.** (Done.) "Pass to Team Red" (or Blue) in the team's colour. The result screen shows this turn's points and both team totals, then **Next turn**. The teams are Red and Blue until step 5.
 2. **Any number of teams (2 to 6).** (Done.) Six team colours as CSS variables: red, blue, yellow, purple, orange and pink (no green: it looks too like the lime action colour). The scoreboard builds one row per team from the state. The Pass screen shows just the name ("Pass the phone to Red"), so a one-person team reads well. Default names are the colour names. Test by temporarily starting a game with 4 teams.
-3. **Pick level.** After **I'm ready**, three cards: Easy 1, Medium 2, Hard 3. Skip draws from the same level. Prompts already don't repeat within a game (done in step 1). Add about 6 medium and 6 hard prompts to test with.
-4. **Equal turns and the winner.** Check for a winner only at the end of a round, after the last team's turn. If a team has reached the target, the team with the most points wins, and the winner screen shows every team's score and **Play again**. Until step 7 exists, a shared top score shows "It's a draw".
-5. **Team setup screen.** Starts with 2 teams; **+ Add team** up to 6 and **×** to remove one, down to 2. Each name box is in its team's colour. Target score: 10, 15 or 20 (default 15). **Play again** returns here with the teams kept.
-6. **Fixed rounds option.** On the setup screen, players choose how the game ends: **Target score** (the default) or **Fixed rounds** (3, 5 or 7; default 5). In fixed rounds the screens show "Round 2 of 5", and after the last round the team with the most points wins. The setup screen shows roughly how long the game will take, since a round is one turn per team (5 rounds with 6 teams is about 30 minutes).
-7. **Tie-break round.** Replaces the draw from step 4, in both game modes. Only the teams that share the top score play it. The rules aren't decided yet, so plan this step in detail before building it.
+3. **Pick level.** After **I'm ready**, three cards: Easy 1, Medium 2, Hard 3. The cards are neutral, not colour-coded, so they can't be mistaken for team colours: each has a big point number and a sound wave that gets taller with the level. Skip draws from the same level. Prompts already don't repeat within a game (done in step 1). Add about 6 medium and 6 hard prompts to test with.
+4. **Equal turns and the end of the game.** The target is fixed at 15 until step 5. Scores are checked only when a turn ends, never during one. When a team reaches the target, the result screen says this is the last round, and the teams still to play take their turns. After the last team's turn, the game ends: the result screen's button says **See final scores** instead of **Next turn**, and opens the final screen. The final screen shows the winner ("Red wins!") or the draw ("Red and Blue draw!"), every team's score, and **Play again**. Only teams that share the top score draw.
+5. **Team setup screen.** Starts with 2 teams; **+ Add team** up to 6 and **×** to remove one, down to 2. Each name box is in its team's colour. Target score: 10, 15 or 20 (default 15). A short message encourages fair play, because rivals could stay quiet to stop a one-person team scoring: "Team of one? Everyone helps guess. Play fair and have fun!" **Play again** returns here with the teams kept.
+6. **Fixed rounds option.** On the setup screen, players choose how the game ends: **Target score** (the default) or **Fixed rounds** (3, 5 or 7; default 5). In fixed rounds the screens show "Round 2 of 5", and the game ends after the last round, with the same winner and draw rules as step 4. The setup screen shows roughly how long the game will take, since a round is one turn per team (5 rounds with 6 teams is about 30 minutes).
 
-Decided for Phase 3: the timer stays at 60 seconds (the setting moves to Phase 5), the app opens on Team setup (Home moves to Phase 5), and a refresh starts a new game (saving comes later).
+Decided for Phase 3: a shared top score is a draw (no tie-break round), the timer stays at 60 seconds (the setting moves to Phase 5), the app opens on Team setup (Home moves to Phase 5), and a refresh starts a new game (saving comes later).
 
 ### Phase 5 steps (so far)
 
 - **Home screen:** title, Play, How to play, Settings.
 - **Timer length** as a setting, instead of on the Team setup screen.
+- **Last-second guesses.** When the timer reaches zero, the prompt stays on screen and the app asks "Did they get it in time?" before showing the turn result.
+  - **Yes** scores the prompt at its normal points and counts it as guessed. **No** scores nothing and doesn't count as a skip. Either way the turn then ends, with no new prompt.
+  - **Yes** sits where **Got it** was and **No** where **Skip** was, so a tap that lands a moment late still does what the player meant.
+  - In `js/game.js` this is a new `timeUp` phase between `acting` and `turnEnd`. The turn's points are added to the team after the answer, so the target score check includes the last guess.
 
 ## UI design plan
 
@@ -117,12 +120,12 @@ The game needs seven screens, and three of them (Pass, Act and Scoreboard) decid
 | Screen | What's on it | Design note |
 | --- | --- | --- |
 | Home | Title, Play, How to play, Settings | Sets the playful tone |
-| Team setup | 2 to 6 teams with names; game length: target score or fixed rounds | Sensible defaults; one tap to start |
+| Team setup | 2 to 6 teams with names; game length: target score or fixed rounds; fair play message | Sensible defaults; one tap to start |
 | Pass | "Pass the phone to Red", big I'm ready button | Hides the prompt until the right player holds the phone |
-| Pick level | Three big cards: Easy 1, Medium 2, Hard 3 | Colour-coded by difficulty |
+| Pick level | Three big cards: Easy 1, Medium 2, Hard 3 | Neutral cards; a taller sound wave means harder |
 | Act | Prompt in huge text, countdown ring, Got it, Skip | Readable at arm's length; buttons reachable with one thumb |
-| Turn result | Points this turn, Next turn | Quick celebration, then move on |
-| Scoreboard and winner | Team scores, winner banner, Play again | Big moment: confetti or a sound |
+| Turn result | Points this turn, Next turn (See final scores after the last turn) | Quick celebration, then move on |
+| Scoreboard and winner | Team scores, winner or draw banner, Play again | Big moment: confetti or a sound |
 
 **Style direction**
 
@@ -153,7 +156,7 @@ sound-charades/
   data/prompts.json  the prompt deck
 ```
 
-The game moves through a fixed cycle of phases: `setup → pass → pick → acting → turnEnd → pass … → gameOver`. One state object holds everything:
+The game moves through a fixed cycle of phases: `setup → pass → pick → acting → turnEnd → pass … → gameOver`. (Phase 5 adds `timeUp` between `acting` and `turnEnd`.) One state object holds everything:
 
 ```json
 {
