@@ -127,6 +127,7 @@
         <p class="label">Time's up · <span id="result-team-name" class="team-name">Red</span></p>
         <h1><span id="result-points" class="accent">+0</span> <span id="result-unit">points</span></h1>
         <p id="result-detail" class="soft">0 guessed · 0 skipped</p>
+        <p id="last-round-message" class="notice" hidden></p>
       </div>
 
       <!-- Every team's total. ui.js fills in one row per team. -->
@@ -136,6 +137,31 @@
       </div>
 
       <button id="next-turn-button" class="button button-action">Next turn</button>
+    </section>
+
+    <!-- Screen 5: the game is over (phase "gameOver") -->
+    <section id="screen-game-over" class="screen" hidden>
+      <div class="screen-middle">
+        <div id="final-wave" class="wave final-wave" aria-hidden="true">
+          <span style="height: 24px"></span>
+          <span style="height: 52px"></span>
+          <span style="height: 80px"></span>
+          <span style="height: 60px"></span>
+          <span style="height: 72px"></span>
+          <span style="height: 40px"></span>
+          <span style="height: 20px"></span>
+        </div>
+        <p id="final-label" class="label">We have a winner</p>
+        <h1 id="final-heading">Red wins!</h1>
+      </div>
+
+      <!-- Every team's final score, highest first. Filled in by ui.js. -->
+      <div class="scoreboard">
+        <p class="label">Final scores</p>
+        <div id="final-rows" class="scoreboard-rows"></div>
+      </div>
+
+      <button id="play-again-button" class="button button-action">Play again</button>
     </section>
 
   </main>

@@ -329,6 +329,19 @@ h1 {
   gap: var(--space-s);
 }
 
+/* "Last round!" message */
+.notice {
+  margin: 0;
+  color: var(--color-action);
+  font-weight: 700;
+}
+
+/* ---------- Final screen ---------- */
+
+.final-wave {
+  height: 80px;
+}
+
 /* ---------- Scoreboard ---------- */
 
 .scoreboard {

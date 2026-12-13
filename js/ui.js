@@ -1,6 +1,6 @@
 // Draws each screen from the game state. All DOM updates live here.
 
-import { POINTS, TURN_SECONDS } from './game.js';
+import { POINTS, TURN_SECONDS, isLastRound, isLastTurn, getTopTeams } from './game.js';
 
 // Find the parts of the page we update, once, when the file loads.
 const app = document.getElementById('app');
@@ -9,6 +9,7 @@ const screens = {
   pick: document.getElementById('screen-pick'),
   acting: document.getElementById('screen-acting'),
   turnEnd: document.getElementById('screen-turn-end'),
+  gameOver: document.getElementById('screen-game-over'),
 };
 const passTeamName = document.getElementById('pass-team-name');
 const pickTeamName = document.getElementById('pick-team-name');
@@ -21,7 +22,13 @@ const resultTeamName = document.getElementById('result-team-name');
 const resultPoints = document.getElementById('result-points');
 const resultUnit = document.getElementById('result-unit');
 const resultDetail = document.getElementById('result-detail');
+const lastRoundMessage = document.getElementById('last-round-message');
 const scoreboardRows = document.getElementById('scoreboard-rows');
+const nextTurnButton = document.getElementById('next-turn-button');
+const finalWave = document.getElementById('final-wave');
+const finalLabel = document.getElementById('final-label');
+const finalHeading = document.getElementById('final-heading');
+const finalRows = document.getElementById('final-rows');
 
 // The words to show for each level.
 const LEVEL_NAMES = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };
@@ -64,25 +71,71 @@ export function render(state) {
   timerProgress.style.strokeDashoffset = RING_LENGTH * fractionUsed;
   turnScore.textContent = '+' + turn.score;
 
-  // Turn-end screen: this turn's result, then both team totals
+  // Turn-end screen: this turn's result, then every team's total
   resultTeamName.textContent = team.name;
   resultPoints.textContent = '+' + turn.score;
   resultUnit.textContent = turn.score === 1 ? 'point' : 'points';
   resultDetail.textContent = `${turn.guessed} guessed · ${turn.skipped} skipped`;
 
-  // Only rebuild the scoreboard when it's on screen, not on every timer tick.
+  // Only rebuild a scoreboard when it's on screen, not on every timer tick.
   if (state.phase === 'turnEnd') {
-    drawScoreboard(state.teams);
+    drawLastRound(state);
+    drawScoreboard(scoreboardRows, state.teams);
+  }
+  if (state.phase === 'gameOver') {
+    drawGameOver(state);
   }
 }
 
-// Make one row per team and put them in the scoreboard, replacing old rows.
+// Once a team reaches the target, tell the teams still to play what to beat.
+// After the very last turn, the button leads to the final screen instead.
+function drawLastRound(state) {
+  const lastTurn = isLastTurn(state);
+  const topScore = getTopTeams(state)[0].score;
+
+  lastRoundMessage.hidden = !isLastRound(state) || lastTurn;
+  lastRoundMessage.textContent = `Last round! The score to beat is ${topScore}.`;
+  nextTurnButton.textContent = lastTurn ? 'See final scores' : 'Next turn';
+}
+
+// The final screen: the winner in their team colour, or a draw.
+function drawGameOver(state) {
+  const topTeams = getTopTeams(state);
+  const isDraw = topTeams.length > 1;
+
+  if (isDraw) {
+    finalLabel.textContent = "It's a draw";
+    finalHeading.textContent = joinNames(topTeams) + ' draw!';
+  } else {
+    finalLabel.textContent = 'We have a winner';
+    finalHeading.textContent = topTeams[0].name + ' wins!';
+    app.className = 'team-' + topTeams[0].color;
+  }
+
+  // A draw belongs to no single team, so it uses the neutral colours.
+  finalHeading.classList.toggle('team-name', !isDraw);
+  finalWave.classList.toggle('wave-team', !isDraw);
+
+  // Highest score first. [...list] makes a copy, because sort() would
+  // otherwise change the order of the teams in the game state.
+  const ranked = [...state.teams].sort((a, b) => b.score - a.score);
+  drawScoreboard(finalRows, ranked);
+}
+
+// Turn a list of teams into "Red and Blue" or "Red, Blue and Pink".
+function joinNames(teams) {
+  const names = teams.map((team) => team.name);
+  const lastName = names.pop(); // takes the last name off the list
+  return names.join(', ') + ' and ' + lastName;
+}
+
+// Make one row per team and put them in `container`, replacing old rows.
 // Each row looks like:
 //   <div class="score-row team-red">
 //     <span class="score-name team-name">Red</span>
 //     <span class="score-value">4</span>
 //   </div>
-function drawScoreboard(teams) {
+function drawScoreboard(container, teams) {
   const rows = teams.map((team) => {
     const row = document.createElement('div');
     row.className = 'score-row team-' + team.color;
@@ -99,5 +152,5 @@ function drawScoreboard(teams) {
     return row;
   });
 
-  scoreboardRows.replaceChildren(...rows);
+  container.replaceChildren(...rows);
 }

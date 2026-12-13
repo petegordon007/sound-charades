@@ -7,14 +7,18 @@
 //   'pass'    → hand the phone to the next team's player
 //   'pick'    → that player chooses Easy, Medium or Hard
 //   'acting'  → the timer is running; Got it / Skip
-//   'turnEnd' → show this turn's points and both team scores
-// then back to 'pass' for the next team.
+//   'turnEnd' → show this turn's points and every team's score
+// then back to 'pass' for the next team. After the last turn of the game:
+//   'gameOver' → show who won, or who drew
 
 // How many points a correct guess is worth at each level.
 export const POINTS = { easy: 1, medium: 2, hard: 3 };
 
 // How long a turn lasts, in seconds.
 export const TURN_SECONDS = 60;
+
+// Reaching this score makes the current round the last one.
+export const TARGET_SCORE = 15;
 
 // Up to 6 teams can play. Each one has its own colour, in this order.
 // `color` names a CSS class (team-red, team-blue …) in styles.css.
@@ -35,6 +39,7 @@ export function createGame(decks, teams = DEFAULT_TEAMS.slice(0, 2)) {
   return {
     phase: 'pass',
     teams: teams.map((team) => ({ name: team.name, color: team.color, score: 0 })),
+    targetScore: TARGET_SCORE,
     currentTeam: 0,             // index into `teams`: 0 = first team
     decks: decks,               // every prompt we can draw from, by level
     used: [],                   // prompts already shown this game
@@ -137,9 +142,31 @@ export function endTurn(state) {
   };
 }
 
-// Hand over to the next team and get a fresh turn ready.
+// Has any team reached the target? Then this is the last round.
+// Team scores only change when a turn ends, so this can't turn true mid-turn.
+export function isLastRound(state) {
+  return state.teams.some((team) => team.score >= state.targetScore);
+}
+
+// Is this the last turn of the game? The last team in the list always
+// finishes the round, so every team has had the same number of turns.
+export function isLastTurn(state) {
+  const isLastTeam = state.currentTeam === state.teams.length - 1;
+  return isLastRound(state) && isLastTeam;
+}
+
+// Every team that shares the top score, as a list.
+// One team in the list is the winner; two or more means a draw.
+export function getTopTeams(state) {
+  const topScore = Math.max(...state.teams.map((team) => team.score));
+  return state.teams.filter((team) => team.score === topScore);
+}
+
+// After a turn: finish the game, or hand over to the next team
+// and get a fresh turn ready.
 export function nextTurn(state) {
   if (state.phase !== 'turnEnd') return state;
+  if (isLastTurn(state)) return { ...state, phase: 'gameOver' };
   return {
     ...state,
     phase: 'pass',
@@ -147,4 +174,10 @@ export function nextTurn(state) {
     currentTeam: (state.currentTeam + 1) % state.teams.length,
     turn: createTurn(),
   };
+}
+
+// Start again with the same teams, with every score back at 0.
+export function playAgain(state) {
+  if (state.phase !== 'gameOver') return state;
+  return createGame(state.decks, state.teams);
 }
