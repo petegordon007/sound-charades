@@ -32,4 +32,6 @@ How we work
     When a feature works, suggest a git commit message.
     I'm learning git. For every Git or GitHub task, show me the commands
     you used and say in a few words what each one does.
+    Use one branch per phase. When it's finished, merge it into main with
+    git merge --no-ff, so the graph shows each phase, then delete the branch.
     Mobile-first, portrait, tap targets at least 48px.
