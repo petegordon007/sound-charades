@@ -30,4 +30,6 @@ How we work
     One feature at a time; keep changes small.
     After a change, tell me exactly how to test it in the browser.
     When a feature works, suggest a git commit message.
+    I'm learning git. For every Git or GitHub task, show me the commands
+    you used and say in a few words what each one does.
     Mobile-first, portrait, tap targets at least 48px.
