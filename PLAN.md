@@ -113,6 +113,11 @@ Decided for Phase 3: a shared top score is a draw (no tie-break round), the time
 
 - **Home screen:** title, Play, How to play, Settings.
 - **Timer length** as a setting, instead of on the Team setup screen.
+- **Changing messages.** The line at the bottom of the opening screen (today "Team of one? Everyone helps guess…" on Team setup) shows a different message each time the screen appears, including after **Play again**.
+  - Messages are picked at random from a list in `data/messages.json`, so they're easy to edit without touching the code. The fair play message is one of them.
+  - The last message shown is remembered in localStorage, so the same one never appears twice in a row, even after a refresh.
+  - Keep each message to two lines on a small phone (about 70 characters), and suitable for ages 8 and up.
+  - To decide before building: once the Home screen exists, do the messages move there, and does the fair play message stay on Team setup all the time?
 - **Last-second guesses.** When the timer reaches zero, the prompt stays on screen and the app asks "Did they get it in time?" before showing the turn result.
   - **Yes** scores the prompt at its normal points and counts it as guessed. **No** scores nothing and doesn't count as a skip. Either way the turn then ends, with no new prompt.
   - **Yes** sits where **Got it** was and **No** where **Skip** was, so a tap that lands a moment late still does what the player meant.
