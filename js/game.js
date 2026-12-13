@@ -30,15 +30,15 @@ export const TOTAL_ROUNDS = 5;
 export const MIN_TEAMS = 2;
 export const MAX_TEAMS = 6;
 
-// Each team has its own colour, in this order. `name` is used when the
+// Each team has its own colour, in the order of the Pride flag. `name` is used when the
 // players don't type one. `color` names a CSS class (team-red …) in styles.css.
 export const DEFAULT_TEAMS = [
   { name: 'Red', color: 'red' },
-  { name: 'Blue', color: 'blue' },
-  { name: 'Yellow', color: 'yellow' },
-  { name: 'Purple', color: 'purple' },
   { name: 'Orange', color: 'orange' },
-  { name: 'Pink', color: 'pink' },
+  { name: 'Yellow', color: 'yellow' },
+  { name: 'Green', color: 'green' },
+  { name: 'Blue', color: 'blue' },
+  { name: 'Purple', color: 'purple' },
 ];
 
 // Make the state for the setup screen: the first 2 teams, with no names typed.

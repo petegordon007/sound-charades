@@ -221,7 +221,7 @@ function drawGameOver(state) {
   drawScoreboard(finalRows, ranked);
 }
 
-// Turn a list of teams into "Red and Blue" or "Red, Blue and Pink".
+// Turn a list of teams into "Red and Blue" or "Red, Blue and Purple".
 function joinNames(teams) {
   const names = teams.map((team) => team.name);
   const lastName = names.pop(); // takes the last name off the list

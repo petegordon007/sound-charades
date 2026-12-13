@@ -16,13 +16,14 @@
   --color-action: #C8F560;
   --color-on-action: #111219;  /* text on top of --color-action */
 
-  /* Colours: teams (no green: it looks too like --color-action) */
-  --color-team-red: #FF6B6B;
-  --color-team-blue: #4CC9F0;
-  --color-team-yellow: #FFD166;
-  --color-team-purple: #B794F6;
+  /* Colours: teams. The six stripes of the Pride flag, in order, brightened
+     so they're easy to read on the dark background. */
+  --color-team-red: #FF5252;
   --color-team-orange: #FF9F43;
-  --color-team-pink: #F15BB5;
+  --color-team-yellow: #FFE14D;
+  --color-team-green: #2ECC71;
+  --color-team-blue: #4DA3FF;
+  --color-team-purple: #B57BFF;
 
   /* Fonts */
   --font-display: 'Bricolage Grotesque', system-ui, sans-serif;
@@ -163,24 +164,24 @@ h1 {
   --color-team: var(--color-team-red);
 }
 
-.team-blue {
-  --color-team: var(--color-team-blue);
+.team-orange {
+  --color-team: var(--color-team-orange);
 }
 
 .team-yellow {
   --color-team: var(--color-team-yellow);
 }
 
+.team-green {
+  --color-team: var(--color-team-green);
+}
+
+.team-blue {
+  --color-team: var(--color-team-blue);
+}
+
 .team-purple {
   --color-team: var(--color-team-purple);
-}
-
-.team-orange {
-  --color-team: var(--color-team-orange);
-}
-
-.team-pink {
-  --color-team: var(--color-team-pink);
 }
 
 .team-name {
@@ -278,7 +279,8 @@ h1 {
   background: var(--color-action);
 }
 
-/* On the Pass screen the wave shows whose turn it is. */
+/* Bars in a team colour: the whole wave on the Pass screen (whose turn it is),
+   or one colour per bar in the rainbow on the setup screen. */
 .wave-team span {
   background: var(--color-team);
 }
@@ -349,6 +351,10 @@ h1 {
   align-items: center;
   justify-content: center;
   min-height: var(--button-height);
+}
+
+.rainbow-wave {
+  height: 48px;
 }
 
 /* ---------- Countdown ring ---------- */
@@ -566,6 +572,10 @@ h1 {
   .score-row {
     padding-top: 6px;
     padding-bottom: 6px;
+  }
+
+  .rainbow-wave {
+    height: 40px;
   }
 
   .final-wave {
