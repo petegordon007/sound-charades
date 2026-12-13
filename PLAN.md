@@ -90,7 +90,7 @@ Seven phases take you from an empty folder to a game you can share; each one end
 
 Phases 0 to 3 are the heart of the project; aim for one or two short sessions each.
 
-### Phase 3 steps
+### Phase 3 steps (finished)
 
 Build in this order. Each step leaves the game playable and gets its own commit.
 
@@ -99,14 +99,14 @@ Build in this order. Each step leaves the game playable and gets its own commit.
 2. **Any number of teams (2 to 6).** (Done.) Six team colours as CSS variables: red, orange, yellow, green, blue and purple. These are the six stripes of the Pride flag, in order, to show that the game and its developer are LGBTQ+ friendly, so keep the colours and their order. The scoreboard builds one row per team from the state. The Pass screen shows just the name ("Pass the phone to Red"), so a one-person team reads well. Default names are the colour names. Test by temporarily starting a game with 4 teams.
 3. **Pick level.** (Done.) After **I'm ready**, three cards: Easy 1, Medium 2, Hard 3. The cards are neutral, not colour-coded, so they can't be mistaken for team colours: each has a big point number and a sound wave that gets taller with the level. Skip draws from the same level. Prompts already don't repeat within a game (done in step 1). Add about 6 medium and 6 hard prompts to test with.
 4. **Equal turns and the end of the game.** (Done.) The target is fixed at 15 until step 5. Scores are checked only when a turn ends, never during one. When a team reaches the target, the result screen says this is the last round, and the teams still to play take their turns. After the last team's turn, the game ends: the result screen's button says **See final scores** instead of **Next turn**, and opens the final screen. The final screen shows the winner ("Red wins!") or the draw ("Red and Blue draw!"), every team's score, and **Play again**. Only teams that share the top score draw.
-5. **Team setup screen.** (Done.) Starts with 2 teams; **+ Add team** up to 6 and **×** to remove one, down to 2. Each name box is in its team's colour. Target score: 10, 15 or 20 (default 15). A short message encourages fair play, because rivals could stay quiet to stop a one-person team scoring: "Team of one? Everyone helps guess. Play fair and have fun!" **Play again** returns here with the teams kept. On a small phone (375 × 667, iPhone SE size) the main button always stays visible; only the setup screen with 6 teams needs scrolling.
+5. **Team setup screen.** (Done.) Starts with Red and Blue, which are easy to tell apart. New teams are Yellow, Green, Orange, then Purple, each slotting into its place in the rainbow. Teams play in the order they are listed. **+ Add team** up to 6 and **×** to remove one, down to 2. Each name box is in its team's colour. Target score: 10, 15 or 20 (default 15). A short message encourages fair play, because rivals could stay quiet to stop a one-person team scoring: "Team of one? Everyone helps guess. Play fair and have fun!" **Play again** returns here with the teams kept. On a small phone (375 × 667, iPhone SE size) the main button always stays visible; only the setup screen with 6 teams needs scrolling.
 6. **Fixed rounds option.** (Done.) On the setup screen, players choose how the game ends: **Target score** (the default) or **Fixed rounds** (3, 5 or 7; default 5). In fixed rounds the screens show "Round 2 of 5", and the game ends after the last round, with the same winner and draw rules as step 4. The setup screen shows roughly how long the game will take, since a round is one turn per team (5 rounds with 6 teams is about 30 minutes).
 
 Decided for Phase 3: a shared top score is a draw (no tie-break round), the timer stays at 60 seconds (the setting moves to Phase 5), the app opens on Team setup (Home moves to Phase 5), and a refresh starts a new game (saving comes later).
 
 ### Playtest questions
 
-- Are Red and Orange, the first two teams, easy enough to tell apart? Teams are listed, and play, in the order they are added. The alternative is to start with Red and Blue and slot new teams into rainbow order, but players may find it confusing if teams don't play in the order they were added.
+- New teams slot into rainbow order, so one can appear in the middle of the list. Do players find that confusing? If so, highlight the new row or put the cursor in its name box.
 
 ### Phase 5 steps (so far)
 
@@ -279,6 +279,6 @@ Tick each skill off when you can explain it to someone else without Claude's hel
 
 ## Where we left off
 
-Phases 0 to 2 are done. Phase 3 is in progress on the `phase-3-game-end-and-setup` branch: steps 1 to 3 are done and merged into `main` (2 to 6 teams take turns, picking a level each turn, with a scoreboard), and steps 4 to 6 are done on the branch (the game ends with a winner or a draw, and a setup screen for teams, target score or fixed rounds). **Next: finish the rainbow team colours, then merge the branch into `main` and start Phase 4.**
+Phases 0 to 3 are done and merged into `main`: a whole game runs from start to finish, with 2 to 6 teams, three levels, two ways to end the game, and a winner or a draw. **Next: Phase 4 (Content), about 150 prompts in 3 levels.** Create a new branch for it from `main`, and ask Claude Code for a plan first.
 
 Testing tip: to test quickly, temporarily change `TURN_SECONDS` to `5` or `TARGET_SCORE` to `3` in `js/game.js`. Change them back before committing.
