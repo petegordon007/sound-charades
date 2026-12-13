@@ -94,7 +94,7 @@ Phases 0 to 3 are the heart of the project; aim for one or two short sessions ea
 
 Build in this order. Each step leaves the game playable and gets its own commit.
 
-0. Create the `phase-3-teams-scoring` branch.
+0. Create a branch. Steps 1 to 3 were built on `phase-3-teams-scoring` (merged into `main`); steps 4 to 6 are on `phase-3-game-end-and-setup`.
 1. **Two teams and turn rotation.** (Done.) "Pass to Team Red" (or Blue) in the team's colour. The result screen shows this turn's points and both team totals, then **Next turn**. The teams are Red and Blue until step 5.
 2. **Any number of teams (2 to 6).** (Done.) Six team colours as CSS variables: red, blue, yellow, purple, orange and pink (no green: it looks too like the lime action colour). The scoreboard builds one row per team from the state. The Pass screen shows just the name ("Pass the phone to Red"), so a one-person team reads well. Default names are the colour names. Test by temporarily starting a game with 4 teams.
 3. **Pick level.** (Done.) After **I'm ready**, three cards: Easy 1, Medium 2, Hard 3. The cards are neutral, not colour-coded, so they can't be mistaken for team colours: each has a big point number and a sound wave that gets taller with the level. Skip draws from the same level. Prompts already don't repeat within a game (done in step 1). Add about 6 medium and 6 hard prompts to test with.
@@ -275,6 +275,6 @@ Tick each skill off when you can explain it to someone else without Claude's hel
 
 ## Where we left off
 
-Phases 0 to 2 are done. Phase 3 is in progress on the `phase-3-teams-scoring` branch: steps 1 to 3 are done (2 to 6 teams take turns, picking a level each turn, with a scoreboard). **Next: Phase 3, step 4 (Equal turns and the end of the game).** Ask Claude Code for a plan of that step before building it.
+Phases 0 to 2 are done. Phase 3 is in progress on the `phase-3-game-end-and-setup` branch: steps 1 to 3 are done and merged into `main` (2 to 6 teams take turns, picking a level each turn, with a scoreboard). **Next: Phase 3, step 4 (Equal turns and the end of the game).** Ask Claude Code for a plan of that step before building it.
 
 Testing tip: to test quickly, temporarily change `TURN_SECONDS` to `5`, or `DEFAULT_TEAMS.slice(0, 2)` to `slice(0, 6)` in `js/game.js`. Change them back before committing.
