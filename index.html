@@ -12,8 +12,35 @@
 <body>
   <main id="app">
 
-    <!-- Screen 1: hand the phone to the next team (phase "pass") -->
-    <section id="screen-pass" class="screen">
+    <!-- Screen 1: choose the teams and target score (phase "setup") -->
+    <section id="screen-setup" class="screen">
+      <div class="pick-heading">
+        <p class="label">Sound Charades</p>
+        <h1>Who's playing?</h1>
+      </div>
+
+      <div class="setup-group">
+        <!-- One name box per team. Filled in by ui.js. -->
+        <div id="team-list" class="team-list"></div>
+        <button id="add-team-button" class="button button-quiet button-small">+ Add team</button>
+      </div>
+
+      <div class="setup-group">
+        <p id="target-label" class="label">Target score</p>
+        <div class="target-row" role="group" aria-labelledby="target-label">
+          <button class="target-button" data-target="10">10</button>
+          <button class="target-button" data-target="15">15</button>
+          <button class="target-button" data-target="20">20</button>
+        </div>
+      </div>
+
+      <p class="soft setup-note">Team of one? Everyone helps guess. Play fair and have fun!</p>
+
+      <button id="start-game-button" class="button button-action">Start game</button>
+    </section>
+
+    <!-- Screen 2: hand the phone to the next team (phase "pass") -->
+    <section id="screen-pass" class="screen" hidden>
       <p class="label">Sound Charades</p>
 
       <div class="screen-middle">
@@ -36,7 +63,7 @@
       <button id="ready-button" class="button button-action">I'm ready</button>
     </section>
 
-    <!-- Screen 2: choose a level (phase "pick"). The points match POINTS in game.js. -->
+    <!-- Screen 3: choose a level (phase "pick"). The points match POINTS in game.js. -->
     <section id="screen-pick" class="screen" hidden>
       <div class="pick-heading">
         <p id="pick-team-name" class="label team-name">Red</p>
@@ -91,7 +118,7 @@
       <p class="pick-note soft">The timer starts when you choose</p>
     </section>
 
-    <!-- Screen 3: make the sound (phase "acting") -->
+    <!-- Screen 4: make the sound (phase "acting") -->
     <section id="screen-acting" class="screen" hidden>
       <div class="top-row">
         <p class="soft">This turn <strong id="turn-score" class="accent">+0</strong></p>
@@ -121,7 +148,7 @@
       </div>
     </section>
 
-    <!-- Screen 4: the turn is over (phase "turnEnd") -->
+    <!-- Screen 5: the turn is over (phase "turnEnd") -->
     <section id="screen-turn-end" class="screen" hidden>
       <div class="result">
         <p class="label">Time's up · <span id="result-team-name" class="team-name">Red</span></p>
@@ -139,7 +166,7 @@
       <button id="next-turn-button" class="button button-action">Next turn</button>
     </section>
 
-    <!-- Screen 5: the game is over (phase "gameOver") -->
+    <!-- Screen 6: the game is over (phase "gameOver") -->
     <section id="screen-game-over" class="screen" hidden>
       <div class="screen-middle">
         <div id="final-wave" class="wave final-wave" aria-hidden="true">

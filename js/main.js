@@ -1,7 +1,12 @@
 // Connects the page (DOM) to the game rules in game.js.
 
 import {
-  createGame,
+  createSetup,
+  addTeam,
+  removeTeam,
+  renameTeam,
+  setTargetScore,
+  startGame,
   startPick,
   pickLevel,
   gotIt,
@@ -17,12 +22,48 @@ import { render } from './ui.js';
 
 let state;       // the current game state
 
+const teamList = document.getElementById('team-list');
+const startGameButton = document.getElementById('start-game-button');
 const playAgainButton = document.getElementById('play-again-button');
 
-// The one place the state changes: save the new state, then redraw.
+// Save the new state, then redraw. Every change goes through here,
+// except typing a team name (see handleTeamTyping).
 function update(newState) {
   state = newState;
   render(state);
+}
+
+// Switch a button off for a second. Used when a new screen puts a button
+// right where the last one was, so a double tap can't press both.
+function pauseButton(button) {
+  button.disabled = true;
+  setTimeout(() => { button.disabled = false; }, 1000);
+}
+
+// Save the name on every key press, but don't redraw: that would replace
+// the text box being typed in, and the phone's keyboard would close.
+function handleTeamTyping(event) {
+  const index = Number(event.target.dataset.index);
+  state = renameTeam(state, index, event.target.value);
+}
+
+// The "Done" key on the phone's keyboard closes the keyboard.
+function handleTeamKey(event) {
+  if (event.key === 'Enter') event.target.blur();
+}
+
+function handleTeamListTap(event) {
+  const removeButton = event.target.closest('.remove-team');
+  if (!removeButton) return; // tapped something else in the list
+  update(removeTeam(state, Number(removeButton.dataset.index)));
+}
+
+function handleAddTeam() {
+  update(addTeam(state));
+}
+
+function handleStartGame() {
+  update(startGame(state));
 }
 
 function handleReady() {
@@ -50,22 +91,32 @@ function handleSkip() {
 function handleNextTurn() {
   update(nextTurn(state));
 
-  // "Play again" appears right where "See final scores" was. Switch it off
-  // for a second so a double tap can't wipe the final scores.
-  if (state.phase === 'gameOver') {
-    playAgainButton.disabled = true;
-    setTimeout(() => { playAgainButton.disabled = false; }, 1000);
-  }
+  // "Play again" appears right where "See final scores" was.
+  if (state.phase === 'gameOver') pauseButton(playAgainButton);
 }
 
 function handlePlayAgain() {
   update(playAgain(state));
+  pauseButton(startGameButton); // it appears right where "Play again" was
 }
 
 // Load the prompts, show the first screen, then start listening for taps.
 const response = await fetch('data/prompts.json');
 const prompts = await response.json();
-update(createGame(prompts));
+update(createSetup(prompts));
+
+// The team rows come and go, so listen on the list that holds them. Taps and
+// typing inside a row "bubble up" to the list. This is called event delegation.
+teamList.addEventListener('input', handleTeamTyping);
+teamList.addEventListener('keydown', handleTeamKey);
+teamList.addEventListener('click', handleTeamListTap);
+document.getElementById('add-team-button').addEventListener('click', handleAddTeam);
+for (const button of document.querySelectorAll('.target-button')) {
+  button.addEventListener('click', () => {
+    update(setTargetScore(state, Number(button.dataset.target)));
+  });
+}
+startGameButton.addEventListener('click', handleStartGame);
 
 document.getElementById('ready-button').addEventListener('click', handleReady);
 // Each card says which level it is in its data-level attribute.

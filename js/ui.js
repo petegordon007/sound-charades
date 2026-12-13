@@ -1,16 +1,29 @@
 // Draws each screen from the game state. All DOM updates live here.
 
-import { POINTS, TURN_SECONDS, isLastRound, isLastTurn, getTopTeams } from './game.js';
+import {
+  POINTS,
+  TURN_SECONDS,
+  MIN_TEAMS,
+  MAX_TEAMS,
+  getDefaultName,
+  isLastRound,
+  isLastTurn,
+  getTopTeams,
+} from './game.js';
 
 // Find the parts of the page we update, once, when the file loads.
 const app = document.getElementById('app');
 const screens = {
+  setup: document.getElementById('screen-setup'),
   pass: document.getElementById('screen-pass'),
   pick: document.getElementById('screen-pick'),
   acting: document.getElementById('screen-acting'),
   turnEnd: document.getElementById('screen-turn-end'),
   gameOver: document.getElementById('screen-game-over'),
 };
+const teamList = document.getElementById('team-list');
+const addTeamButton = document.getElementById('add-team-button');
+const targetButtons = document.querySelectorAll('.target-button');
 const passTeamName = document.getElementById('pass-team-name');
 const pickTeamName = document.getElementById('pick-team-name');
 const levelChip = document.getElementById('level-chip');
@@ -40,13 +53,19 @@ timerProgress.style.strokeDasharray = RING_LENGTH;
 
 // Make the page match the state. Called after every change.
 export function render(state) {
-  const team = state.teams[state.currentTeam];
-  const turn = state.turn;
-
   // Show only the screen for the current phase.
   for (const phase in screens) {
     screens[phase].hidden = phase !== state.phase;
   }
+
+  // During setup there is no current team or turn yet, so stop here.
+  if (state.phase === 'setup') {
+    drawSetup(state);
+    return;
+  }
+
+  const team = state.teams[state.currentTeam];
+  const turn = state.turn;
 
   // Colour the screens in the current team's colour, e.g. "team-red".
   app.className = 'team-' + team.color;
@@ -85,6 +104,56 @@ export function render(state) {
   if (state.phase === 'gameOver') {
     drawGameOver(state);
   }
+}
+
+// The setup screen: one row per team, and the chosen target score.
+function drawSetup(state) {
+  app.className = '';
+
+  const canRemove = state.teams.length > MIN_TEAMS;
+  const rows = state.teams.map((team, index) => createTeamRow(team, index, canRemove));
+  teamList.replaceChildren(...rows);
+  addTeamButton.hidden = state.teams.length >= MAX_TEAMS;
+
+  // aria-pressed tells screen readers which one is chosen; the CSS uses it too.
+  for (const button of targetButtons) {
+    const isChosen = Number(button.dataset.target) === state.targetScore;
+    button.setAttribute('aria-pressed', isChosen);
+  }
+}
+
+// Each row looks like:
+//   <div class="team-row team-red">
+//     <input class="team-input" data-index="0" placeholder="Red">
+//     <button class="remove-team" data-index="0">×</button>
+//   </div>
+function createTeamRow(team, index, canRemove) {
+  const defaultName = getDefaultName(team.color);
+
+  const row = document.createElement('div');
+  row.className = 'team-row team-' + team.color;
+
+  const input = document.createElement('input');
+  input.className = 'team-input';
+  input.dataset.index = index;
+  input.value = team.name;
+  input.placeholder = defaultName;
+  input.maxLength = 12;
+  input.autocomplete = 'off';
+  input.enterKeyHint = 'done';
+  input.setAttribute('aria-label', `Name for team ${defaultName}`);
+  row.append(input);
+
+  if (canRemove) {
+    const button = document.createElement('button');
+    button.className = 'remove-team';
+    button.dataset.index = index;
+    button.textContent = '×';
+    button.setAttribute('aria-label', `Remove team ${defaultName}`);
+    row.append(button);
+  }
+
+  return row;
 }
 
 // Once a team reaches the target, tell the teams still to play what to beat.

@@ -31,6 +31,7 @@
   /* Text sizes */
   --text-s: 14px;       /* labels */
   --text-m: 16px;       /* body text */
+  --text-input: 20px;   /* team names, small buttons */
   --text-l: 26px;       /* button text */
   --text-xl: 48px;      /* screen headings */
   --text-prompt: 64px;  /* the secret prompt */
@@ -73,6 +74,7 @@ h1 {
   font-weight: 800;
   font-size: var(--text-xl);
   line-height: 1;
+  overflow-wrap: anywhere; /* break a long team name rather than overflow */
 }
 
 /* ---------- Screens ---------- */
@@ -168,6 +170,82 @@ h1 {
 
 .team-name {
   color: var(--color-team);
+}
+
+/* ---------- Team setup ---------- */
+
+.setup-group,
+.team-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.team-row {
+  display: flex;
+  gap: var(--space-xs);
+}
+
+.team-input {
+  flex: 1;
+  min-width: 0; /* let the box shrink to make room for the × button */
+  min-height: var(--tap-min);
+  padding: 0 var(--space-m);
+  background: var(--color-surface);
+  border: 2px solid var(--color-team);
+  border-radius: var(--radius-pill);
+  color: var(--color-team);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--text-input);
+}
+
+/* The faint hint shown while the box is empty. */
+.team-input::placeholder {
+  color: var(--color-team);
+  opacity: 0.6;
+}
+
+.remove-team {
+  width: var(--tap-min);
+  height: var(--tap-min);
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: var(--radius-pill);
+  color: var(--color-text-soft);
+  font-size: var(--text-l);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.target-row {
+  display: flex;
+  gap: var(--space-xs);
+}
+
+.target-button {
+  flex: 1;
+  min-height: var(--tap-min);
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--text-input);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+/* The chosen target score. */
+.target-button[aria-pressed="true"] {
+  border-color: var(--color-action);
+  color: var(--color-action);
+}
+
+.setup-note {
+  text-align: center;
 }
 
 /* ---------- Sound-wave decoration ---------- */
@@ -404,6 +482,9 @@ h1 {
 }
 
 .button:focus-visible,
+.team-input:focus-visible,
+.remove-team:focus-visible,
+.target-button:focus-visible,
 .level-card:focus-visible {
   outline: 3px solid var(--color-text);
   outline-offset: 3px;
@@ -419,6 +500,12 @@ h1 {
   border: 2px solid var(--color-border);
   color: var(--color-text);
   font-weight: 600;
+}
+
+/* A less important button, such as + Add team. */
+.button-small {
+  min-height: var(--tap-min);
+  font-size: var(--text-input);
 }
 
 /* Skip and Got it side by side; Got it is twice as wide. */

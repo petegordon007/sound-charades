@@ -3,13 +3,15 @@
 // Every function takes the current state and returns a NEW state object.
 // Nothing here changes the old state, touches the page or runs a timer.
 //
-// A game moves through these phases, over and over:
+// The app opens on:
+//   'setup'   → choose the teams and the target score
+// Then a game moves through these phases, over and over:
 //   'pass'    → hand the phone to the next team's player
 //   'pick'    → that player chooses Easy, Medium or Hard
 //   'acting'  → the timer is running; Got it / Skip
 //   'turnEnd' → show this turn's points and every team's score
 // then back to 'pass' for the next team. After the last turn of the game:
-//   'gameOver' → show who won, or who drew
+//   'gameOver' → show who won, or who drew; Play again goes back to 'setup'
 
 // How many points a correct guess is worth at each level.
 export const POINTS = { easy: 1, medium: 2, hard: 3 };
@@ -17,11 +19,16 @@ export const POINTS = { easy: 1, medium: 2, hard: 3 };
 // How long a turn lasts, in seconds.
 export const TURN_SECONDS = 60;
 
-// Reaching this score makes the current round the last one.
+// Reaching the target score makes the current round the last one.
+// This is the target chosen when the app opens; players can change it.
 export const TARGET_SCORE = 15;
 
-// Up to 6 teams can play. Each one has its own colour, in this order.
-// `color` names a CSS class (team-red, team-blue …) in styles.css.
+// How many teams can play.
+export const MIN_TEAMS = 2;
+export const MAX_TEAMS = 6;
+
+// Each team has its own colour, in this order. `name` is used when the
+// players don't type one. `color` names a CSS class (team-red …) in styles.css.
 export const DEFAULT_TEAMS = [
   { name: 'Red', color: 'red' },
   { name: 'Blue', color: 'blue' },
@@ -31,15 +38,67 @@ export const DEFAULT_TEAMS = [
   { name: 'Pink', color: 'pink' },
 ];
 
+// Make the state for the setup screen: the first 2 teams, with no names typed.
+export function createSetup(decks) {
+  const teams = DEFAULT_TEAMS.slice(0, MIN_TEAMS);
+  return {
+    phase: 'setup',
+    teams: teams.map((team) => ({ name: '', color: team.color })),
+    targetScore: TARGET_SCORE,
+    decks: decks,
+  };
+}
+
+// The name a team gets if nobody types one, e.g. 'red' → 'Red'.
+export function getDefaultName(color) {
+  return DEFAULT_TEAMS.find((team) => team.color === color).name;
+}
+
+// Add a team at the end, in the first colour nobody is using.
+export function addTeam(state) {
+  if (state.phase !== 'setup' || state.teams.length >= MAX_TEAMS) return state;
+  const usedColors = state.teams.map((team) => team.color);
+  const free = DEFAULT_TEAMS.find((team) => !usedColors.includes(team.color));
+  return { ...state, teams: [...state.teams, { name: '', color: free.color }] };
+}
+
+// Take out the team at this position in the list.
+export function removeTeam(state, index) {
+  if (state.phase !== 'setup' || state.teams.length <= MIN_TEAMS) return state;
+  return { ...state, teams: state.teams.filter((team, i) => i !== index) };
+}
+
+// Save the name being typed for the team at this position.
+export function renameTeam(state, index, name) {
+  if (state.phase !== 'setup') return state;
+  const teams = state.teams.map((team, i) => (i === index ? { ...team, name: name } : team));
+  return { ...state, teams: teams };
+}
+
+export function setTargetScore(state, targetScore) {
+  if (state.phase !== 'setup') return state;
+  return { ...state, targetScore: targetScore };
+}
+
+// Setup is finished. Teams with no name typed get their colour's name.
+export function startGame(state) {
+  if (state.phase !== 'setup') return state;
+  const teams = state.teams.map((team) => ({
+    name: team.name.trim() || getDefaultName(team.color),
+    color: team.color,
+  }));
+  return createGame(state.decks, teams, state.targetScore);
+}
+
 // Make the state for a whole new game.
 // `decks` holds one list of prompts per level,
 // e.g. { easy: ["monkey"], medium: ["popcorn"], hard: ["scuba diving"] }.
-// `teams` is a list like DEFAULT_TEAMS; the first 2 are used if left out.
-export function createGame(decks, teams = DEFAULT_TEAMS.slice(0, 2)) {
+// `teams` is a list like DEFAULT_TEAMS.
+function createGame(decks, teams, targetScore) {
   return {
     phase: 'pass',
     teams: teams.map((team) => ({ name: team.name, color: team.color, score: 0 })),
-    targetScore: TARGET_SCORE,
+    targetScore: targetScore,
     currentTeam: 0,             // index into `teams`: 0 = first team
     decks: decks,               // every prompt we can draw from, by level
     used: [],                   // prompts already shown this game
@@ -176,8 +235,13 @@ export function nextTurn(state) {
   };
 }
 
-// Start again with the same teams, with every score back at 0.
+// Go back to setup, keeping the same teams and target score.
 export function playAgain(state) {
   if (state.phase !== 'gameOver') return state;
-  return createGame(state.decks, state.teams);
+  const teams = state.teams.map((team) => ({
+    // A default name goes back to an empty box, ready to type in.
+    name: team.name === getDefaultName(team.color) ? '' : team.name,
+    color: team.color,
+  }));
+  return { ...createSetup(state.decks), teams: teams, targetScore: state.targetScore };
 }
