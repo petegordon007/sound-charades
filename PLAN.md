@@ -42,7 +42,8 @@ Build it as a plain web page that runs in a phone browser: nothing to install, e
 | Prompts | A JSON file in the project | Easy to edit and to grow with AI help |
 | Saving | Browser localStorage | Remembers settings and a game in progress |
 | Version control | Git and GitHub from day one | Lets you undo anything Claude Code changes |
-| Hosting | GitHub Pages (free) | One link to share with players |
+| Hosting | GitHub Pages (free for public repositories) | One link to share with players |
+| License | GPL v3 or later | Anyone can use and change the game, but versions they share must stay open source |
 
 Confirmed:
 
@@ -151,6 +152,8 @@ Keep the game rules in one file with no screen code, so the logic stays simple t
 ```
 sound-charades/
   CLAUDE.md          instructions Claude Code reads every session
+  README.md          the front page on GitHub: what the game is, how to run it
+  LICENSE            the full text of the GPL v3
   index.html         the page and all screens
   css/styles.css     design tokens and layout
   js/main.js         starts the app, switches screens
@@ -280,5 +283,7 @@ Tick each skill off when you can explain it to someone else without Claude's hel
 ## Where we left off
 
 Phases 0 to 3 are done and merged into `main`: a whole game runs from start to finish, with 2 to 6 teams, three levels, two ways to end the game, and a winner or a draw. **Next: Phase 4 (Content), about 150 prompts in 3 levels.** Create a new branch for it from `main`, and ask Claude Code for a plan first.
+
+The project is on GitHub at https://github.com/petegordon007/sound-charades. Run `git push` after committing, so the online copy stays up to date. GitHub Pages gets turned on in Phase 6.
 
 Testing tip: to test quickly, temporarily change `TURN_SECONDS` to `5` or `TARGET_SCORE` to `3` in `js/game.js`. Change them back before committing.

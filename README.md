@@ -1,0 +1,44 @@
+# Sound Charades
+
+A pass-and-play party game for one phone. Make the sound of a secret
+prompt, with no words and no miming, and get your team to guess it before
+the timer runs out.
+
+- 2 to 6 teams. A team can be just one person.
+- Three levels: Easy (1 point), Medium (2) and Hard (3).
+- Play to a target score, or for a fixed number of rounds.
+
+The game is for everyone, and the teams wear the colours of the Pride flag.
+
+It is still being built. See [PLAN.md](PLAN.md) for the rules and the roadmap.
+
+## Run it on your computer
+
+The game is plain HTML, CSS and JavaScript, so there is nothing to install
+or build. It does need a small local web server, because browsers don't
+load JavaScript modules from a file opened directly.
+
+With Python 3 installed, run this in the project folder:
+
+```
+python3 -m http.server 8000
+```
+
+Then open <http://localhost:8000>.
+
+## License
+
+Copyright (C) 2026 petegordon007
+
+This program is free software: you can redistribute it and/or modify it
+under the terms of the GNU General Public License as published by the Free
+Software Foundation, either version 3 of the License, or (at your option)
+any later version.
+
+This program is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+FITNESS FOR A PARTICULAR PURPOSE. See the [GNU General Public
+License](LICENSE) for more details.
+
+The fonts, Bricolage Grotesque and Inter, are loaded from Google Fonts and
+have their own licenses.
