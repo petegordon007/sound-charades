@@ -8,7 +8,7 @@
 import { readFileSync } from 'node:fs';
 
 // How many prompts we want at each level.
-const GOALS = { easy: 60, medium: 50, hard: 40 };
+const GOALS = { easy: 120, medium: 90, hard: 70 };
 
 const MAX_WORDS = 4;
 const MAX_LETTERS = 10;  // a longer word breaks in the middle on a phone
