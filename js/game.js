@@ -53,8 +53,9 @@ const ADD_ORDER = ['red', 'blue', 'yellow', 'green', 'orange', 'purple'];
 
 // Make the state for when the app opens: the Home screen, with the setup
 // choices ready behind it (Red and Blue, with no names typed).
-// `turnSeconds` and `used` were saved last time, or are null if they weren't.
-export function createHome(decks, turnSeconds, used) {
+// `saved` holds what was remembered from last time: { turnSeconds, used, game }.
+// Anything that wasn't saved is null or missing, so check before using it.
+export function createHome(decks, saved) {
   const colors = ADD_ORDER.slice(0, MIN_TEAMS);
   return {
     phase: 'home',
@@ -63,10 +64,38 @@ export function createHome(decks, turnSeconds, used) {
     targetScore: TARGET_SCORE,  // only used when endMode is 'target'
     totalRounds: TOTAL_ROUNDS,  // only used when endMode is 'rounds'
     // A saved setting could be out of date, so check it's one we offer.
-    turnSeconds: TURN_LENGTHS.includes(turnSeconds) ? turnSeconds : DEFAULT_TURN_SECONDS,
+    turnSeconds: TURN_LENGTHS.includes(saved.turnSeconds) ? saved.turnSeconds : DEFAULT_TURN_SECONDS,
     decks: decks,               // every prompt we can draw from, by level
-    used: Array.isArray(used) ? used : [], // prompts already shown, in this game or earlier ones
+    used: Array.isArray(saved.used) ? saved.used : [], // prompts already shown, in this game or earlier ones
+    savedGame: isUnfinished(saved.game) ? saved.game : null, // a game to resume, if any
   };
+}
+
+// The phases when a game is being played.
+const PLAYING_PHASES = ['pass', 'pick', 'acting', 'timeUp', 'turnEnd'];
+
+// Is this a game that has started and isn't over yet?
+export function isUnfinished(game) {
+  return game !== null && game !== undefined && PLAYING_PHASES.includes(game.phase);
+}
+
+// The part of the state to save, so the game can be resumed later. The decks
+// are left out (they're in prompts.json), and so are the used prompts, which
+// are saved on their own.
+export function getGameToSave(state) {
+  const { decks, used, ...game } = state; // `game` gets everything else
+  return game;
+}
+
+// Carry on with the saved game.
+export function resumeGame(state) {
+  if (state.phase !== 'home' || !state.savedGame) return state;
+  const game = { ...state.savedGame, decks: state.decks, used: state.used };
+
+  // Between turns, or when the app was asking about the last guess, nothing
+  // was lost: go straight back there. Otherwise, start the same team's turn again.
+  if (game.phase === 'turnEnd' || game.phase === 'timeUp') return game;
+  return { ...game, phase: 'pass', turn: createTurn(game.turnSeconds) };
 }
 
 // Play on the Home screen: choose the teams.
@@ -347,7 +376,7 @@ export function playAgain(state) {
     color: team.color,
   }));
   return {
-    ...createHome(state.decks, state.turnSeconds, state.used),
+    ...createHome(state.decks, { turnSeconds: state.turnSeconds, used: state.used }),
     phase: 'setup', // skip Home, so the next game starts quickly
     teams: teams,
     endMode: state.endMode,

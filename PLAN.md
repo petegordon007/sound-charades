@@ -146,7 +146,7 @@ Built on the branch `phase-5-polish`, one commit per step. Each step leaves the 
 2. **Home screen.** (Done.) Title, Play and How to play. How to play includes the "main idea" rule. Team setup gets a Back button.
 3. **Settings** (done), opened from Home. Timer length: 15, 30, 60 or 90 seconds (default 60), remembered in localStorage. Very short turns may lead to interesting strategies. The game length estimate on Team setup uses the chosen length. Adds `js/storage.js` for saving and loading.
 4. **Fewer repeats between games.** (Done.) Before this step, **Play again** started with full decks, so a prompt could come back in the next game. The used prompts are now remembered in localStorage; a level starts again only when it runs out.
-5. **Resume a game.** The game in progress is saved, so after a refresh Home offers **Resume game**. A refresh in the middle of a turn starts that turn again with a new prompt.
+5. **Resume a game.** (Done.) The game in progress is saved, so after a refresh Home offers **Resume game**. A refresh in the middle of a turn starts that turn again with a new prompt. A resumed game keeps the turn length it started with, so every team gets equal turns.
 6. **Changing messages.** Home shows a different message each time it appears.
    - Messages are picked at random from a list in `data/messages.json`, so they're easy to edit without touching the code.
    - The last message shown is remembered in localStorage, so the same one never appears twice in a row, even after a refresh.

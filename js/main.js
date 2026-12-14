@@ -2,6 +2,9 @@
 
 import {
   createHome,
+  isUnfinished,
+  getGameToSave,
+  resumeGame,
   openSetup,
   openHowTo,
   openSettings,
@@ -46,6 +49,11 @@ function update(newState) {
 
   state = newState;
   render(state);
+
+  // Keep the saved game up to date, and forget it once the game is over.
+  // On the other screens, leave it alone: it can still be resumed.
+  if (isUnfinished(state)) save('game', getGameToSave(state));
+  if (state.phase === 'gameOver') save('game', null);
 }
 
 // Switch a button off for a second. Used when a new screen puts a button
@@ -53,6 +61,10 @@ function update(newState) {
 function pauseButton(button) {
   button.disabled = true;
   setTimeout(() => { button.disabled = false; }, 1000);
+}
+
+function handleResume() {
+  update(resumeGame(state));
 }
 
 function handlePlay() {
@@ -159,9 +171,14 @@ function handlePlayAgain() {
 // Load the prompts, show the first screen, then start listening for taps.
 const response = await fetch('data/prompts.json');
 const prompts = await response.json();
-state = createHome(prompts, load('turnSeconds'), load('usedPrompts'));
+state = createHome(prompts, {
+  turnSeconds: load('turnSeconds'),
+  used: load('usedPrompts'),
+  game: load('game'),
+});
 render(state);
 
+document.getElementById('resume-button').addEventListener('click', handleResume);
 document.getElementById('play-button').addEventListener('click', handlePlay);
 document.getElementById('how-to-button').addEventListener('click', handleHowTo);
 document.getElementById('settings-button').addEventListener('click', handleSettings);

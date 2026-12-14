@@ -25,6 +25,8 @@ const screens = {
   turnEnd: document.getElementById('screen-turn-end'),
   gameOver: document.getElementById('screen-game-over'),
 };
+const resumeButton = document.getElementById('resume-button');
+const playButton = document.getElementById('play-button');
 const secondsButtons = document.querySelectorAll('[data-seconds]');
 const teamList = document.getElementById('team-list');
 const addTeamButton = document.getElementById('add-team-button');
@@ -75,8 +77,12 @@ export function render(state) {
   }
 
   // Before a game starts there is no current team or turn, so stop here.
-  // Home and How to play never change, so there is nothing to draw.
-  if (state.phase === 'home' || state.phase === 'howTo') return;
+  // How to play never changes, so there is nothing to draw.
+  if (state.phase === 'howTo') return;
+  if (state.phase === 'home') {
+    drawHome(state);
+    return;
+  }
   if (state.phase === 'settings') {
     drawSettings(state);
     return;
@@ -139,6 +145,16 @@ export function render(state) {
   if (state.phase === 'gameOver') {
     drawGameOver(state);
   }
+}
+
+// The Home screen: with a game to resume, that becomes the bright main
+// button, and Play turns into a quieter "New game".
+function drawHome(state) {
+  const canResume = state.savedGame !== null;
+  resumeButton.hidden = !canResume;
+  playButton.textContent = canResume ? 'New game' : 'Play';
+  playButton.classList.toggle('button-action', !canResume);
+  playButton.classList.toggle('button-quiet', canResume);
 }
 
 // The settings screen: mark the chosen turn length.
