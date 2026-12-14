@@ -29,9 +29,10 @@ import {
 } from './game.js';
 import { startTimer } from './timer.js';
 import { save, load } from './storage.js';
-import { render } from './ui.js';
+import { render, showMessage } from './ui.js';
 
 let state;       // the current game state
+let messages;    // the list of messages for the Home screen
 
 const teamList = document.getElementById('team-list');
 const howToBackButton = document.getElementById('how-to-back-button');
@@ -47,6 +48,9 @@ function update(newState) {
   // means there is a new prompt to remember for future games.
   if (newState.used !== state.used) save('usedPrompts', newState.used);
 
+  // Arriving on the Home screen from somewhere else: show a different message.
+  if (newState.phase === 'home' && state.phase !== 'home') showMessage(pickMessage());
+
   state = newState;
   render(state);
 
@@ -54,6 +58,29 @@ function update(newState) {
   // On the other screens, leave it alone: it can still be resumed.
   if (isUnfinished(state)) save('game', getGameToSave(state));
   if (state.phase === 'gameOver') save('game', null);
+}
+
+// Pick a random message, but never the same one twice in a row. The last one
+// is saved, so that's true even after a refresh.
+function pickMessage() {
+  const last = load('lastMessage');
+  const others = messages.filter((message) => message !== last);
+  const choices = others.length > 0 ? others : messages; // there may be only one
+  const message = choices[Math.floor(Math.random() * choices.length)];
+  save('lastMessage', message);
+  return message;
+}
+
+// The messages are only decoration, so a typing mistake in messages.json
+// must not stop the game: show one ordinary message instead.
+async function loadMessages() {
+  try {
+    const response = await fetch('data/messages.json');
+    return await response.json();
+  } catch (error) {
+    console.warn('Could not load data/messages.json', error);
+    return ['Make the sound. Beat the clock.'];
+  }
 }
 
 // Switch a button off for a second. Used when a new screen puts a button
@@ -171,11 +198,13 @@ function handlePlayAgain() {
 // Load the prompts, show the first screen, then start listening for taps.
 const response = await fetch('data/prompts.json');
 const prompts = await response.json();
+messages = await loadMessages();
 state = createHome(prompts, {
   turnSeconds: load('turnSeconds'),
   used: load('usedPrompts'),
   game: load('game'),
 });
+showMessage(pickMessage());
 render(state);
 
 document.getElementById('resume-button').addEventListener('click', handleResume);

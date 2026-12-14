@@ -25,6 +25,7 @@ const screens = {
   turnEnd: document.getElementById('screen-turn-end'),
   gameOver: document.getElementById('screen-game-over'),
 };
+const homeMessage = document.getElementById('home-message');
 const resumeButton = document.getElementById('resume-button');
 const playButton = document.getElementById('play-button');
 const secondsButtons = document.querySelectorAll('[data-seconds]');
@@ -155,6 +156,12 @@ function drawHome(state) {
   playButton.textContent = canResume ? 'New game' : 'Play';
   playButton.classList.toggle('button-action', !canResume);
   playButton.classList.toggle('button-quiet', canResume);
+}
+
+// The line under the title. It's separate from render() because it isn't part
+// of the game state: main.js picks a new one each time Home appears.
+export function showMessage(text) {
+  homeMessage.textContent = text;
 }
 
 // The settings screen: mark the chosen turn length.

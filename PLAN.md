@@ -133,6 +133,7 @@ Built on the branch `phase-4-content`, one commit per step.
 ### Playtest questions
 
 - Which prompts work well, and which are impossible, boring, awkward or at the wrong level? Frequent skips are a clue. Watch these: shy wolf, melting snowman, missing the bus, hot air balloon, lifting weights and magic wand. Replace any that fail, and bring hard back up to 40.
+- Do the Home screen messages raise a smile? Which should be cut, changed or added? Do players see them often enough?
 - New teams slot into rainbow order, so one can appear in the middle of the list. Do players find that confusing? If so, highlight the new row or put the cursor in its name box.
 
 ### Phase 5 steps
@@ -148,7 +149,7 @@ Built on the branch `phase-5-polish`, one commit per step. Each step leaves the 
 4. **Fewer repeats between games.** (Done.) Before this step, **Play again** started with full decks, so a prompt could come back in the next game. The used prompts are now remembered in localStorage; a level starts again only when it runs out.
 5. **Resume a game.** (Done.) The game in progress is saved, so after a refresh Home offers **Resume game**. A refresh in the middle of a turn starts that turn again with a new prompt. A resumed game keeps the turn length it started with, so every team gets equal turns.
 6. **Home button on the Pass screen.** (Done.) **‹ Home** leaves the game without losing it: Home then offers **Resume game**, and **New game** keeps the same teams. It's only on the Pass screen, between turns, so nobody can leave by accident while the timer is running.
-7. **Changing messages.** Home shows a different message each time it appears.
+7. **Changing messages.** (Done.) Home shows a different message each time it appears.
    - Messages are picked at random from a list in `data/messages.json`, so they're easy to edit without touching the code.
    - The last message shown is remembered in localStorage, so the same one never appears twice in a row, even after a refresh.
    - Keep each message to two lines on a small phone (about 70 characters), and suitable for ages 8 and up.
@@ -201,6 +202,7 @@ sound-charades/
   js/ui.js           draws each screen from the state
   js/storage.js      saves and loads things in the browser (localStorage)
   data/prompts.json  the prompt deck
+  data/messages.json the messages on the Home screen
   tools/check-prompts.mjs  checks the deck for mistakes (not part of the game)
 ```
 

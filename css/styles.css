@@ -199,6 +199,14 @@ h1 {
   font-size: var(--text-prompt);
 }
 
+/* Always leave room for two lines, so the title doesn't move when a longer
+   message appears. "balance" makes the two lines about the same length. */
+.home-message {
+  min-height: 2.8em; /* 2 lines × the line height below */
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
 /* ---------- How to play ---------- */
 
 .rules {
@@ -646,6 +654,10 @@ h1 {
 
   .rainbow-wave {
     height: 40px;
+  }
+
+  .home-title .wave {
+    height: 110px;
   }
 
   .final-wave {
