@@ -188,6 +188,7 @@ for (const button of document.querySelectorAll('[data-seconds]')) {
 settingsBackButton.addEventListener('click', handleBack);
 howToBackButton.addEventListener('click', handleBack);
 document.getElementById('setup-back-button').addEventListener('click', handleBack);
+document.getElementById('pass-home-button').addEventListener('click', handleBack);
 
 // The team rows come and go, so listen on the list that holds them. Taps and
 // typing inside a row "bubble up" to the list. This is called event delegation.

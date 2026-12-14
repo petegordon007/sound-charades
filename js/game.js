@@ -90,7 +90,12 @@ export function getGameToSave(state) {
 // Carry on with the saved game.
 export function resumeGame(state) {
   if (state.phase !== 'home' || !state.savedGame) return state;
-  const game = { ...state.savedGame, decks: state.decks, used: state.used };
+  const game = {
+    ...state.savedGame,
+    nextTurnSeconds: state.turnSeconds,
+    decks: state.decks,
+    used: state.used,
+  };
 
   // Between turns, or when the app was asking about the last guess, nothing
   // was lost: go straight back there. Otherwise, start the same team's turn again.
@@ -124,6 +129,10 @@ export function setTurnSeconds(state, turnSeconds) {
 
 // Back to the Home screen. Any teams already set up are kept.
 export function goHome(state) {
+  // Leaving a game between turns: keep it, ready to resume.
+  if (state.phase === 'pass') {
+    return { ...createNextHome(state), savedGame: getGameToSave(state) };
+  }
   if (!['setup', 'howTo', 'settings'].includes(state.phase)) return state;
   return { ...state, phase: 'home' };
 }
@@ -205,7 +214,8 @@ function createGame(setup, teams) {
     endMode: setup.endMode,
     targetScore: setup.targetScore,
     totalRounds: setup.totalRounds,
-    turnSeconds: setup.turnSeconds,
+    turnSeconds: setup.turnSeconds,     // stays the same for the whole game
+    nextTurnSeconds: setup.turnSeconds, // the choice in Settings, for the next game
     round: 1,                   // the round being played, counting from 1
     currentTeam: 0,             // index into `teams`: 0 = first team
     decks: setup.decks,
@@ -370,14 +380,19 @@ export function nextTurn(state) {
 // Go back to setup, keeping the same teams and the same way to end the game.
 export function playAgain(state) {
   if (state.phase !== 'gameOver') return state;
+  return { ...createNextHome(state), phase: 'setup' }; // skip Home, to start quickly
+}
+
+// Make a fresh Home screen after playing, with the same teams and the same way
+// to end the game already filled in.
+function createNextHome(state) {
   const teams = state.teams.map((team) => ({
     // A default name goes back to an empty box, ready to type in.
     name: team.name === getDefaultName(team.color) ? '' : team.name,
     color: team.color,
   }));
   return {
-    ...createHome(state.decks, { turnSeconds: state.turnSeconds, used: state.used }),
-    phase: 'setup', // skip Home, so the next game starts quickly
+    ...createHome(state.decks, { turnSeconds: state.nextTurnSeconds, used: state.used }),
     teams: teams,
     endMode: state.endMode,
     targetScore: state.targetScore,

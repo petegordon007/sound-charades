@@ -147,14 +147,15 @@ Built on the branch `phase-5-polish`, one commit per step. Each step leaves the 
 3. **Settings** (done), opened from Home. Timer length: 15, 30, 60 or 90 seconds (default 60), remembered in localStorage. Very short turns may lead to interesting strategies. The game length estimate on Team setup uses the chosen length. Adds `js/storage.js` for saving and loading.
 4. **Fewer repeats between games.** (Done.) Before this step, **Play again** started with full decks, so a prompt could come back in the next game. The used prompts are now remembered in localStorage; a level starts again only when it runs out.
 5. **Resume a game.** (Done.) The game in progress is saved, so after a refresh Home offers **Resume game**. A refresh in the middle of a turn starts that turn again with a new prompt. A resumed game keeps the turn length it started with, so every team gets equal turns.
-6. **Changing messages.** Home shows a different message each time it appears.
+6. **Home button on the Pass screen.** (Done.) **‹ Home** leaves the game without losing it: Home then offers **Resume game**, and **New game** keeps the same teams. It's only on the Pass screen, between turns, so nobody can leave by accident while the timer is running.
+7. **Changing messages.** Home shows a different message each time it appears.
    - Messages are picked at random from a list in `data/messages.json`, so they're easy to edit without touching the code.
    - The last message shown is remembered in localStorage, so the same one never appears twice in a row, even after a refresh.
    - Keep each message to two lines on a small phone (about 70 characters), and suitable for ages 8 and up.
    - The fair play message stays on Team setup all the time, because that's where one-person teams are made.
    - To check once it's built: is Home the right place? **Play again** goes to Team setup, so players don't see a new message between games.
-7. **Sound and vibration.** Ticks for the last 5 seconds, a time's up sound, a "got it" ding and a winner fanfare, made in code (Web Audio), with an on/off switch in Settings. Vibration is an extra for phones that support it; iPhone browsers don't.
-8. **Animation, accessibility and phone test.** Prompts pop in, the winner gets confetti, and Wake Lock keeps the screen on during a turn. Check contrast, screen readers and the phone's "reduce motion" setting. Wake Lock needs https, so it can only be tested on a phone in Phase 6. The timer turning red for the last 10 seconds is for Pete to write, then Claude reviews it.
+8. **Sound and vibration.** Ticks for the last 5 seconds, a time's up sound, a "got it" ding and a winner fanfare, made in code (Web Audio), with an on/off switch in Settings. Vibration is an extra for phones that support it; iPhone browsers don't.
+9. **Animation, accessibility and phone test.** Prompts pop in, the winner gets confetti, and Wake Lock keeps the screen on during a turn. Check contrast, screen readers and the phone's "reduce motion" setting. Wake Lock needs https, so it can only be tested on a phone in Phase 6. The timer turning red for the last 10 seconds is for Pete to write, then Claude reviews it.
 
 ## UI design plan
 
