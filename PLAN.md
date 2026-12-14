@@ -155,7 +155,7 @@ Built on the branch `phase-5-polish`, one commit per step. Each step leaves the 
    - Keep each message to two lines on a small phone (about 70 characters), and suitable for ages 8 and up.
    - The fair play message stays on Team setup all the time, because that's where one-person teams are made.
    - To check once it's built: is Home the right place? **Play again** goes to Team setup, so players don't see a new message between games.
-8. **Sound and vibration.** Ticks for the last 5 seconds, a time's up sound, a "got it" ding and a winner fanfare, made in code (Web Audio), with an on/off switch in Settings. Vibration is an extra for phones that support it; iPhone browsers don't.
+8. **Sound and vibration.** (Done.) Ticks for the last 5 seconds, a time's up sound, a "got it" ding and a winner fanfare, made in code (Web Audio), with an on/off switch in Settings. Vibration is an extra for phones that support it; iPhone browsers don't.
 9. **Animation, accessibility and phone test.** Prompts pop in, the winner gets confetti, and Wake Lock keeps the screen on during a turn. Check contrast, screen readers and the phone's "reduce motion" setting. Wake Lock needs https, so it can only be tested on a phone in Phase 6. The timer turning red for the last 10 seconds is for Pete to write, then Claude reviews it.
 
 ## UI design plan
@@ -200,6 +200,7 @@ sound-charades/
   js/game.js         rules and game state (no screen code)
   js/timer.js        the countdown
   js/ui.js           draws each screen from the state
+  js/sound.js        the sounds and vibration
   js/storage.js      saves and loads things in the browser (localStorage)
   data/prompts.json  the prompt deck
   data/messages.json the messages on the Home screen

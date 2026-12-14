@@ -29,6 +29,7 @@ const homeMessage = document.getElementById('home-message');
 const resumeButton = document.getElementById('resume-button');
 const playButton = document.getElementById('play-button');
 const secondsButtons = document.querySelectorAll('[data-seconds]');
+const soundButtons = document.querySelectorAll('[data-sound]');
 const teamList = document.getElementById('team-list');
 const addTeamButton = document.getElementById('add-team-button');
 const modeButtons = document.querySelectorAll('[data-mode]');
@@ -168,6 +169,13 @@ export function showMessage(text) {
 function drawSettings(state) {
   for (const button of secondsButtons) {
     markChosen(button, Number(button.dataset.seconds) === state.turnSeconds);
+  }
+}
+
+// Sound on or off. Like the Home message, it isn't part of the game state.
+export function showSoundChoice(isOn) {
+  for (const button of soundButtons) {
+    markChosen(button, (button.dataset.sound === 'on') === isOn);
   }
 }
 

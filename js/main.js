@@ -29,7 +29,11 @@ import {
 } from './game.js';
 import { startTimer } from './timer.js';
 import { save, load } from './storage.js';
-import { render, showMessage } from './ui.js';
+import { setSoundOn, wakeSound, playTick, playTimeUp, playGotIt, playFanfare } from './sound.js';
+import { render, showMessage, showSoundChoice } from './ui.js';
+
+// The timer ticks out loud for this many seconds at the end of a turn.
+const TICKING_SECONDS = 5;
 
 let state;       // the current game state
 let messages;    // the list of messages for the Home screen
@@ -115,6 +119,18 @@ function handleTurnLength(seconds) {
   save('turnSeconds', state.turnSeconds);
 }
 
+// Switch the sound on or off, here and on the Settings screen.
+function chooseSound(isOn) {
+  setSoundOn(isOn);
+  showSoundChoice(isOn);
+}
+
+function handleSound(isOn) {
+  chooseSound(isOn);
+  save('soundOn', isOn);
+  playGotIt(); // let the player hear that it's on (silent if it's off)
+}
+
 function handleBack() {
   update(goHome(state));
 }
@@ -154,14 +170,26 @@ function handlePickLevel(level) {
   update(pickLevel(state, level));
   startTimer(
     state.turnSeconds,
-    (seconds) => update(setSecondsLeft(state, seconds)),
-    () => update(timeUp(state)),
+    handleTick,
+    handleTimeUp,
   );
+}
+
+// The timer calls this every second, down to 0.
+function handleTick(seconds) {
+  update(setSecondsLeft(state, seconds));
+  if (seconds > 0 && seconds <= TICKING_SECONDS) playTick();
+}
+
+function handleTimeUp() {
+  update(timeUp(state));
+  playTimeUp();
 }
 
 // When time is up, the Got it button becomes Yes and Skip becomes No. They are
 // the same two buttons, so a tap that lands a moment late still counts.
 function handleGotIt() {
+  playGotIt();
   if (state.phase === 'timeUp') {
     finishTurn(true);
   } else {
@@ -187,7 +215,10 @@ function handleNextTurn() {
   update(nextTurn(state));
 
   // "Play again" appears right where "See final scores" was.
-  if (state.phase === 'gameOver') pauseButton(playAgainButton);
+  if (state.phase === 'gameOver') {
+    pauseButton(playAgainButton);
+    playFanfare();
+  }
 }
 
 function handlePlayAgain() {
@@ -204,8 +235,13 @@ state = createHome(prompts, {
   used: load('usedPrompts'),
   game: load('game'),
 });
+chooseSound(load('soundOn') !== false); // on, unless it was switched off
 showMessage(pickMessage());
 render(state);
+
+// "capture" means this runs before the tapped button's own code, so the sound
+// is awake by the time the button needs it.
+document.addEventListener('click', wakeSound, { capture: true });
 
 document.getElementById('resume-button').addEventListener('click', handleResume);
 document.getElementById('play-button').addEventListener('click', handlePlay);
@@ -213,6 +249,9 @@ document.getElementById('how-to-button').addEventListener('click', handleHowTo);
 document.getElementById('settings-button').addEventListener('click', handleSettings);
 for (const button of document.querySelectorAll('[data-seconds]')) {
   button.addEventListener('click', () => handleTurnLength(Number(button.dataset.seconds)));
+}
+for (const button of document.querySelectorAll('[data-sound]')) {
+  button.addEventListener('click', () => handleSound(button.dataset.sound === 'on'));
 }
 settingsBackButton.addEventListener('click', handleBack);
 howToBackButton.addEventListener('click', handleBack);

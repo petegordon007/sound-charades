@@ -64,13 +64,23 @@
     <section id="screen-settings" class="screen" hidden>
       <h1>Settings</h1>
 
-      <div class="setup-group settings-list">
-        <p id="seconds-label" class="label">Seconds per turn</p>
-        <div class="option-row" role="group" aria-labelledby="seconds-label">
-          <button class="option-button" data-seconds="15">15</button>
-          <button class="option-button" data-seconds="30">30</button>
-          <button class="option-button" data-seconds="60">60</button>
-          <button class="option-button" data-seconds="90">90</button>
+      <div class="settings-list">
+        <div class="setup-group">
+          <p id="seconds-label" class="label">Seconds per turn</p>
+          <div class="option-row" role="group" aria-labelledby="seconds-label">
+            <button class="option-button" data-seconds="15">15</button>
+            <button class="option-button" data-seconds="30">30</button>
+            <button class="option-button" data-seconds="60">60</button>
+            <button class="option-button" data-seconds="90">90</button>
+          </div>
+        </div>
+
+        <div class="setup-group">
+          <p id="sound-label" class="label">Sound</p>
+          <div class="option-row" role="group" aria-labelledby="sound-label">
+            <button class="option-button" data-sound="on">On</button>
+            <button class="option-button" data-sound="off">Off</button>
+          </div>
         </div>
       </div>
 
