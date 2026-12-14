@@ -25,7 +25,7 @@ Sound Charades is a pass-and-play party game for one phone: a player sees a secr
 | In version 1 | Later |
 | --- | --- |
 | 2 to 6 teams on one device | Online play, each person on their own phone |
-| 3 difficulty levels, about 150 prompts | Custom decks you write yourself |
+| 3 difficulty levels, 280 prompts | Custom decks you write yourself |
 | Timer (15, 30, 60 or 90 seconds), Got it and Skip | Record the sound and play it back for laughs |
 | Scoreboard and winner screen | Categories (animals, machines, actions) |
 | Works in a phone browser | Installable app (PWA) that works offline |
@@ -132,7 +132,7 @@ Built on the branch `phase-4-content`, one commit per step.
 
 ### Playtest questions
 
-- Which prompts work well, and which are impossible, boring, awkward or at the wrong level? Frequent skips are a clue. Watch these: shy wolf, melting snowman, missing the bus, hot air balloon, lifting weights and magic wand. Replace any that fail, and bring hard back up to 40.
+- Which prompts work well, and which are impossible, boring, awkward or at the wrong level? Frequent skips are a clue. Watch these: shy wolf, melting snowman, missing the bus, hot air balloon, lifting weights and magic wand. Replace any that fail.
 - Do the Home screen messages raise a smile? Which should be cut, changed or added? Do players see them often enough?
 - New teams slot into rainbow order, so one can appear in the middle of the list. Do players find that confusing? If so, highlight the new row or put the cursor in its name box.
 
@@ -172,7 +172,7 @@ Built on the branch `phase-5-polish`, one commit per step. Each step leaves the 
    - Players looked for the turn length at the start of a new game, not in Settings.
    - They scored almost 50 points together (Pete scored 26, nearly 9 a turn), and Easy ran out of new prompts.
 3. **Turn length on Team setup.** (Done.) It sits between the teams and how the game ends, and is still remembered for next time.
-4. **More prompts**, on its own branch. Goals: 120 easy, 90 medium, 70 hard. Pete has lists to share. Each prompt is kept, cut or moved one level at a time, as in Phase 4.
+4. **More prompts.** (Done.) Claude added 132, so there are now 120 easy, 90 medium and 70 hard. They all fit the screen at four iPhone sizes. Still to do: Pete reads the new ones, cuts or moves any that don't work, and adds prompts from their own lists.
 
 **To decide after the next playtest:** are the target scores (10, 15 and 20) too low? At nearly 9 points a turn, a team reaches 15 in two turns.
 
@@ -347,8 +347,8 @@ Tick each skill off when you can explain it to someone else without Claude's hel
 
 ## Where we left off
 
-Phases 0 to 5 are done: a whole game runs from start to finish, with 2 to 6 teams, three levels, two ways to end the game, and 148 prompts (60 easy, 50 medium, 38 hard). Phase 5 added a Home screen, settings, sounds, animations, and games you can resume. **Next: Phase 6 (Ship).** Create a new branch for it from `main`, and ask Claude Code for a plan first. It starts with GitHub Pages, then the phone test listed under "Phase 5 steps", then a playtest.
+Phases 0 to 5 are done: a whole game runs from start to finish, with 2 to 6 teams, three levels, two ways to end the game, and 280 prompts (120 easy, 90 medium, 70 hard). Phase 5 added a Home screen, settings, sounds, animations, and games you can resume. **Phase 6 (Ship) is under way:** the game is live and has had its first playtest. Next: read the new prompts and playtest again (see "Phase 6 steps").
 
-The project is on GitHub at https://github.com/petegordon007/sound-charades. Run `git push` after committing, so the online copy stays up to date. GitHub Pages gets turned on in Phase 6.
+The project is on GitHub at https://github.com/petegordon007/sound-charades. Run `git push` after committing, so the online copy stays up to date. Pushing to `main` also updates the live game, through GitHub Pages.
 
 Testing tip: to test quickly, choose 15-second turns on Team setup. For a short game, temporarily change `TARGET_SCORE` to `3` in `js/game.js`, and change it back before committing.
