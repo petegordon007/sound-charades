@@ -177,7 +177,7 @@ The game needs seven screens, and three of them (Pass, Act and Scoreboard) decid
 | Pass | "Pass the phone to Red", big I'm ready button | Hides the prompt until the right player holds the phone |
 | Pick level | Three big cards: Easy 1, Medium 2, Hard 3 | Neutral cards; a taller sound wave means harder |
 | Act | Prompt in huge text, countdown ring, Got it, Skip | Readable at arm's length; buttons reachable with one thumb |
-| Turn result | Points this turn, Next turn (See final scores after the last turn) | Quick celebration, then move on |
+| Turn result | Points this turn, Next turn (Next round after the last team's turn, See final scores after the last turn of the game) | Quick celebration, then move on |
 | Scoreboard and winner | Team scores, winner or draw banner, Play again | Big moment: confetti or a sound |
 
 **Style direction**

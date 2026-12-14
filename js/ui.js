@@ -9,6 +9,7 @@ import {
   getGameMinutes,
   isLastRound,
   isLastTurn,
+  isLastTurnOfRound,
   getTopTeams,
 } from './game.js';
 
@@ -289,7 +290,14 @@ function drawLastRound(state) {
 
   lastRoundMessage.hidden = !isLastRound(state) || lastTurn;
   lastRoundMessage.textContent = `Last round! The score to beat is ${topScore}.`;
-  nextTurnButton.textContent = lastTurn ? 'See final scores' : 'Next turn';
+
+  if (lastTurn) {
+    nextTurnButton.textContent = 'See final scores';
+  } else if (isLastTurnOfRound(state)) {
+    nextTurnButton.textContent = 'Next round';
+  } else {
+    nextTurnButton.textContent = 'Next turn';
+  }
 }
 
 // The final screen: the winner in their team colour, or a draw.

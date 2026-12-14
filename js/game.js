@@ -344,11 +344,15 @@ export function isLastRound(state) {
   return state.teams.some((team) => team.score >= state.targetScore);
 }
 
-// Is this the last turn of the game? The last team in the list always
+// Is this the last turn of the round? The last team in the list always
 // finishes the round, so every team has had the same number of turns.
+export function isLastTurnOfRound(state) {
+  return state.currentTeam === state.teams.length - 1;
+}
+
+// Is this the last turn of the whole game?
 export function isLastTurn(state) {
-  const isLastTeam = state.currentTeam === state.teams.length - 1;
-  return isLastRound(state) && isLastTeam;
+  return isLastRound(state) && isLastTurnOfRound(state);
 }
 
 // Every team that shares the top score, as a list.
