@@ -105,21 +105,21 @@ Build in this order. Each step leaves the game playable and gets its own commit.
 
 Decided for Phase 3: a shared top score is a draw (no tie-break round), the timer stays at 60 seconds (the setting moves to Phase 5), the app opens on Team setup (Home moves to Phase 5), and a refresh starts a new game (saving comes later).
 
-### Phase 4 steps
+### Phase 4 steps (finished)
 
 Built on the branch `phase-4-content`, one commit per step.
 
 1. **Rules and checker.** (Done.) Write the prompt rules below, and `tools/check-prompts.mjs`, which checks the deck for mistakes.
 2. **Easy:** (Done.) 60 prompts. Claude suggests more than we need, grouped by theme; each one is kept, cut or moved to another level. Only the keepers go in the file.
 3. **Medium:** (Done.) 50 prompts, the same way.
-4. **Hard:** (Done.) 40 prompts, the same way.
-5. **Play and tidy.** Play a real game at each level, look at the longest prompts on a small phone, and move or cut anything that fails.
+4. **Hard:** (Done.) 40 prompts, the same way. Two were cut afterwards, leaving 38.
+5. **Read and tidy.** (Done.) Every prompt fits the screen at three iPhone sizes. Testing the prompts in a real game moves to the playtest (see Playtest questions).
 
 **Prompt rules**
 
 - **It makes a sound.** You can perform it with your voice, mouth or breath alone.
 - **Everyone knows it**, from age 8 to grandparents. No brands, celebrities, films or slang.
-- **It's comfortable to act out in front of anyone.** Silly is good. No toilet humour, because it can offend, and nothing scary, rude, or mocking of people or accents.
+- **It's comfortable to act out in front of anyone.** Silly is good. No toilet humour, because it can offend, and nothing scary, rude, or mocking of people or accents. Avoid anything that could be acted or guessed in a way that isn't family-friendly.
 - **It's clearly different from the others.** If two prompts sound almost the same, keep one.
 - **It's in British English**, in lowercase.
 - **It fits the screen.** 1 to 4 words, none over 10 letters. Words of 9 or 10 letters can still break if the letters are wide ("woodpecker" breaks on some phones, "helicopter" doesn't), so check them on a phone.
@@ -128,10 +128,11 @@ Built on the branch `phase-4-content`, one commit per step.
 | --- | --- | --- |
 | Easy, 1 point | One thing with one famous sound | cow |
 | Medium, 2 points | Needs a few sounds, or could be mistaken for something else | popcorn |
-| Hard, 3 points | A scene, or a thing plus a mood: tell a story in sound | robot in love |
+| Hard, 3 points | A scene, or a thing plus a mood: tell a story in sound | ghost with hiccups |
 
 ### Playtest questions
 
+- Which prompts work well, and which are impossible, boring, awkward or at the wrong level? Frequent skips are a clue. Watch these: shy wolf, melting snowman, missing the bus, hot air balloon, lifting weights and magic wand. Replace any that fail, and bring hard back up to 40.
 - New teams slot into rainbow order, so one can appear in the middle of the list. Do players find that confusing? If so, highlight the new row or put the cursor in its name box.
 
 ### Phase 5 steps (so far)
@@ -314,7 +315,7 @@ Tick each skill off when you can explain it to someone else without Claude's hel
 
 ## Where we left off
 
-Phases 0 to 3 are done and merged into `main`: a whole game runs from start to finish, with 2 to 6 teams, three levels, two ways to end the game, and a winner or a draw. **Next: Phase 4 (Content), about 150 prompts in 3 levels.** Create a new branch for it from `main`, and ask Claude Code for a plan first.
+Phases 0 to 4 are done and merged into `main`: a whole game runs from start to finish, with 2 to 6 teams, three levels, two ways to end the game, and 148 prompts (60 easy, 50 medium, 38 hard). **Next: Phase 5 (Polish).** Create a new branch for it from `main`, and ask Claude Code for a plan first.
 
 The project is on GitHub at https://github.com/petegordon007/sound-charades. Run `git push` after committing, so the online copy stays up to date. GitHub Pages gets turned on in Phase 6.
 
