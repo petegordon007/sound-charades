@@ -2,7 +2,6 @@
 
 import {
   POINTS,
-  TURN_SECONDS,
   MIN_TEAMS,
   MAX_TEAMS,
   getDefaultName,
@@ -17,6 +16,7 @@ const app = document.getElementById('app');
 const screens = {
   home: document.getElementById('screen-home'),
   howTo: document.getElementById('screen-how-to'),
+  settings: document.getElementById('screen-settings'),
   setup: document.getElementById('screen-setup'),
   pass: document.getElementById('screen-pass'),
   pick: document.getElementById('screen-pick'),
@@ -25,6 +25,7 @@ const screens = {
   turnEnd: document.getElementById('screen-turn-end'),
   gameOver: document.getElementById('screen-game-over'),
 };
+const secondsButtons = document.querySelectorAll('[data-seconds]');
 const teamList = document.getElementById('team-list');
 const addTeamButton = document.getElementById('add-team-button');
 const modeButtons = document.querySelectorAll('[data-mode]');
@@ -76,6 +77,10 @@ export function render(state) {
   // Before a game starts there is no current team or turn, so stop here.
   // Home and How to play never change, so there is nothing to draw.
   if (state.phase === 'home' || state.phase === 'howTo') return;
+  if (state.phase === 'settings') {
+    drawSettings(state);
+    return;
+  }
   if (state.phase === 'setup') {
     drawSetup(state);
     return;
@@ -109,7 +114,7 @@ export function render(state) {
     promptText.textContent = turn.prompt.text;
   }
   secondsLeft.textContent = turn.secondsLeft;
-  const fractionUsed = 1 - turn.secondsLeft / TURN_SECONDS;
+  const fractionUsed = 1 - turn.secondsLeft / state.turnSeconds;
   timerProgress.style.strokeDashoffset = RING_LENGTH * fractionUsed;
   turnScore.textContent = '+' + turn.score;
 
@@ -133,6 +138,13 @@ export function render(state) {
   }
   if (state.phase === 'gameOver') {
     drawGameOver(state);
+  }
+}
+
+// The settings screen: mark the chosen turn length.
+function drawSettings(state) {
+  for (const button of secondsButtons) {
+    markChosen(button, Number(button.dataset.seconds) === state.turnSeconds);
   }
 }
 

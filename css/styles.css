@@ -220,6 +220,13 @@ h1 {
   font-weight: 700;
 }
 
+/* ---------- Settings ---------- */
+
+/* Take the spare height, so the choices sit just under the heading. */
+.settings-list {
+  flex: 1;
+}
+
 /* ---------- Team setup ---------- */
 
 .setup-group,

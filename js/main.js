@@ -4,6 +4,8 @@ import {
   createHome,
   openSetup,
   openHowTo,
+  openSettings,
+  setTurnSeconds,
   goHome,
   addTeam,
   removeTeam,
@@ -21,15 +23,16 @@ import {
   endTurn,
   nextTurn,
   playAgain,
-  TURN_SECONDS,
 } from './game.js';
 import { startTimer } from './timer.js';
+import { save, load } from './storage.js';
 import { render } from './ui.js';
 
 let state;       // the current game state
 
 const teamList = document.getElementById('team-list');
 const howToBackButton = document.getElementById('how-to-back-button');
+const settingsBackButton = document.getElementById('settings-back-button');
 const startGameButton = document.getElementById('start-game-button');
 const nextTurnButton = document.getElementById('next-turn-button');
 const playAgainButton = document.getElementById('play-again-button');
@@ -56,6 +59,17 @@ function handleHowTo() {
   update(openHowTo(state));
   window.scrollTo(0, 0); // start reading from the top
   pauseButton(howToBackButton); // it appears right where "How to play" was
+}
+
+function handleSettings() {
+  update(openSettings(state));
+  pauseButton(settingsBackButton); // it appears right where "Settings" was
+}
+
+// Save the choice straight away, so it's remembered next time.
+function handleTurnLength(seconds) {
+  update(setTurnSeconds(state, seconds));
+  save('turnSeconds', state.turnSeconds);
 }
 
 function handleBack() {
@@ -96,7 +110,7 @@ function handlePickLevel(level) {
   if (state.phase !== 'pick') return; // a second tap must not start a second timer
   update(pickLevel(state, level));
   startTimer(
-    TURN_SECONDS,
+    state.turnSeconds,
     (seconds) => update(setSecondsLeft(state, seconds)),
     () => update(timeUp(state)),
   );
@@ -141,10 +155,15 @@ function handlePlayAgain() {
 // Load the prompts, show the first screen, then start listening for taps.
 const response = await fetch('data/prompts.json');
 const prompts = await response.json();
-update(createHome(prompts));
+update(createHome(prompts, load('turnSeconds')));
 
 document.getElementById('play-button').addEventListener('click', handlePlay);
 document.getElementById('how-to-button').addEventListener('click', handleHowTo);
+document.getElementById('settings-button').addEventListener('click', handleSettings);
+for (const button of document.querySelectorAll('[data-seconds]')) {
+  button.addEventListener('click', () => handleTurnLength(Number(button.dataset.seconds)));
+}
+settingsBackButton.addEventListener('click', handleBack);
 howToBackButton.addEventListener('click', handleBack);
 document.getElementById('setup-back-button').addEventListener('click', handleBack);
 

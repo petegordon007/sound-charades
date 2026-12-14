@@ -12,7 +12,7 @@ Sound Charades is a pass-and-play party game for one phone: a player sees a secr
 2. On your turn, pick a difficulty: Easy (1 point), Medium (2) or Hard (3).
 3. The app shows a prompt only you can see, such as "monkey" or "roller coaster".
 4. Make the sound. No words, no letters, no miming. Your team must say **the main idea, in their own words**: for "dragon with a cough", "a dragon that's ill" counts, but "dragon" alone doesn't.
-5. Your team has 60 seconds. Tap **Got it** to score, or **Skip** to draw a new prompt at the same level. If time runs out just as they guess, the app asks whether they got it in time.
+5. Your team has 60 seconds (or 15, 30 or 90, chosen in Settings). Tap **Got it** to score, or **Skip** to draw a new prompt at the same level. If time runs out just as they guess, the app asks whether they got it in time.
 6. Pass the phone to the next team. A round is one turn for each team, so every team gets the same number of turns.
 7. Before the game, choose how it ends:
    - **Target score:** when a team finishes a turn on or above the target (for example 15), this becomes the last round. Any team that hasn't played yet this round still gets its turn, then the game ends.
@@ -26,7 +26,7 @@ Sound Charades is a pass-and-play party game for one phone: a player sees a secr
 | --- | --- |
 | 2 to 6 teams on one device | Online play, each person on their own phone |
 | 3 difficulty levels, about 150 prompts | Custom decks you write yourself |
-| 60-second timer, Got it and Skip | Record the sound and play it back for laughs |
+| Timer (15, 30, 60 or 90 seconds), Got it and Skip | Record the sound and play it back for laughs |
 | Scoreboard and winner screen | Categories (animals, machines, actions) |
 | Works in a phone browser | Installable app (PWA) |
 
@@ -144,7 +144,7 @@ Built on the branch `phase-5-polish`, one commit per step. Each step leaves the 
    - **Yes** sits where **Got it** was and **No** where **Skip** was, so a tap that lands a moment late still does what the player meant.
    - In `js/game.js` this is a new `timeUp` phase between `acting` and `turnEnd`. The turn's points are added to the team after the answer, so the target score check includes the last guess.
 2. **Home screen.** (Done.) Title, Play and How to play. How to play includes the "main idea" rule. Team setup gets a Back button.
-3. **Settings**, opened from Home. Timer length: 15, 30, 60 or 90 seconds (default 60), remembered in localStorage. Very short turns may lead to interesting strategies. The game length estimate on Team setup uses the chosen length. Adds `js/storage.js` for saving and loading.
+3. **Settings** (done), opened from Home. Timer length: 15, 30, 60 or 90 seconds (default 60), remembered in localStorage. Very short turns may lead to interesting strategies. The game length estimate on Team setup uses the chosen length. Adds `js/storage.js` for saving and loading.
 4. **Fewer repeats between games.** Today **Play again** starts with full decks, so a prompt can come back in the next game. Remember the used prompts in localStorage; a level starts again only when it runs out.
 5. **Resume a game.** The game in progress is saved, so after a refresh Home offers **Resume game**. A refresh in the middle of a turn starts that turn again with a new prompt.
 6. **Changing messages.** Home shows a different message each time it appears.
@@ -198,11 +198,12 @@ sound-charades/
   js/game.js         rules and game state (no screen code)
   js/timer.js        the countdown
   js/ui.js           draws each screen from the state
+  js/storage.js      saves and loads things in the browser (localStorage)
   data/prompts.json  the prompt deck
   tools/check-prompts.mjs  checks the deck for mistakes (not part of the game)
 ```
 
-The game moves through a fixed cycle of phases: `home → setup → pass → pick → acting → timeUp → turnEnd → pass … → gameOver`. Home also leads to `howTo` (the rules) and back. **Play again** goes from `gameOver` straight to `setup`. One state object holds everything:
+The game moves through a fixed cycle of phases: `home → setup → pass → pick → acting → timeUp → turnEnd → pass … → gameOver`. Home also leads to `howTo` (the rules) and `settings`, and back. **Play again** goes from `gameOver` straight to `setup`. One state object holds everything:
 
 ```json
 {
@@ -325,4 +326,4 @@ Phases 0 to 4 are done and merged into `main`: a whole game runs from start to f
 
 The project is on GitHub at https://github.com/petegordon007/sound-charades. Run `git push` after committing, so the online copy stays up to date. GitHub Pages gets turned on in Phase 6.
 
-Testing tip: to test quickly, temporarily change `TURN_SECONDS` to `5` or `TARGET_SCORE` to `3` in `js/game.js`. Change them back before committing.
+Testing tip: to test quickly, choose 15-second turns in Settings. For a short game, temporarily change `TARGET_SCORE` to `3` in `js/game.js`, and change it back before committing.

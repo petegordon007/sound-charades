@@ -4,9 +4,10 @@
 // Nothing here changes the old state, touches the page or runs a timer.
 //
 // The app opens on:
-//   'home'    → the title, Play and How to play
-// From there, players can go to either of these, and back again:
+//   'home'    → the title, Play, How to play and Settings
+// From there, players can go to any of these, and back again:
 //   'howTo'   → read the rules
+//   'settings' → choose how long a turn lasts
 //   'setup'   → choose the teams and how the game ends
 // Then a game moves through these phases, over and over:
 //   'pass'    → hand the phone to the next team's player
@@ -20,8 +21,9 @@
 // How many points a correct guess is worth at each level.
 export const POINTS = { easy: 1, medium: 2, hard: 3 };
 
-// How long a turn lasts, in seconds.
-export const TURN_SECONDS = 60;
+// How long a turn can last, in seconds. Players choose one in Settings.
+const TURN_LENGTHS = [15, 30, 60, 90];
+const DEFAULT_TURN_SECONDS = 60;
 
 // Reaching the target score makes the current round the last one.
 // This is the target chosen when the app opens; players can change it.
@@ -51,7 +53,8 @@ const ADD_ORDER = ['red', 'blue', 'yellow', 'green', 'orange', 'purple'];
 
 // Make the state for when the app opens: the Home screen, with the setup
 // choices ready behind it (Red and Blue, with no names typed).
-export function createHome(decks) {
+// `turnSeconds` is the saved setting, or null if there isn't one.
+export function createHome(decks, turnSeconds) {
   const colors = ADD_ORDER.slice(0, MIN_TEAMS);
   return {
     phase: 'home',
@@ -59,6 +62,8 @@ export function createHome(decks) {
     endMode: 'target',          // 'target' (target score) or 'rounds' (fixed rounds)
     targetScore: TARGET_SCORE,  // only used when endMode is 'target'
     totalRounds: TOTAL_ROUNDS,  // only used when endMode is 'rounds'
+    // A saved setting could be out of date, so check it's one we offer.
+    turnSeconds: TURN_LENGTHS.includes(turnSeconds) ? turnSeconds : DEFAULT_TURN_SECONDS,
     decks: decks,
   };
 }
@@ -75,9 +80,21 @@ export function openHowTo(state) {
   return { ...state, phase: 'howTo' };
 }
 
+// Settings on the Home screen.
+export function openSettings(state) {
+  if (state.phase !== 'home') return state;
+  return { ...state, phase: 'settings' };
+}
+
+// Choose how long every turn lasts.
+export function setTurnSeconds(state, turnSeconds) {
+  if (state.phase !== 'settings') return state;
+  return { ...state, turnSeconds: turnSeconds };
+}
+
 // Back to the Home screen. Any teams already set up are kept.
 export function goHome(state) {
-  if (state.phase !== 'setup' && state.phase !== 'howTo') return state;
+  if (!['setup', 'howTo', 'settings'].includes(state.phase)) return state;
   return { ...state, phase: 'home' };
 }
 
@@ -134,7 +151,7 @@ export function setTotalRounds(state, totalRounds) {
 // Roughly how long a fixed rounds game takes: one turn per team, per round.
 export function getGameMinutes(state) {
   const turns = state.teams.length * state.totalRounds;
-  return Math.ceil((turns * TURN_SECONDS) / 60);
+  return Math.ceil((turns * state.turnSeconds) / 60);
 }
 
 // Setup is finished. Teams with no name typed get their colour's name.
@@ -158,24 +175,25 @@ function createGame(setup, teams) {
     endMode: setup.endMode,
     targetScore: setup.targetScore,
     totalRounds: setup.totalRounds,
+    turnSeconds: setup.turnSeconds,
     round: 1,                   // the round being played, counting from 1
     currentTeam: 0,             // index into `teams`: 0 = first team
     decks: setup.decks,         // every prompt we can draw from, by level
     used: [],                   // prompts already shown this game
-    turn: createTurn(),         // details of the turn being played
+    turn: createTurn(setup.turnSeconds), // details of the turn being played
   };
 }
 
 // The details of one turn. A new turn simply replaces this whole object,
 // so the team scores (kept in `teams`) are never touched by it.
-function createTurn() {
+function createTurn(turnSeconds) {
   return {
     level: null,                // 'easy', 'medium' or 'hard', once picked
     prompt: null,               // the prompt on screen right now
     score: 0,                   // points scored this turn
     guessed: 0,                 // how many prompts were guessed
     skipped: 0,                 // how many prompts were skipped
-    secondsLeft: TURN_SECONDS,
+    secondsLeft: turnSeconds,
   };
 }
 
@@ -313,7 +331,7 @@ export function nextTurn(state) {
     currentTeam: nextTeam,
     // Back to the first team means a new round has started.
     round: nextTeam === 0 ? state.round + 1 : state.round,
-    turn: createTurn(),
+    turn: createTurn(state.turnSeconds),
   };
 }
 
@@ -326,7 +344,7 @@ export function playAgain(state) {
     color: team.color,
   }));
   return {
-    ...createHome(state.decks),
+    ...createHome(state.decks, state.turnSeconds),
     phase: 'setup', // skip Home, so the next game starts quickly
     teams: teams,
     endMode: state.endMode,

@@ -6,6 +6,7 @@ the timer runs out.
 
 - 2 to 6 teams. A team can be just one person.
 - Three levels: Easy (1 point), Medium (2) and Hard (3).
+- Turns of 15, 30, 60 or 90 seconds.
 - Play to a target score, or for a fixed number of rounds.
 
 The game is for everyone, and the teams wear the colours of the Pride flag.
