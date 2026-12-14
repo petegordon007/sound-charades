@@ -4,6 +4,8 @@ A pass-and-play party game for one phone. Make the sound of a secret
 prompt, with no words and no miming, and get your team to guess it before
 the timer runs out.
 
+**Play it now: <https://petegordon007.github.io/sound-charades/>**
+
 - 2 to 6 teams. A team can be just one person.
 - Three levels: Easy (1 point), Medium (2) and Hard (3).
 - Turns of 15, 30, 60 or 90 seconds.
@@ -11,7 +13,7 @@ the timer runs out.
 
 The game is for everyone, and the teams wear the colours of the Pride flag.
 
-It is still being built. See [PLAN.md](PLAN.md) for the rules and the roadmap.
+See [PLAN.md](PLAN.md) for the rules and the roadmap.
 
 ## Run it on your computer
 

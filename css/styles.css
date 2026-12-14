@@ -208,6 +208,16 @@ h1:focus {
   font-size: var(--text-prompt);
 }
 
+/* The wave is the game's logo here, so it's a little wider than on other screens. */
+.home-title .wave {
+  gap: 7px;
+}
+
+.home-title .wave span {
+  width: 14px;
+  border-radius: 7px;
+}
+
 /* Always leave room for two lines, so the title doesn't move when a longer
    message appears. "balance" makes the two lines about the same length. */
 .home-message {
