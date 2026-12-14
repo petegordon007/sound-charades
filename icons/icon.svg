@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- The sound wave from the Home screen. An SVG can't see the CSS variables
+       in styles.css, so these colours are copies of the page background and team colours. -->
+  <rect width="512" height="512" fill="#111219"/>
+  <rect x="72" y="192" width="48" height="128" rx="24" fill="#FF5252"/> <!-- red -->
+  <rect x="136" y="144" width="48" height="224" rx="24" fill="#FF9F43"/> <!-- orange -->
+  <rect x="200" y="96" width="48" height="320" rx="24" fill="#FFE14D"/> <!-- yellow -->
+  <rect x="264" y="128" width="48" height="256" rx="24" fill="#2ECC71"/> <!-- green -->
+  <rect x="328" y="112" width="48" height="288" rx="24" fill="#4DA3FF"/> <!-- blue -->
+  <rect x="392" y="176" width="48" height="160" rx="24" fill="#B57BFF"/> <!-- purple -->
+</svg>

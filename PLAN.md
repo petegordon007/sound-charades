@@ -28,7 +28,7 @@ Sound Charades is a pass-and-play party game for one phone: a player sees a secr
 | 3 difficulty levels, about 150 prompts | Custom decks you write yourself |
 | Timer (15, 30, 60 or 90 seconds), Got it and Skip | Record the sound and play it back for laughs |
 | Scoreboard and winner screen | Categories (animals, machines, actions) |
-| Works in a phone browser | Installable app (PWA) |
+| Works in a phone browser | Installable app (PWA) that works offline |
 
 ## Decisions and assumptions
 
@@ -210,6 +210,8 @@ sound-charades/
   js/sound.js        the sounds
   js/wakelock.js     keeps the screen on during a turn
   js/storage.js      saves and loads things in the browser (localStorage)
+  icons/icon.svg     the icon in browser tabs
+  icons/icon-180.png the same icon, for a phone's home screen
   data/prompts.json  the prompt deck
   data/messages.json the messages on the Home screen
   tools/check-prompts.mjs  checks the deck for mistakes (not part of the game)
