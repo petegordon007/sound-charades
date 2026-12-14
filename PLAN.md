@@ -156,7 +156,15 @@ Built on the branch `phase-5-polish`, one commit per step. Each step leaves the 
    - The fair play message stays on Team setup all the time, because that's where one-person teams are made.
    - To check once it's built: is Home the right place? **Play again** goes to Team setup, so players don't see a new message between games.
 8. **Sound and vibration.** (Done.) Ticks for the last 5 seconds, a time's up sound, a "got it" ding and a winner fanfare, made in code (Web Audio), with an on/off switch in Settings. Vibration is an extra for phones that support it; iPhone browsers don't.
-9. **Animation, accessibility and phone test.** Prompts pop in, the winner gets confetti, and Wake Lock keeps the screen on during a turn. Check contrast, screen readers and the phone's "reduce motion" setting. Wake Lock needs https, so it can only be tested on a phone in Phase 6. The timer turning red for the last 10 seconds is for Pete to write, then Claude reviews it.
+9. **Animation and accessibility.** (Done.) Prompts pop in, the final screen gets confetti in the six team colours, and Wake Lock keeps the screen on during a turn. Screen readers and keyboards move to each new screen's heading. All movement is switched off if the phone's "reduce motion" setting is on.
+10. **Red timer**, written by Pete, then reviewed by Claude: the timer turns red for the last 10 seconds.
+
+**Moved to Phase 6: the phone test.** Pete's phone couldn't reach the local server over Wi-Fi. Once the game is on GitHub Pages, the phone can open it directly, and Wake Lock needs https anyway. Check:
+
+- Sounds: loud enough over people making noises, helpful rather than distracting, and still working after locking and unlocking the phone.
+- The screen stays on for a whole 90-second turn.
+- Vibration, if there's an Android phone to try.
+- Every screen fits, the buttons are easy to reach with one thumb, and a refresh offers **Resume game**.
 
 ## UI design plan
 
@@ -201,6 +209,7 @@ sound-charades/
   js/timer.js        the countdown
   js/ui.js           draws each screen from the state
   js/sound.js        the sounds and vibration
+  js/wakelock.js     keeps the screen on during a turn
   js/storage.js      saves and loads things in the browser (localStorage)
   data/prompts.json  the prompt deck
   data/messages.json the messages on the Home screen

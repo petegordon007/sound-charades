@@ -30,6 +30,7 @@ import {
 import { startTimer } from './timer.js';
 import { save, load } from './storage.js';
 import { setSoundOn, wakeSound, playTick, playTimeUp, playGotIt, playFanfare } from './sound.js';
+import { keepScreenOn, letScreenSleep } from './wakelock.js';
 import { render, showMessage, showSoundChoice } from './ui.js';
 
 // The timer ticks out loud for this many seconds at the end of a turn.
@@ -41,6 +42,7 @@ let messages;    // the list of messages for the Home screen
 const teamList = document.getElementById('team-list');
 const howToBackButton = document.getElementById('how-to-back-button');
 const settingsBackButton = document.getElementById('settings-back-button');
+const addTeamButton = document.getElementById('add-team-button');
 const startGameButton = document.getElementById('start-game-button');
 const nextTurnButton = document.getElementById('next-turn-button');
 const playAgainButton = document.getElementById('play-again-button');
@@ -104,7 +106,6 @@ function handlePlay() {
 
 function handleHowTo() {
   update(openHowTo(state));
-  window.scrollTo(0, 0); // start reading from the top
   pauseButton(howToBackButton); // it appears right where "How to play" was
 }
 
@@ -151,6 +152,8 @@ function handleTeamListTap(event) {
   const removeButton = event.target.closest('.remove-team');
   if (!removeButton) return; // tapped something else in the list
   update(removeTeam(state, Number(removeButton.dataset.index)));
+  // The × that was pressed is gone, so give keyboard users somewhere to be.
+  addTeamButton.focus();
 }
 
 function handleAddTeam() {
@@ -168,6 +171,7 @@ function handleReady() {
 function handlePickLevel(level) {
   if (state.phase !== 'pick') return; // a second tap must not start a second timer
   update(pickLevel(state, level));
+  keepScreenOn();
   startTimer(
     state.turnSeconds,
     handleTick,
@@ -208,6 +212,7 @@ function handleSkip() {
 // `inTime` says whether the team guessed the last prompt in time.
 function finishTurn(inTime) {
   update(endTurn(state, inTime));
+  letScreenSleep();
   pauseButton(nextTurnButton); // it appears right where Yes and No were
 }
 
@@ -263,7 +268,7 @@ document.getElementById('pass-home-button').addEventListener('click', handleBack
 teamList.addEventListener('input', handleTeamTyping);
 teamList.addEventListener('keydown', handleTeamKey);
 teamList.addEventListener('click', handleTeamListTap);
-document.getElementById('add-team-button').addEventListener('click', handleAddTeam);
+addTeamButton.addEventListener('click', handleAddTeam);
 for (const button of document.querySelectorAll('[data-mode]')) {
   button.addEventListener('click', () => update(setEndMode(state, button.dataset.mode)));
 }

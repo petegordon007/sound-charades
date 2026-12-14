@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
+  <!-- Headings have tabindex="-1" so ui.js can move to them when the screen changes. -->
   <main id="app">
 
     <!-- Screen 1: the title (phase "home") -->
@@ -24,7 +25,7 @@
           <span class="team-blue" style="height: 90%"></span>
           <span class="team-purple" style="height: 50%"></span>
         </div>
-        <h1>Sound Charades</h1>
+        <h1 tabindex="-1">Sound Charades</h1>
         <!-- Filled in from data/messages.json. -->
         <p id="home-message" class="soft home-message"></p>
       </div>
@@ -42,7 +43,7 @@
 
     <!-- Screen 2: the rules (phase "howTo") -->
     <section id="screen-how-to" class="screen" hidden>
-      <h1>How to play</h1>
+      <h1 tabindex="-1">How to play</h1>
 
       <!-- <ol> is an ordered list: the browser adds the numbers. -->
       <ol class="rules">
@@ -62,7 +63,7 @@
 
     <!-- Screen 3: settings (phase "settings"). The seconds match TURN_LENGTHS in game.js. -->
     <section id="screen-settings" class="screen" hidden>
-      <h1>Settings</h1>
+      <h1 tabindex="-1">Settings</h1>
 
       <div class="settings-list">
         <div class="setup-group">
@@ -104,7 +105,7 @@
             <span class="team-purple" style="height: 50%"></span>
           </div>
         </div>
-        <h1>Who's playing?</h1>
+        <h1 tabindex="-1">Who's playing?</h1>
       </div>
 
       <div class="setup-group">
@@ -160,7 +161,7 @@
           <span style="height: 24px"></span>
         </div>
         <p class="label">Pass the phone to</p>
-        <h1 id="pass-team-name" class="team-name">Red</h1>
+        <h1 tabindex="-1" id="pass-team-name" class="team-name">Red</h1>
         <p class="soft">Everyone else, look away</p>
       </div>
 
@@ -171,7 +172,7 @@
     <section id="screen-pick" class="screen" hidden>
       <div class="pick-heading">
         <p id="pick-team-name" class="label team-name">Red</p>
-        <h1>Pick a level</h1>
+        <h1 tabindex="-1">Pick a level</h1>
       </div>
 
       <div class="level-cards">
@@ -243,7 +244,8 @@
 
       <div class="prompt">
         <p class="label">Make the sound of</p>
-        <h1 id="prompt-text">…</h1>
+        <!-- aria-live makes screen readers read out each new prompt. -->
+        <h1 tabindex="-1" id="prompt-text" aria-live="polite">…</h1>
         <!-- role="status" makes screen readers read out the new question. -->
         <p id="prompt-hint" class="soft" role="status">No words. No miming.</p>
       </div>
@@ -258,7 +260,7 @@
     <section id="screen-turn-end" class="screen" hidden>
       <div class="result">
         <p class="label">Time's up · <span id="result-team-name" class="team-name">Red</span></p>
-        <h1><span id="result-points" class="accent">+0</span> <span id="result-unit">points</span></h1>
+        <h1 tabindex="-1"><span id="result-points" class="accent">+0</span> <span id="result-unit">points</span></h1>
         <p id="result-detail" class="soft">0 guessed · 0 skipped</p>
         <p id="last-round-message" class="notice" hidden></p>
       </div>
@@ -277,6 +279,9 @@
 
     <!-- Screen 9: the game is over (phase "gameOver") -->
     <section id="screen-game-over" class="screen" hidden>
+      <!-- Filled in by ui.js. -->
+      <div id="confetti" class="confetti" aria-hidden="true"></div>
+
       <div class="screen-middle">
         <div id="final-wave" class="wave final-wave" aria-hidden="true">
           <span style="height: 24px"></span>
@@ -288,7 +293,7 @@
           <span style="height: 20px"></span>
         </div>
         <p id="final-label" class="label">We have a winner</p>
-        <h1 id="final-heading">Red wins!</h1>
+        <h1 tabindex="-1" id="final-heading">Red wins!</h1>
       </div>
 
       <!-- Every team's final score, highest first. Filled in by ui.js. -->
