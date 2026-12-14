@@ -105,6 +105,31 @@ Build in this order. Each step leaves the game playable and gets its own commit.
 
 Decided for Phase 3: a shared top score is a draw (no tie-break round), the timer stays at 60 seconds (the setting moves to Phase 5), the app opens on Team setup (Home moves to Phase 5), and a refresh starts a new game (saving comes later).
 
+### Phase 4 steps
+
+Built on the branch `phase-4-content`, one commit per step.
+
+1. **Rules and checker.** Write the prompt rules below, and `tools/check-prompts.mjs`, which checks the deck for mistakes.
+2. **Easy:** 60 prompts. Claude suggests more than we need, grouped by theme; each one is kept, cut or moved to another level. Only the keepers go in the file.
+3. **Medium:** 50 prompts, the same way.
+4. **Hard:** 40 prompts, the same way.
+5. **Play and tidy.** Play a real game at each level, look at the longest prompts on a small phone, and move or cut anything that fails.
+
+**Prompt rules**
+
+- **It makes a sound.** You can perform it with your voice, mouth or breath alone.
+- **Everyone knows it**, from age 8 to grandparents. No brands, celebrities, films or slang.
+- **It's comfortable to act out in front of anyone.** Silly is good. No toilet humour, because it can offend, and nothing scary, rude, or mocking of people or accents.
+- **It's clearly different from the others.** If two prompts sound almost the same, keep one.
+- **It's in British English**, in lowercase.
+- **It fits the screen.** 1 to 4 words, none over 10 letters. Words of 9 or 10 letters can still break if the letters are wide ("woodpecker" breaks on some phones, "helicopter" doesn't), so check them on a phone.
+
+| Level | Meaning | Example |
+| --- | --- | --- |
+| Easy, 1 point | One thing with one famous sound | cow |
+| Medium, 2 points | Needs a few sounds, or could be mistaken for something else | popcorn |
+| Hard, 3 points | A scene, or a thing plus a mood: tell a story in sound | robot in love |
+
 ### Playtest questions
 
 - New teams slot into rainbow order, so one can appear in the middle of the list. Do players find that confusing? If so, highlight the new row or put the cursor in its name box.
@@ -113,6 +138,7 @@ Decided for Phase 3: a shared top score is a draw (no tie-break round), the time
 
 - **Home screen:** title, Play, How to play, Settings.
 - **Timer length** as a setting, instead of on the Team setup screen.
+- **Fewer repeats between games.** Today **Play again** starts with full decks, so a prompt can come back in the next game. Remember the used prompts in localStorage.
 - **Changing messages.** The line at the bottom of the opening screen (today "Team of one? Everyone helps guess…" on Team setup) shows a different message each time the screen appears, including after **Play again**.
   - Messages are picked at random from a list in `data/messages.json`, so they're easy to edit without touching the code. The fair play message is one of them.
   - The last message shown is remembered in localStorage, so the same one never appears twice in a row, even after a refresh.
@@ -166,6 +192,7 @@ sound-charades/
   js/timer.js        the countdown
   js/ui.js           draws each screen from the state
   data/prompts.json  the prompt deck
+  tools/check-prompts.mjs  checks the deck for mistakes (not part of the game)
 ```
 
 The game moves through a fixed cycle of phases: `setup → pass → pick → acting → turnEnd → pass … → gameOver`. (Phase 5 adds `timeUp` between `acting` and `turnEnd`.) One state object holds everything:
