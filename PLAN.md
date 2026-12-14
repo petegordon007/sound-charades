@@ -11,7 +11,7 @@ Sound Charades is a pass-and-play party game for one phone: a player sees a secr
 1. Split into 2 to 6 teams. A team can be just one person: then everyone else guesses, and only the player making the sound scores. Everyone should still help guess: it's only fun if you play fair.
 2. On your turn, pick a difficulty: Easy (1 point), Medium (2) or Hard (3).
 3. The app shows a prompt only you can see, such as "monkey" or "roller coaster".
-4. Make the sound. No words, no letters, no miming.
+4. Make the sound. No words, no letters, no miming. Your team must say **the main idea, in their own words**: for "dragon with a cough", "a dragon that's ill" counts, but "dragon" alone doesn't.
 5. Your team has 60 seconds. Tap **Got it** to score, or **Skip** to draw a new prompt at the same level. If time runs out just as they guess, the app asks whether they got it in time.
 6. Pass the phone to the next team. A round is one turn for each team, so every team gets the same number of turns.
 7. Before the game, choose how it ends:
@@ -105,14 +105,41 @@ Build in this order. Each step leaves the game playable and gets its own commit.
 
 Decided for Phase 3: a shared top score is a draw (no tie-break round), the timer stays at 60 seconds (the setting moves to Phase 5), the app opens on Team setup (Home moves to Phase 5), and a refresh starts a new game (saving comes later).
 
+### Phase 4 steps (finished)
+
+Built on the branch `phase-4-content`, one commit per step.
+
+1. **Rules and checker.** (Done.) Write the prompt rules below, and `tools/check-prompts.mjs`, which checks the deck for mistakes.
+2. **Easy:** (Done.) 60 prompts. Claude suggests more than we need, grouped by theme; each one is kept, cut or moved to another level. Only the keepers go in the file.
+3. **Medium:** (Done.) 50 prompts, the same way.
+4. **Hard:** (Done.) 40 prompts, the same way. Two were cut afterwards, leaving 38.
+5. **Read and tidy.** (Done.) Every prompt fits the screen at three iPhone sizes. Testing the prompts in a real game moves to the playtest (see Playtest questions).
+
+**Prompt rules**
+
+- **It makes a sound.** You can perform it with your voice, mouth or breath alone.
+- **Everyone knows it**, from age 8 to grandparents. No brands, celebrities, films or slang.
+- **It's comfortable to act out in front of anyone.** Silly is good. No toilet humour, because it can offend, and nothing scary, rude, or mocking of people or accents. Avoid anything that could be acted or guessed in a way that isn't family-friendly.
+- **It's clearly different from the others.** If two prompts sound almost the same, keep one.
+- **It's in British English**, in lowercase.
+- **It fits the screen.** 1 to 4 words, none over 10 letters. Words of 9 or 10 letters can still break if the letters are wide ("woodpecker" breaks on some phones, "helicopter" doesn't), so check them on a phone.
+
+| Level | Meaning | Example |
+| --- | --- | --- |
+| Easy, 1 point | One thing with one famous sound | cow |
+| Medium, 2 points | Needs a few sounds, or could be mistaken for something else | popcorn |
+| Hard, 3 points | A scene, or a thing plus a mood: tell a story in sound | ghost with hiccups |
+
 ### Playtest questions
 
+- Which prompts work well, and which are impossible, boring, awkward or at the wrong level? Frequent skips are a clue. Watch these: shy wolf, melting snowman, missing the bus, hot air balloon, lifting weights and magic wand. Replace any that fail, and bring hard back up to 40.
 - New teams slot into rainbow order, so one can appear in the middle of the list. Do players find that confusing? If so, highlight the new row or put the cursor in its name box.
 
 ### Phase 5 steps (so far)
 
-- **Home screen:** title, Play, How to play, Settings.
+- **Home screen:** title, Play, How to play, Settings. How to play includes the "main idea" rule.
 - **Timer length** as a setting, instead of on the Team setup screen.
+- **Fewer repeats between games.** Today **Play again** starts with full decks, so a prompt can come back in the next game. Remember the used prompts in localStorage.
 - **Changing messages.** The line at the bottom of the opening screen (today "Team of one? Everyone helps guess…" on Team setup) shows a different message each time the screen appears, including after **Play again**.
   - Messages are picked at random from a list in `data/messages.json`, so they're easy to edit without touching the code. The fair play message is one of them.
   - The last message shown is remembered in localStorage, so the same one never appears twice in a row, even after a refresh.
@@ -166,6 +193,7 @@ sound-charades/
   js/timer.js        the countdown
   js/ui.js           draws each screen from the state
   data/prompts.json  the prompt deck
+  tools/check-prompts.mjs  checks the deck for mistakes (not part of the game)
 ```
 
 The game moves through a fixed cycle of phases: `setup → pass → pick → acting → turnEnd → pass … → gameOver`. (Phase 5 adds `timeUp` between `acting` and `turnEnd`.) One state object holds everything:
@@ -287,7 +315,7 @@ Tick each skill off when you can explain it to someone else without Claude's hel
 
 ## Where we left off
 
-Phases 0 to 3 are done and merged into `main`: a whole game runs from start to finish, with 2 to 6 teams, three levels, two ways to end the game, and a winner or a draw. **Next: Phase 4 (Content), about 150 prompts in 3 levels.** Create a new branch for it from `main`, and ask Claude Code for a plan first.
+Phases 0 to 4 are done and merged into `main`: a whole game runs from start to finish, with 2 to 6 teams, three levels, two ways to end the game, and 148 prompts (60 easy, 50 medium, 38 hard). **Next: Phase 5 (Polish).** Create a new branch for it from `main`, and ask Claude Code for a plan first.
 
 The project is on GitHub at https://github.com/petegordon007/sound-charades. Run `git push` after committing, so the online copy stays up to date. GitHub Pages gets turned on in Phase 6.
 
