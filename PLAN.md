@@ -11,7 +11,7 @@ Sound Charades is a pass-and-play party game for one phone: a player sees a secr
 1. Split into 2 to 6 teams. A team can be just one person: then everyone else guesses, and only the player making the sound scores. Everyone should still help guess: it's only fun if you play fair.
 2. On your turn, pick a difficulty: Easy (1 point), Medium (2) or Hard (3).
 3. The app shows a prompt only you can see, such as "monkey" or "roller coaster".
-4. Make the sound. No words, no letters, no miming.
+4. Make the sound. No words, no letters, no miming. Your team must say **the main idea, in their own words**: for "dragon with a cough", "a dragon that's ill" counts, but "dragon" alone doesn't.
 5. Your team has 60 seconds. Tap **Got it** to score, or **Skip** to draw a new prompt at the same level. If time runs out just as they guess, the app asks whether they got it in time.
 6. Pass the phone to the next team. A round is one turn for each team, so every team gets the same number of turns.
 7. Before the game, choose how it ends:
@@ -112,7 +112,7 @@ Built on the branch `phase-4-content`, one commit per step.
 1. **Rules and checker.** (Done.) Write the prompt rules below, and `tools/check-prompts.mjs`, which checks the deck for mistakes.
 2. **Easy:** (Done.) 60 prompts. Claude suggests more than we need, grouped by theme; each one is kept, cut or moved to another level. Only the keepers go in the file.
 3. **Medium:** (Done.) 50 prompts, the same way.
-4. **Hard:** 40 prompts, the same way.
+4. **Hard:** (Done.) 40 prompts, the same way.
 5. **Play and tidy.** Play a real game at each level, look at the longest prompts on a small phone, and move or cut anything that fails.
 
 **Prompt rules**
@@ -136,7 +136,7 @@ Built on the branch `phase-4-content`, one commit per step.
 
 ### Phase 5 steps (so far)
 
-- **Home screen:** title, Play, How to play, Settings.
+- **Home screen:** title, Play, How to play, Settings. How to play includes the "main idea" rule.
 - **Timer length** as a setting, instead of on the Team setup screen.
 - **Fewer repeats between games.** Today **Play again** starts with full decks, so a prompt can come back in the next game. Remember the used prompts in localStorage.
 - **Changing messages.** The line at the bottom of the opening screen (today "Team of one? Everyone helps guess…" on Team setup) shows a different message each time the screen appears, including after **Play again**.
