@@ -109,8 +109,8 @@ Decided for Phase 3: a shared top score is a draw (no tie-break round), the time
 
 Built on the branch `phase-4-content`, one commit per step.
 
-1. **Rules and checker.** Write the prompt rules below, and `tools/check-prompts.mjs`, which checks the deck for mistakes.
-2. **Easy:** 60 prompts. Claude suggests more than we need, grouped by theme; each one is kept, cut or moved to another level. Only the keepers go in the file.
+1. **Rules and checker.** (Done.) Write the prompt rules below, and `tools/check-prompts.mjs`, which checks the deck for mistakes.
+2. **Easy:** (Done.) 60 prompts. Claude suggests more than we need, grouped by theme; each one is kept, cut or moved to another level. Only the keepers go in the file.
 3. **Medium:** 50 prompts, the same way.
 4. **Hard:** 40 prompts, the same way.
 5. **Play and tidy.** Play a real game at each level, look at the longest prompts on a small phone, and move or cut anything that fails.
