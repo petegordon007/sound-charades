@@ -40,6 +40,10 @@ const playAgainButton = document.getElementById('play-again-button');
 // Save the new state, then redraw. Every change goes through here,
 // except typing a team name (see handleTeamTyping).
 function update(newState) {
+  // game.js makes a new list each time a prompt is drawn, so a different list
+  // means there is a new prompt to remember for future games.
+  if (newState.used !== state.used) save('usedPrompts', newState.used);
+
   state = newState;
   render(state);
 }
@@ -155,7 +159,8 @@ function handlePlayAgain() {
 // Load the prompts, show the first screen, then start listening for taps.
 const response = await fetch('data/prompts.json');
 const prompts = await response.json();
-update(createHome(prompts, load('turnSeconds')));
+state = createHome(prompts, load('turnSeconds'), load('usedPrompts'));
+render(state);
 
 document.getElementById('play-button').addEventListener('click', handlePlay);
 document.getElementById('how-to-button').addEventListener('click', handleHowTo);

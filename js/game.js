@@ -53,8 +53,8 @@ const ADD_ORDER = ['red', 'blue', 'yellow', 'green', 'orange', 'purple'];
 
 // Make the state for when the app opens: the Home screen, with the setup
 // choices ready behind it (Red and Blue, with no names typed).
-// `turnSeconds` is the saved setting, or null if there isn't one.
-export function createHome(decks, turnSeconds) {
+// `turnSeconds` and `used` were saved last time, or are null if they weren't.
+export function createHome(decks, turnSeconds, used) {
   const colors = ADD_ORDER.slice(0, MIN_TEAMS);
   return {
     phase: 'home',
@@ -64,7 +64,8 @@ export function createHome(decks, turnSeconds) {
     totalRounds: TOTAL_ROUNDS,  // only used when endMode is 'rounds'
     // A saved setting could be out of date, so check it's one we offer.
     turnSeconds: TURN_LENGTHS.includes(turnSeconds) ? turnSeconds : DEFAULT_TURN_SECONDS,
-    decks: decks,
+    decks: decks,               // every prompt we can draw from, by level
+    used: Array.isArray(used) ? used : [], // prompts already shown, in this game or earlier ones
   };
 }
 
@@ -178,8 +179,8 @@ function createGame(setup, teams) {
     turnSeconds: setup.turnSeconds,
     round: 1,                   // the round being played, counting from 1
     currentTeam: 0,             // index into `teams`: 0 = first team
-    decks: setup.decks,         // every prompt we can draw from, by level
-    used: [],                   // prompts already shown this game
+    decks: setup.decks,
+    used: setup.used,           // carries on from the last game, so prompts don't repeat
     turn: createTurn(setup.turnSeconds), // details of the turn being played
   };
 }
@@ -214,8 +215,8 @@ export function pickLevel(state, level) {
   });
 }
 
-// Pick a random prompt, from this turn's level, that hasn't been shown yet
-// this game. When the level runs out, put all of its prompts back.
+// Pick a random prompt, from this turn's level, that hasn't been shown yet.
+// When the level runs out, put its prompts back and start again.
 export function drawPrompt(state) {
   const deck = state.decks[state.turn.level];
   let used = state.used;
@@ -223,8 +224,10 @@ export function drawPrompt(state) {
 
   if (unused.length === 0) {
     // Forget only this level's prompts; the other levels keep their place.
-    used = used.filter((text) => !deck.includes(text));
-    unused = deck;
+    // Still remember the very last prompt, so it can't come up twice in a row.
+    const lastPrompt = used[used.length - 1];
+    used = used.filter((text) => !deck.includes(text) || text === lastPrompt);
+    unused = deck.filter((text) => !used.includes(text));
   }
 
   const index = Math.floor(Math.random() * unused.length);
@@ -344,7 +347,7 @@ export function playAgain(state) {
     color: team.color,
   }));
   return {
-    ...createHome(state.decks, state.turnSeconds),
+    ...createHome(state.decks, state.turnSeconds, state.used),
     phase: 'setup', // skip Home, so the next game starts quickly
     teams: teams,
     endMode: state.endMode,
