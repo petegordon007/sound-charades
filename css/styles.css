@@ -16,6 +16,9 @@
   --color-action: #C8F560;
   --color-on-action: #111219;  /* text on top of --color-action */
 
+  /* Colours: the timer when time is nearly up */
+  --color-timer-low: #FF5252;
+
   /* Colours: teams. The six stripes of the Pride flag, in order, brightened
      so they're easy to read on the dark background. */
   --color-team-red: #FF5252;
@@ -458,6 +461,15 @@ h1:focus {
   stroke: var(--color-action);
   stroke-linecap: round;
   transition: stroke-dashoffset 0.3s linear;
+}
+
+/* The last 10 seconds: ui.js adds this class to the whole timer. */
+.timer-low .timer-progress {
+  stroke: var(--color-timer-low);
+}
+
+.timer-low .timer-number {
+  color: var(--color-timer-low);
 }
 
 /* The number sits on top of the ring, in the middle. */

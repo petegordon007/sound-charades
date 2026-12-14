@@ -136,7 +136,7 @@ Built on the branch `phase-4-content`, one commit per step.
 - Do the Home screen messages raise a smile? Which should be cut, changed or added? Do players see them often enough?
 - New teams slot into rainbow order, so one can appear in the middle of the list. Do players find that confusing? If so, highlight the new row or put the cursor in its name box.
 
-### Phase 5 steps
+### Phase 5 steps (finished)
 
 Built on the branch `phase-5-polish`, one commit per step. Each step leaves the game playable.
 
@@ -157,7 +157,7 @@ Built on the branch `phase-5-polish`, one commit per step. Each step leaves the 
    - To check once it's built: is Home the right place? **Play again** goes to Team setup, so players don't see a new message between games.
 8. **Sound and vibration.** (Done.) Ticks for the last 5 seconds, a time's up sound, a "got it" ding and a winner fanfare, made in code (Web Audio), with an on/off switch in Settings. Vibration is an extra for phones that support it; iPhone browsers don't.
 9. **Animation and accessibility.** (Done.) Prompts pop in, the final screen gets confetti in the six team colours, and Wake Lock keeps the screen on during a turn. Screen readers and keyboards move to each new screen's heading. All movement is switched off if the phone's "reduce motion" setting is on.
-10. **Red timer**, written by Pete, then reviewed by Claude: the timer turns red for the last 10 seconds.
+10. **Red timer.** (Done.) The ring and the number turn red for the last 10 seconds.
 
 **Moved to Phase 6: the phone test.** Pete's phone couldn't reach the local server over Wi-Fi. Once the game is on GitHub Pages, the phone can open it directly, and Wake Lock needs https anyway. Check:
 
@@ -335,7 +335,7 @@ Tick each skill off when you can explain it to someone else without Claude's hel
 
 ## Where we left off
 
-Phases 0 to 4 are done and merged into `main`: a whole game runs from start to finish, with 2 to 6 teams, three levels, two ways to end the game, and 148 prompts (60 easy, 50 medium, 38 hard). **Now: Phase 5 (Polish)**, on the branch `phase-5-polish`. The steps are listed under "Phase 5 steps".
+Phases 0 to 5 are done: a whole game runs from start to finish, with 2 to 6 teams, three levels, two ways to end the game, and 148 prompts (60 easy, 50 medium, 38 hard). Phase 5 added a Home screen, settings, sounds, animations, and games you can resume. **Next: Phase 6 (Ship).** Create a new branch for it from `main`, and ask Claude Code for a plan first. It starts with GitHub Pages, then the phone test listed under "Phase 5 steps", then a playtest.
 
 The project is on GitHub at https://github.com/petegordon007/sound-charades. Run `git push` after committing, so the online copy stays up to date. GitHub Pages gets turned on in Phase 6.
 

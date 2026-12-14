@@ -49,6 +49,7 @@ const promptHint = document.getElementById('prompt-hint');
 const skipButton = document.getElementById('skip-button');
 const gotItButton = document.getElementById('got-it-button');
 const secondsLeft = document.getElementById('seconds-left');
+const timer = document.getElementById('timer');
 const timerProgress = document.getElementById('timer-progress');
 const turnScore = document.getElementById('turn-score');
 const resultTeamName = document.getElementById('result-team-name');
@@ -75,6 +76,9 @@ timerProgress.style.strokeDasharray = RING_LENGTH;
 // Some people turn on "reduce motion" on their phone, because movement on
 // screen can make them feel ill. styles.css checks the same setting.
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+// The timer turns red when this many seconds are left.
+const LOW_SECONDS = 10;
 
 // How many pieces of confetti fall on the final screen.
 const CONFETTI_PIECES = 60;
@@ -129,6 +133,7 @@ export function render(state) {
   secondsLeft.textContent = turn.secondsLeft;
   const fractionUsed = 1 - turn.secondsLeft / state.turnSeconds;
   timerProgress.style.strokeDashoffset = RING_LENGTH * fractionUsed;
+  timer.classList.toggle('timer-low', turn.secondsLeft <= LOW_SECONDS);
   turnScore.textContent = '+' + turn.score;
 
   // When time runs out, the same screen asks about the last prompt.
