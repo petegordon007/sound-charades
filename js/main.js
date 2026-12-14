@@ -14,6 +14,7 @@ import {
   gotIt,
   skip,
   setSecondsLeft,
+  timeUp,
   endTurn,
   nextTurn,
   playAgain,
@@ -26,6 +27,7 @@ let state;       // the current game state
 
 const teamList = document.getElementById('team-list');
 const startGameButton = document.getElementById('start-game-button');
+const nextTurnButton = document.getElementById('next-turn-button');
 const playAgainButton = document.getElementById('play-again-button');
 
 // Save the new state, then redraw. Every change goes through here,
@@ -78,16 +80,32 @@ function handlePickLevel(level) {
   startTimer(
     TURN_SECONDS,
     (seconds) => update(setSecondsLeft(state, seconds)),
-    () => update(endTurn(state)),
+    () => update(timeUp(state)),
   );
 }
 
+// When time is up, the Got it button becomes Yes and Skip becomes No. They are
+// the same two buttons, so a tap that lands a moment late still counts.
 function handleGotIt() {
-  update(gotIt(state));
+  if (state.phase === 'timeUp') {
+    finishTurn(true);
+  } else {
+    update(gotIt(state));
+  }
 }
 
 function handleSkip() {
-  update(skip(state));
+  if (state.phase === 'timeUp') {
+    finishTurn(false);
+  } else {
+    update(skip(state));
+  }
+}
+
+// `inTime` says whether the team guessed the last prompt in time.
+function finishTurn(inTime) {
+  update(endTurn(state, inTime));
+  pauseButton(nextTurnButton); // it appears right where Yes and No were
 }
 
 function handleNextTurn() {
@@ -136,5 +154,5 @@ for (const card of document.querySelectorAll('.level-card')) {
 }
 document.getElementById('got-it-button').addEventListener('click', handleGotIt);
 document.getElementById('skip-button').addEventListener('click', handleSkip);
-document.getElementById('next-turn-button').addEventListener('click', handleNextTurn);
+nextTurnButton.addEventListener('click', handleNextTurn);
 playAgainButton.addEventListener('click', handlePlayAgain);

@@ -19,6 +19,7 @@ const screens = {
   pass: document.getElementById('screen-pass'),
   pick: document.getElementById('screen-pick'),
   acting: document.getElementById('screen-acting'),
+  timeUp: document.getElementById('screen-acting'), // same screen, new question
   turnEnd: document.getElementById('screen-turn-end'),
   gameOver: document.getElementById('screen-game-over'),
 };
@@ -36,6 +37,9 @@ const passTeamName = document.getElementById('pass-team-name');
 const pickTeamName = document.getElementById('pick-team-name');
 const levelChip = document.getElementById('level-chip');
 const promptText = document.getElementById('prompt-text');
+const promptHint = document.getElementById('prompt-hint');
+const skipButton = document.getElementById('skip-button');
+const gotItButton = document.getElementById('got-it-button');
 const secondsLeft = document.getElementById('seconds-left');
 const timerProgress = document.getElementById('timer-progress');
 const turnScore = document.getElementById('turn-score');
@@ -62,8 +66,9 @@ timerProgress.style.strokeDasharray = RING_LENGTH;
 // Make the page match the state. Called after every change.
 export function render(state) {
   // Show only the screen for the current phase.
-  for (const phase in screens) {
-    screens[phase].hidden = phase !== state.phase;
+  // Two phases can share a screen, so compare the screens, not the phases.
+  for (const screen of Object.values(screens)) {
+    screen.hidden = screen !== screens[state.phase];
   }
 
   // During setup there is no current team or turn yet, so stop here.
@@ -103,6 +108,13 @@ export function render(state) {
   const fractionUsed = 1 - turn.secondsLeft / TURN_SECONDS;
   timerProgress.style.strokeDashoffset = RING_LENGTH * fractionUsed;
   turnScore.textContent = '+' + turn.score;
+
+  // When time runs out, the same screen asks about the last prompt.
+  const isTimeUp = state.phase === 'timeUp';
+  promptHint.textContent = isTimeUp ? 'Did they get it in time?' : 'No words. No miming.';
+  promptHint.classList.toggle('question', isTimeUp);
+  skipButton.textContent = isTimeUp ? 'No' : 'Skip';
+  gotItButton.textContent = isTimeUp ? 'Yes' : 'Got it!';
 
   // Turn-end screen: this turn's result, then every team's total
   resultTeamName.textContent = team.name;

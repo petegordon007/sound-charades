@@ -135,20 +135,26 @@ Built on the branch `phase-4-content`, one commit per step.
 - Which prompts work well, and which are impossible, boring, awkward or at the wrong level? Frequent skips are a clue. Watch these: shy wolf, melting snowman, missing the bus, hot air balloon, lifting weights and magic wand. Replace any that fail, and bring hard back up to 40.
 - New teams slot into rainbow order, so one can appear in the middle of the list. Do players find that confusing? If so, highlight the new row or put the cursor in its name box.
 
-### Phase 5 steps (so far)
+### Phase 5 steps
 
-- **Home screen:** title, Play, How to play, Settings. How to play includes the "main idea" rule.
-- **Timer length** as a setting, instead of on the Team setup screen.
-- **Fewer repeats between games.** Today **Play again** starts with full decks, so a prompt can come back in the next game. Remember the used prompts in localStorage.
-- **Changing messages.** The line at the bottom of the opening screen (today "Team of one? Everyone helps guess…" on Team setup) shows a different message each time the screen appears, including after **Play again**.
-  - Messages are picked at random from a list in `data/messages.json`, so they're easy to edit without touching the code. The fair play message is one of them.
-  - The last message shown is remembered in localStorage, so the same one never appears twice in a row, even after a refresh.
-  - Keep each message to two lines on a small phone (about 70 characters), and suitable for ages 8 and up.
-  - To decide before building: once the Home screen exists, do the messages move there, and does the fair play message stay on Team setup all the time?
-- **Last-second guesses.** When the timer reaches zero, the prompt stays on screen and the app asks "Did they get it in time?" before showing the turn result.
-  - **Yes** scores the prompt at its normal points and counts it as guessed. **No** scores nothing and doesn't count as a skip. Either way the turn then ends, with no new prompt.
-  - **Yes** sits where **Got it** was and **No** where **Skip** was, so a tap that lands a moment late still does what the player meant.
-  - In `js/game.js` this is a new `timeUp` phase between `acting` and `turnEnd`. The turn's points are added to the team after the answer, so the target score check includes the last guess.
+Built on the branch `phase-5-polish`, one commit per step. Each step leaves the game playable.
+
+1. **Last-second guesses.** (Done.) When the timer reaches zero, the prompt stays on screen and the app asks "Did they get it in time?" before showing the turn result.
+   - **Yes** scores the prompt at its normal points and counts it as guessed. **No** scores nothing and doesn't count as a skip. Either way the turn then ends, with no new prompt.
+   - **Yes** sits where **Got it** was and **No** where **Skip** was, so a tap that lands a moment late still does what the player meant.
+   - In `js/game.js` this is a new `timeUp` phase between `acting` and `turnEnd`. The turn's points are added to the team after the answer, so the target score check includes the last guess.
+2. **Home screen:** title, Play and How to play. How to play includes the "main idea" rule. Team setup gets a Back button.
+3. **Settings**, opened from Home. Timer length: 15, 30, 60 or 90 seconds (default 60), remembered in localStorage. Very short turns may lead to interesting strategies. The game length estimate on Team setup uses the chosen length. Adds `js/storage.js` for saving and loading.
+4. **Fewer repeats between games.** Today **Play again** starts with full decks, so a prompt can come back in the next game. Remember the used prompts in localStorage; a level starts again only when it runs out.
+5. **Resume a game.** The game in progress is saved, so after a refresh Home offers **Resume game**. A refresh in the middle of a turn starts that turn again with a new prompt.
+6. **Changing messages.** Home shows a different message each time it appears.
+   - Messages are picked at random from a list in `data/messages.json`, so they're easy to edit without touching the code.
+   - The last message shown is remembered in localStorage, so the same one never appears twice in a row, even after a refresh.
+   - Keep each message to two lines on a small phone (about 70 characters), and suitable for ages 8 and up.
+   - The fair play message stays on Team setup all the time, because that's where one-person teams are made.
+   - To check once it's built: is Home the right place? **Play again** goes to Team setup, so players don't see a new message between games.
+7. **Sound and vibration.** Ticks for the last 5 seconds, a time's up sound, a "got it" ding and a winner fanfare, made in code (Web Audio), with an on/off switch in Settings. Vibration is an extra for phones that support it; iPhone browsers don't.
+8. **Animation, accessibility and phone test.** Prompts pop in, the winner gets confetti, and Wake Lock keeps the screen on during a turn. Check contrast, screen readers and the phone's "reduce motion" setting. Wake Lock needs https, so it can only be tested on a phone in Phase 6. The timer turning red for the last 10 seconds is for Pete to write, then Claude reviews it.
 
 ## UI design plan
 
@@ -196,7 +202,7 @@ sound-charades/
   tools/check-prompts.mjs  checks the deck for mistakes (not part of the game)
 ```
 
-The game moves through a fixed cycle of phases: `setup → pass → pick → acting → turnEnd → pass … → gameOver`. (Phase 5 adds `timeUp` between `acting` and `turnEnd`.) One state object holds everything:
+The game moves through a fixed cycle of phases: `setup → pass → pick → acting → timeUp → turnEnd → pass … → gameOver`. One state object holds everything:
 
 ```json
 {
@@ -315,7 +321,7 @@ Tick each skill off when you can explain it to someone else without Claude's hel
 
 ## Where we left off
 
-Phases 0 to 4 are done and merged into `main`: a whole game runs from start to finish, with 2 to 6 teams, three levels, two ways to end the game, and 148 prompts (60 easy, 50 medium, 38 hard). **Next: Phase 5 (Polish).** Create a new branch for it from `main`, and ask Claude Code for a plan first.
+Phases 0 to 4 are done and merged into `main`: a whole game runs from start to finish, with 2 to 6 teams, three levels, two ways to end the game, and 148 prompts (60 easy, 50 medium, 38 hard). **Now: Phase 5 (Polish)**, on the branch `phase-5-polish`. The steps are listed under "Phase 5 steps".
 
 The project is on GitHub at https://github.com/petegordon007/sound-charades. Run `git push` after committing, so the online copy stays up to date. GitHub Pages gets turned on in Phase 6.
 

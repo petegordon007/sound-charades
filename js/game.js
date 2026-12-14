@@ -9,6 +9,7 @@
 //   'pass'    → hand the phone to the next team's player
 //   'pick'    → that player chooses Easy, Medium or Hard
 //   'acting'  → the timer is running; Got it / Skip
+//   'timeUp'  → the timer ran out; did they guess the last prompt in time?
 //   'turnEnd' → show this turn's points and every team's score
 // then back to 'pass' for the next team. After the last turn of the game:
 //   'gameOver' → show who won, or who drew; Play again goes back to 'setup'
@@ -199,12 +200,16 @@ export function drawPrompt(state) {
 // The team guessed it: add points to this turn, then show a new prompt.
 export function gotIt(state) {
   if (state.phase !== 'acting') return state;
-  const turn = {
-    ...state.turn,
-    score: state.turn.score + POINTS[state.turn.level],
-    guessed: state.turn.guessed + 1,
+  return drawPrompt({ ...state, turn: addGuess(state.turn) });
+}
+
+// Copy a turn, with one more prompt guessed and its points added.
+function addGuess(turn) {
+  return {
+    ...turn,
+    score: turn.score + POINTS[turn.level],
+    guessed: turn.guessed + 1,
   };
-  return drawPrompt({ ...state, turn: turn });
 }
 
 // Skip this prompt: no points, just show a new one.
@@ -220,21 +225,32 @@ export function setSecondsLeft(state, seconds) {
   return { ...state, turn: { ...state.turn, secondsLeft: seconds } };
 }
 
-// Time's up: add this turn's points to the team that just played.
-export function endTurn(state) {
+// The timer ran out. Keep the prompt on screen and ask whether the team
+// guessed it just in time.
+export function timeUp(state) {
   if (state.phase !== 'acting') return state;
+  return { ...state, phase: 'timeUp', turn: { ...state.turn, secondsLeft: 0 } };
+}
+
+// The players answered that question (`inTime` is true or false), so the
+// turn is over: add its points to the team that just played.
+export function endTurn(state, inTime) {
+  if (state.phase !== 'timeUp') return state;
+
+  // Yes scores the last prompt. No changes nothing: it isn't a skip.
+  const turn = inTime ? addGuess(state.turn) : state.turn;
 
   // Copy the teams list, changing only the team that just played.
   const teams = state.teams.map((team, index) => {
     if (index !== state.currentTeam) return team;
-    return { ...team, score: team.score + state.turn.score };
+    return { ...team, score: team.score + turn.score };
   });
 
   return {
     ...state,
     phase: 'turnEnd',
     teams: teams,
-    turn: { ...state.turn, secondsLeft: 0 },
+    turn: turn,
   };
 }
 

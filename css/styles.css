@@ -420,6 +420,13 @@ h1 {
   overflow-wrap: anywhere; /* break a very long word rather than overflow */
 }
 
+/* "Did they get it in time?" when the timer runs out */
+.question {
+  color: var(--color-action);
+  font-size: var(--text-input);
+  font-weight: 700;
+}
+
 /* ---------- Turn result ---------- */
 
 .result {

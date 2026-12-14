@@ -143,7 +143,8 @@
       <p class="pick-note soft">The timer starts when you choose</p>
     </section>
 
-    <!-- Screen 4: make the sound (phase "acting") -->
+    <!-- Screen 4: make the sound (phase "acting"). When time runs out (phase
+         "timeUp"), ui.js changes the hint and the words on the two buttons. -->
     <section id="screen-acting" class="screen" hidden>
       <div class="top-row">
         <p class="soft">This turn <strong id="turn-score" class="accent">+0</strong></p>
@@ -164,7 +165,8 @@
       <div class="prompt">
         <p class="label">Make the sound of</p>
         <h1 id="prompt-text">…</h1>
-        <p class="soft">No words. No miming.</p>
+        <!-- role="status" makes screen readers read out the new question. -->
+        <p id="prompt-hint" class="soft" role="status">No words. No miming.</p>
       </div>
 
       <div class="button-row">
