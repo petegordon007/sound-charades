@@ -86,7 +86,7 @@ Seven phases take you from an empty folder to a game you can share; each one end
 | 2. Core turn | Prompt card, 60-second timer, Got it and Skip | HTML, CSS, JavaScript events, timers | One player can play one full turn |
 | 3. Teams and scoring | Setup screen, turn rotation, scoreboard, winner | Game state, data structures | A whole game runs start to finish |
 | 4. Content | About 150 prompts in 3 levels | Using AI to generate and check content | Every prompt has been read by you |
-| 5. Polish | Home screen, sounds, animations, vibration, settings, accessibility | Debugging, testing on a real phone | Friends play without asking how |
+| 5. Polish | Home screen, sounds, animations, settings, accessibility | Debugging, testing on a real phone | Friends play without asking how |
 | 6. Ship | Live on GitHub Pages, fixes from a playtest | Deploying, using feedback | You've sent the link to players |
 
 Phases 0 to 3 are the heart of the project; aim for one or two short sessions each.
@@ -155,15 +155,14 @@ Built on the branch `phase-5-polish`, one commit per step. Each step leaves the 
    - Keep each message to two lines on a small phone (about 70 characters), and suitable for ages 8 and up.
    - The fair play message stays on Team setup all the time, because that's where one-person teams are made.
    - To check once it's built: is Home the right place? **Play again** goes to Team setup, so players don't see a new message between games.
-8. **Sound and vibration.** (Done.) Ticks for the last 5 seconds, a time's up sound, a "got it" ding and a winner fanfare, made in code (Web Audio), with an on/off switch in Settings. Vibration is an extra for phones that support it; iPhone browsers don't.
+8. **Sound.** (Done.) Ticks for the last 5 seconds, a time's up sound, a "got it" ding and a winner fanfare, made in code (Web Audio), with an on/off switch in Settings. Vibration was removed in Phase 6: it didn't work in the phone test, and the game doesn't need it.
 9. **Animation and accessibility.** (Done.) Prompts pop in, the final screen gets confetti in the six team colours, and Wake Lock keeps the screen on during a turn. Screen readers and keyboards move to each new screen's heading. All movement is switched off if the phone's "reduce motion" setting is on.
 10. **Red timer.** (Done.) The ring and the number turn red for the last 10 seconds.
 
-**Moved to Phase 6: the phone test.** Pete's phone couldn't reach the local server over Wi-Fi. Once the game is on GitHub Pages, the phone can open it directly, and Wake Lock needs https anyway. Check:
+**Moved to Phase 6: the phone test.** (Done: everything below passed.) Pete's phone couldn't reach the local server over Wi-Fi. Once the game is on GitHub Pages, the phone can open it directly, and Wake Lock needs https anyway. Check:
 
 - Sounds: loud enough over people making noises, helpful rather than distracting, and still working after locking and unlocking the phone.
 - The screen stays on for a whole 90-second turn.
-- Vibration, if there's an Android phone to try.
 - Every screen fits, the buttons are easy to reach with one thumb, and a refresh offers **Resume game**.
 
 ## UI design plan
@@ -208,7 +207,7 @@ sound-charades/
   js/game.js         rules and game state (no screen code)
   js/timer.js        the countdown
   js/ui.js           draws each screen from the state
-  js/sound.js        the sounds and vibration
+  js/sound.js        the sounds
   js/wakelock.js     keeps the screen on during a turn
   js/storage.js      saves and loads things in the browser (localStorage)
   data/prompts.json  the prompt deck
@@ -238,7 +237,6 @@ Prompts are stored by level:
 Useful browser features for later phases:
 
 - **Wake Lock** keeps the screen on during a turn.
-- **Vibration** buzzes the phone when time is nearly up.
 - **localStorage** lets a game resume after a refresh.
 - Time the countdown from the clock (`Date.now()`), not by counting ticks, so it stays accurate.
 

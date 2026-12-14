@@ -1,4 +1,4 @@
-// The game's sounds and vibration. Knows nothing about the rules or the page.
+// The game's sounds. Knows nothing about the rules or the page.
 //
 // There are no sound files: the browser makes each note itself, using a feature
 // called Web Audio. An "oscillator" makes a steady tone, and a "gain" is its
@@ -22,14 +22,12 @@ export function wakeSound() {
 // A short, quiet tick for each of the last seconds.
 export function playTick() {
   playNote({ pitch: 880, length: 0.07, volume: 0.15, wave: 'triangle' });
-  vibrate(40);
 }
 
 // Two low notes, going down: time's up.
 export function playTimeUp() {
   playNote({ pitch: 392, length: 0.25, volume: 0.12, wave: 'square' });
   playNote({ pitch: 262, length: 0.6, volume: 0.12, wave: 'square', delay: 0.22 });
-  vibrate([200, 100, 400]); // buzz, pause, long buzz
 }
 
 // Two bright notes, going up: a correct guess.
@@ -73,10 +71,4 @@ function playNote({ pitch, length, volume, wave, delay = 0 }) {
   gain.connect(audio.destination);
   oscillator.start(start);
   oscillator.stop(end);
-}
-
-// Buzz the phone, if it can. iPhone browsers can't, so this is only an extra.
-// `pattern` is in milliseconds.
-function vibrate(pattern) {
-  if (navigator.vibrate) navigator.vibrate(pattern);
 }
