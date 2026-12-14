@@ -118,6 +118,7 @@ Built on the branch `phase-4-content`, one commit per step.
 **Prompt rules**
 
 - **It makes a sound.** You can perform it with your voice, mouth or breath alone.
+- **You could guess it with your eyes closed.** Choose things people hear, not scenes they would see: "tennis match" works, "mouse in the kitchen" doesn't. (Added in Phase 6.)
 - **Everyone knows it**, from age 8 to grandparents. No brands, celebrities, films or slang.
 - **It's comfortable to act out in front of anyone.** Silly is good. No toilet humour, because it can offend, and nothing scary, rude, or mocking of people or accents. Avoid anything that could be acted or guessed in a way that isn't family-friendly.
 - **It's clearly different from the others.** If two prompts sound almost the same, keep one.
@@ -128,11 +129,11 @@ Built on the branch `phase-4-content`, one commit per step.
 | --- | --- | --- |
 | Easy, 1 point | One thing with one famous sound | cow |
 | Medium, 2 points | Needs a few sounds, or could be mistaken for something else | popcorn |
-| Hard, 3 points | A scene, or a thing plus a mood: tell a story in sound | ghost with hiccups |
+| Hard, 3 points | A noise-maker with a twist, where you can hear both halves; a scene made of famous sounds; or a tune everyone can hum | ghost with hiccups |
 
 ### Playtest questions
 
-- Which prompts work well, and which are impossible, boring, awkward or at the wrong level? Frequent skips are a clue. Watch these: shy wolf, melting snowman, missing the bus, hot air balloon, lifting weights and magic wand. Replace any that fail.
+- Which prompts work well, and which are impossible, boring, awkward or at the wrong level? Frequent skips are a clue. Watch these: hot air balloon, lifting weights, surfing and magic wand. Replace any that fail.
 - Do the Home screen messages raise a smile? Which should be cut, changed or added? Do players see them often enough?
 - New teams slot into rainbow order, so one can appear in the middle of the list. Do players find that confusing? If so, highlight the new row or put the cursor in its name box.
 
@@ -172,7 +173,8 @@ Built on the branch `phase-5-polish`, one commit per step. Each step leaves the 
    - Players looked for the turn length at the start of a new game, not in Settings.
    - They scored almost 50 points together (Pete scored 26, nearly 9 a turn), and Easy ran out of new prompts.
 3. **Turn length on Team setup.** (Done.) It sits between the teams and how the game ends, and is still remembered for next time.
-4. **More prompts.** (Done.) Claude added 132, so there are now 120 easy, 90 medium and 70 hard. They all fit the screen at four iPhone sizes. Still to do: Pete reads the new ones, cuts or moves any that don't work, and adds prompts from their own lists.
+4. **More prompts.** (Done.) Claude added 132, so there are now 120 easy, 90 medium and 70 hard. They all fit the screen at four iPhone sizes.
+5. **Better Hard prompts.** (Done.) Half of them were scenes you see rather than hear, so 35 were swapped for ones that pass the "eyes closed" test. Next: review Medium the same way.
 
 **To decide after the next playtest:** are the target scores (10, 15 and 20) too low? At nearly 9 points a turn, a team reaches 15 in two turns.
 
