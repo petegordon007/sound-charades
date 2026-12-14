@@ -212,6 +212,7 @@ sound-charades/
   js/storage.js      saves and loads things in the browser (localStorage)
   icons/icon.svg     the icon in browser tabs
   icons/icon-180.png the same icon, for a phone's home screen
+  icons/link-preview.png  the picture chat apps show with the link
   data/prompts.json  the prompt deck
   data/messages.json the messages on the Home screen
   tools/check-prompts.mjs  checks the deck for mistakes (not part of the game)
