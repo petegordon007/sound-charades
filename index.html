@@ -10,13 +10,91 @@
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
+  <!-- Headings have tabindex="-1" so ui.js can move to them when the screen changes. -->
   <main id="app">
 
-    <!-- Screen 1: choose the teams and how the game ends (phase "setup") -->
-    <section id="screen-setup" class="screen">
+    <!-- Screen 1: the title (phase "home") -->
+    <section id="screen-home" class="screen">
+      <div class="screen-middle home-title">
+        <!-- The six colours of the Pride flag: everyone is welcome. -->
+        <div class="wave wave-team" aria-hidden="true">
+          <span class="team-red" style="height: 40%"></span>
+          <span class="team-orange" style="height: 70%"></span>
+          <span class="team-yellow" style="height: 100%"></span>
+          <span class="team-green" style="height: 80%"></span>
+          <span class="team-blue" style="height: 90%"></span>
+          <span class="team-purple" style="height: 50%"></span>
+        </div>
+        <h1 tabindex="-1">Sound Charades</h1>
+        <!-- Filled in from data/messages.json. -->
+        <p id="home-message" class="soft home-message"></p>
+      </div>
+
+      <div class="button-stack">
+        <!-- Only shown when there is an unfinished game. -->
+        <button id="resume-button" class="button button-action" hidden>Resume game</button>
+        <button id="play-button" class="button button-action">Play</button>
+        <div class="button-row">
+          <button id="how-to-button" class="button button-quiet button-small">How to play</button>
+          <button id="settings-button" class="button button-quiet button-small">Settings</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Screen 2: the rules (phase "howTo") -->
+    <section id="screen-how-to" class="screen" hidden>
+      <h1 tabindex="-1">How to play</h1>
+
+      <!-- <ol> is an ordered list: the browser adds the numbers. -->
+      <ol class="rules">
+        <li><strong>Take the phone.</strong> On your turn, only you see the secret prompt.</li>
+        <li><strong>Pick a level.</strong> Easy scores 1 point, Medium 2 and Hard 3.</li>
+        <li><strong>Make the sound.</strong> No words, no letters, no miming.</li>
+        <li>
+          <strong>Your team guesses the main idea,</strong> in their own words.
+          For “dragon with a cough”, “a dragon that’s ill” counts, but “dragon” alone doesn’t.
+        </li>
+        <li><strong>Beat the clock.</strong> Tap Got it! to score, or Skip for a new prompt.</li>
+        <li><strong>Pass it on.</strong> Every team gets the same number of turns. Most points wins!</li>
+      </ol>
+
+      <button id="how-to-back-button" class="button button-action">Back</button>
+    </section>
+
+    <!-- Screen 3: settings (phase "settings"). The seconds match TURN_LENGTHS in game.js. -->
+    <section id="screen-settings" class="screen" hidden>
+      <h1 tabindex="-1">Settings</h1>
+
+      <div class="settings-list">
+        <div class="setup-group">
+          <p id="seconds-label" class="label">Seconds per turn</p>
+          <div class="option-row" role="group" aria-labelledby="seconds-label">
+            <button class="option-button" data-seconds="15">15</button>
+            <button class="option-button" data-seconds="30">30</button>
+            <button class="option-button" data-seconds="60">60</button>
+            <button class="option-button" data-seconds="90">90</button>
+          </div>
+        </div>
+
+        <div class="setup-group">
+          <p id="sound-label" class="label">Sound</p>
+          <div class="option-row" role="group" aria-labelledby="sound-label">
+            <button class="option-button" data-sound="on">On</button>
+            <button class="option-button" data-sound="off">Off</button>
+          </div>
+        </div>
+      </div>
+
+      <button id="settings-back-button" class="button button-action">Back</button>
+    </section>
+
+    <!-- Screen 4: choose the teams and how the game ends (phase "setup") -->
+    <section id="screen-setup" class="screen" hidden>
       <div class="pick-heading">
         <div class="top-row">
-          <p class="label">Sound Charades</p>
+          <button id="setup-back-button" class="back-button">
+            <span aria-hidden="true">‹</span> Back
+          </button>
           <!-- The six colours of the Pride flag: everyone is welcome. -->
           <div class="wave wave-team rainbow-wave" aria-hidden="true">
             <span class="team-red" style="height: 40%"></span>
@@ -27,7 +105,7 @@
             <span class="team-purple" style="height: 50%"></span>
           </div>
         </div>
-        <h1>Who's playing?</h1>
+        <h1 tabindex="-1">Who's playing?</h1>
       </div>
 
       <div class="setup-group">
@@ -61,10 +139,12 @@
       <button id="start-game-button" class="button button-action">Start game</button>
     </section>
 
-    <!-- Screen 2: hand the phone to the next team (phase "pass") -->
+    <!-- Screen 5: hand the phone to the next team (phase "pass") -->
     <section id="screen-pass" class="screen" hidden>
       <div class="top-row">
-        <p class="label">Sound Charades</p>
+        <button id="pass-home-button" class="back-button">
+          <span aria-hidden="true">‹</span> Home
+        </button>
         <p class="label round-label" hidden></p>
       </div>
 
@@ -81,18 +161,18 @@
           <span style="height: 24px"></span>
         </div>
         <p class="label">Pass the phone to</p>
-        <h1 id="pass-team-name" class="team-name">Red</h1>
+        <h1 tabindex="-1" id="pass-team-name" class="team-name">Red</h1>
         <p class="soft">Everyone else, look away</p>
       </div>
 
       <button id="ready-button" class="button button-action">I'm ready</button>
     </section>
 
-    <!-- Screen 3: choose a level (phase "pick"). The points match POINTS in game.js. -->
+    <!-- Screen 6: choose a level (phase "pick"). The points match POINTS in game.js. -->
     <section id="screen-pick" class="screen" hidden>
       <div class="pick-heading">
         <p id="pick-team-name" class="label team-name">Red</p>
-        <h1>Pick a level</h1>
+        <h1 tabindex="-1">Pick a level</h1>
       </div>
 
       <div class="level-cards">
@@ -143,14 +223,15 @@
       <p class="pick-note soft">The timer starts when you choose</p>
     </section>
 
-    <!-- Screen 4: make the sound (phase "acting") -->
+    <!-- Screen 7: make the sound (phase "acting"). When time runs out (phase
+         "timeUp"), ui.js changes the hint and the words on the two buttons. -->
     <section id="screen-acting" class="screen" hidden>
       <div class="top-row">
         <p class="soft">This turn <strong id="turn-score" class="accent">+0</strong></p>
         <span id="level-chip" class="chip">Easy · 1 pt</span>
       </div>
 
-      <div class="timer" role="timer">
+      <div id="timer" class="timer" role="timer">
         <svg viewBox="0 0 260 260" aria-hidden="true">
           <circle class="timer-track" cx="130" cy="130" r="116"></circle>
           <circle id="timer-progress" class="timer-progress" cx="130" cy="130" r="116"></circle>
@@ -163,8 +244,10 @@
 
       <div class="prompt">
         <p class="label">Make the sound of</p>
-        <h1 id="prompt-text">…</h1>
-        <p class="soft">No words. No miming.</p>
+        <!-- aria-live makes screen readers read out each new prompt. -->
+        <h1 tabindex="-1" id="prompt-text" aria-live="polite">…</h1>
+        <!-- role="status" makes screen readers read out the new question. -->
+        <p id="prompt-hint" class="soft" role="status">No words. No miming.</p>
       </div>
 
       <div class="button-row">
@@ -173,11 +256,11 @@
       </div>
     </section>
 
-    <!-- Screen 5: the turn is over (phase "turnEnd") -->
+    <!-- Screen 8: the turn is over (phase "turnEnd") -->
     <section id="screen-turn-end" class="screen" hidden>
       <div class="result">
         <p class="label">Time's up · <span id="result-team-name" class="team-name">Red</span></p>
-        <h1><span id="result-points" class="accent">+0</span> <span id="result-unit">points</span></h1>
+        <h1 tabindex="-1"><span id="result-points" class="accent">+0</span> <span id="result-unit">points</span></h1>
         <p id="result-detail" class="soft">0 guessed · 0 skipped</p>
         <p id="last-round-message" class="notice" hidden></p>
       </div>
@@ -194,8 +277,11 @@
       <button id="next-turn-button" class="button button-action">Next turn</button>
     </section>
 
-    <!-- Screen 6: the game is over (phase "gameOver") -->
+    <!-- Screen 9: the game is over (phase "gameOver") -->
     <section id="screen-game-over" class="screen" hidden>
+      <!-- Filled in by ui.js. -->
+      <div id="confetti" class="confetti" aria-hidden="true"></div>
+
       <div class="screen-middle">
         <div id="final-wave" class="wave final-wave" aria-hidden="true">
           <span style="height: 24px"></span>
@@ -207,7 +293,7 @@
           <span style="height: 20px"></span>
         </div>
         <p id="final-label" class="label">We have a winner</p>
-        <h1 id="final-heading">Red wins!</h1>
+        <h1 tabindex="-1" id="final-heading">Red wins!</h1>
       </div>
 
       <!-- Every team's final score, highest first. Filled in by ui.js. -->

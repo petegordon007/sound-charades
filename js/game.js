@@ -4,11 +4,16 @@
 // Nothing here changes the old state, touches the page or runs a timer.
 //
 // The app opens on:
+//   'home'    → the title, Play, How to play and Settings
+// From there, players can go to any of these, and back again:
+//   'howTo'   → read the rules
+//   'settings' → choose how long a turn lasts
 //   'setup'   → choose the teams and how the game ends
 // Then a game moves through these phases, over and over:
 //   'pass'    → hand the phone to the next team's player
 //   'pick'    → that player chooses Easy, Medium or Hard
 //   'acting'  → the timer is running; Got it / Skip
+//   'timeUp'  → the timer ran out; did they guess the last prompt in time?
 //   'turnEnd' → show this turn's points and every team's score
 // then back to 'pass' for the next team. After the last turn of the game:
 //   'gameOver' → show who won, or who drew; Play again goes back to 'setup'
@@ -16,8 +21,9 @@
 // How many points a correct guess is worth at each level.
 export const POINTS = { easy: 1, medium: 2, hard: 3 };
 
-// How long a turn lasts, in seconds.
-export const TURN_SECONDS = 60;
+// How long a turn can last, in seconds. Players choose one in Settings.
+const TURN_LENGTHS = [15, 30, 60, 90];
+const DEFAULT_TURN_SECONDS = 60;
 
 // Reaching the target score makes the current round the last one.
 // This is the target chosen when the app opens; players can change it.
@@ -45,17 +51,90 @@ export const DEFAULT_TEAMS = [
 // first because they are easy to tell apart.
 const ADD_ORDER = ['red', 'blue', 'yellow', 'green', 'orange', 'purple'];
 
-// Make the state for the setup screen: Red and Blue, with no names typed.
-export function createSetup(decks) {
+// Make the state for when the app opens: the Home screen, with the setup
+// choices ready behind it (Red and Blue, with no names typed).
+// `saved` holds what was remembered from last time: { turnSeconds, used, game }.
+// Anything that wasn't saved is null or missing, so check before using it.
+export function createHome(decks, saved) {
   const colors = ADD_ORDER.slice(0, MIN_TEAMS);
   return {
-    phase: 'setup',
+    phase: 'home',
     teams: colors.map((color) => ({ name: '', color: color })),
     endMode: 'target',          // 'target' (target score) or 'rounds' (fixed rounds)
     targetScore: TARGET_SCORE,  // only used when endMode is 'target'
     totalRounds: TOTAL_ROUNDS,  // only used when endMode is 'rounds'
-    decks: decks,
+    // A saved setting could be out of date, so check it's one we offer.
+    turnSeconds: TURN_LENGTHS.includes(saved.turnSeconds) ? saved.turnSeconds : DEFAULT_TURN_SECONDS,
+    decks: decks,               // every prompt we can draw from, by level
+    used: Array.isArray(saved.used) ? saved.used : [], // prompts already shown, in this game or earlier ones
+    savedGame: isUnfinished(saved.game) ? saved.game : null, // a game to resume, if any
   };
+}
+
+// The phases when a game is being played.
+const PLAYING_PHASES = ['pass', 'pick', 'acting', 'timeUp', 'turnEnd'];
+
+// Is this a game that has started and isn't over yet?
+export function isUnfinished(game) {
+  return game !== null && game !== undefined && PLAYING_PHASES.includes(game.phase);
+}
+
+// The part of the state to save, so the game can be resumed later. The decks
+// are left out (they're in prompts.json), and so are the used prompts, which
+// are saved on their own.
+export function getGameToSave(state) {
+  const { decks, used, ...game } = state; // `game` gets everything else
+  return game;
+}
+
+// Carry on with the saved game.
+export function resumeGame(state) {
+  if (state.phase !== 'home' || !state.savedGame) return state;
+  const game = {
+    ...state.savedGame,
+    nextTurnSeconds: state.turnSeconds,
+    decks: state.decks,
+    used: state.used,
+  };
+
+  // Between turns, or when the app was asking about the last guess, nothing
+  // was lost: go straight back there. Otherwise, start the same team's turn again.
+  if (game.phase === 'turnEnd' || game.phase === 'timeUp') return game;
+  return { ...game, phase: 'pass', turn: createTurn(game.turnSeconds) };
+}
+
+// Play on the Home screen: choose the teams.
+export function openSetup(state) {
+  if (state.phase !== 'home') return state;
+  return { ...state, phase: 'setup' };
+}
+
+// How to play on the Home screen: read the rules.
+export function openHowTo(state) {
+  if (state.phase !== 'home') return state;
+  return { ...state, phase: 'howTo' };
+}
+
+// Settings on the Home screen.
+export function openSettings(state) {
+  if (state.phase !== 'home') return state;
+  return { ...state, phase: 'settings' };
+}
+
+// Choose how long every turn lasts.
+export function setTurnSeconds(state, turnSeconds) {
+  if (state.phase !== 'settings') return state;
+  return { ...state, turnSeconds: turnSeconds };
+}
+
+// Back to the Home screen. Any teams already set up are kept.
+export function goHome(state) {
+  // Leaving a game between turns: keep it, ready to resume.
+  if (state.phase === 'pass') {
+    return { ...createNextHome(state), savedGame: getGameToSave(state) };
+  }
+  if (!['setup', 'howTo', 'settings'].includes(state.phase)) return state;
+  return { ...state, phase: 'home' };
 }
 
 // The name a team gets if nobody types one, e.g. 'red' → 'Red'.
@@ -111,7 +190,7 @@ export function setTotalRounds(state, totalRounds) {
 // Roughly how long a fixed rounds game takes: one turn per team, per round.
 export function getGameMinutes(state) {
   const turns = state.teams.length * state.totalRounds;
-  return Math.ceil((turns * TURN_SECONDS) / 60);
+  return Math.ceil((turns * state.turnSeconds) / 60);
 }
 
 // Setup is finished. Teams with no name typed get their colour's name.
@@ -135,24 +214,26 @@ function createGame(setup, teams) {
     endMode: setup.endMode,
     targetScore: setup.targetScore,
     totalRounds: setup.totalRounds,
+    turnSeconds: setup.turnSeconds,     // stays the same for the whole game
+    nextTurnSeconds: setup.turnSeconds, // the choice in Settings, for the next game
     round: 1,                   // the round being played, counting from 1
     currentTeam: 0,             // index into `teams`: 0 = first team
-    decks: setup.decks,         // every prompt we can draw from, by level
-    used: [],                   // prompts already shown this game
-    turn: createTurn(),         // details of the turn being played
+    decks: setup.decks,
+    used: setup.used,           // carries on from the last game, so prompts don't repeat
+    turn: createTurn(setup.turnSeconds), // details of the turn being played
   };
 }
 
 // The details of one turn. A new turn simply replaces this whole object,
 // so the team scores (kept in `teams`) are never touched by it.
-function createTurn() {
+function createTurn(turnSeconds) {
   return {
     level: null,                // 'easy', 'medium' or 'hard', once picked
     prompt: null,               // the prompt on screen right now
     score: 0,                   // points scored this turn
     guessed: 0,                 // how many prompts were guessed
     skipped: 0,                 // how many prompts were skipped
-    secondsLeft: TURN_SECONDS,
+    secondsLeft: turnSeconds,
   };
 }
 
@@ -173,8 +254,8 @@ export function pickLevel(state, level) {
   });
 }
 
-// Pick a random prompt, from this turn's level, that hasn't been shown yet
-// this game. When the level runs out, put all of its prompts back.
+// Pick a random prompt, from this turn's level, that hasn't been shown yet.
+// When the level runs out, put its prompts back and start again.
 export function drawPrompt(state) {
   const deck = state.decks[state.turn.level];
   let used = state.used;
@@ -182,8 +263,10 @@ export function drawPrompt(state) {
 
   if (unused.length === 0) {
     // Forget only this level's prompts; the other levels keep their place.
-    used = used.filter((text) => !deck.includes(text));
-    unused = deck;
+    // Still remember the very last prompt, so it can't come up twice in a row.
+    const lastPrompt = used[used.length - 1];
+    used = used.filter((text) => !deck.includes(text) || text === lastPrompt);
+    unused = deck.filter((text) => !used.includes(text));
   }
 
   const index = Math.floor(Math.random() * unused.length);
@@ -199,12 +282,16 @@ export function drawPrompt(state) {
 // The team guessed it: add points to this turn, then show a new prompt.
 export function gotIt(state) {
   if (state.phase !== 'acting') return state;
-  const turn = {
-    ...state.turn,
-    score: state.turn.score + POINTS[state.turn.level],
-    guessed: state.turn.guessed + 1,
+  return drawPrompt({ ...state, turn: addGuess(state.turn) });
+}
+
+// Copy a turn, with one more prompt guessed and its points added.
+function addGuess(turn) {
+  return {
+    ...turn,
+    score: turn.score + POINTS[turn.level],
+    guessed: turn.guessed + 1,
   };
-  return drawPrompt({ ...state, turn: turn });
 }
 
 // Skip this prompt: no points, just show a new one.
@@ -220,21 +307,32 @@ export function setSecondsLeft(state, seconds) {
   return { ...state, turn: { ...state.turn, secondsLeft: seconds } };
 }
 
-// Time's up: add this turn's points to the team that just played.
-export function endTurn(state) {
+// The timer ran out. Keep the prompt on screen and ask whether the team
+// guessed it just in time.
+export function timeUp(state) {
   if (state.phase !== 'acting') return state;
+  return { ...state, phase: 'timeUp', turn: { ...state.turn, secondsLeft: 0 } };
+}
+
+// The players answered that question (`inTime` is true or false), so the
+// turn is over: add its points to the team that just played.
+export function endTurn(state, inTime) {
+  if (state.phase !== 'timeUp') return state;
+
+  // Yes scores the last prompt. No changes nothing: it isn't a skip.
+  const turn = inTime ? addGuess(state.turn) : state.turn;
 
   // Copy the teams list, changing only the team that just played.
   const teams = state.teams.map((team, index) => {
     if (index !== state.currentTeam) return team;
-    return { ...team, score: team.score + state.turn.score };
+    return { ...team, score: team.score + turn.score };
   });
 
   return {
     ...state,
     phase: 'turnEnd',
     teams: teams,
-    turn: { ...state.turn, secondsLeft: 0 },
+    turn: turn,
   };
 }
 
@@ -275,20 +373,26 @@ export function nextTurn(state) {
     currentTeam: nextTeam,
     // Back to the first team means a new round has started.
     round: nextTeam === 0 ? state.round + 1 : state.round,
-    turn: createTurn(),
+    turn: createTurn(state.turnSeconds),
   };
 }
 
 // Go back to setup, keeping the same teams and the same way to end the game.
 export function playAgain(state) {
   if (state.phase !== 'gameOver') return state;
+  return { ...createNextHome(state), phase: 'setup' }; // skip Home, to start quickly
+}
+
+// Make a fresh Home screen after playing, with the same teams and the same way
+// to end the game already filled in.
+function createNextHome(state) {
   const teams = state.teams.map((team) => ({
     // A default name goes back to an empty box, ready to type in.
     name: team.name === getDefaultName(team.color) ? '' : team.name,
     color: team.color,
   }));
   return {
-    ...createSetup(state.decks),
+    ...createHome(state.decks, { turnSeconds: state.nextTurnSeconds, used: state.used }),
     teams: teams,
     endMode: state.endMode,
     targetScore: state.targetScore,

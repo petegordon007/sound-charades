@@ -16,6 +16,9 @@
   --color-action: #C8F560;
   --color-on-action: #111219;  /* text on top of --color-action */
 
+  /* Colours: the timer when time is nearly up */
+  --color-timer-low: #FF5252;
+
   /* Colours: teams. The six stripes of the Pride flag, in order, brightened
      so they're easy to read on the dark background. */
   --color-team-red: #FF5252;
@@ -76,6 +79,12 @@ h1 {
   font-size: var(--text-xl);
   line-height: 1;
   overflow-wrap: anywhere; /* break a long team name rather than overflow */
+}
+
+/* ui.js moves here when the screen changes. You can't press a heading, so it
+   doesn't need the outline that buttons get. */
+h1:focus {
+  outline: none;
 }
 
 /* ---------- Screens ---------- */
@@ -188,6 +197,56 @@ h1 {
   color: var(--color-team);
 }
 
+/* ---------- Home ---------- */
+
+/* "auto" margins share out the spare height, so the title sits in the middle. */
+.home-title {
+  margin: auto 0;
+}
+
+.home-title h1 {
+  font-size: var(--text-prompt);
+}
+
+/* Always leave room for two lines, so the title doesn't move when a longer
+   message appears. "balance" makes the two lines about the same length. */
+.home-message {
+  min-height: 2.8em; /* 2 lines × the line height below */
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+/* ---------- How to play ---------- */
+
+.rules {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+  margin: 0;
+  padding-left: var(--space-l); /* room for the numbers */
+  color: var(--color-text-soft);
+  line-height: 1.4;
+}
+
+.rules strong {
+  color: var(--color-text);
+}
+
+.rules li::marker {
+  color: var(--color-action);
+  font-weight: 700;
+}
+
+/* ---------- Settings ---------- */
+
+/* Take the spare height, so the choices sit just under the heading. */
+.settings-list {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-l);
+}
+
 /* ---------- Team setup ---------- */
 
 .setup-group,
@@ -219,7 +278,7 @@ h1 {
 /* The faint hint shown while the box is empty. */
 .team-input::placeholder {
   color: var(--color-team);
-  opacity: 0.6;
+  opacity: 0.75; /* any fainter and red is hard to read */
 }
 
 .remove-team {
@@ -231,6 +290,22 @@ h1 {
   border-radius: var(--radius-pill);
   color: var(--color-text-soft);
   font-size: var(--text-l);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+/* Looks like plain text, but is still a full-size tap target. */
+.back-button {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  padding: 0 var(--space-s) 0 0;
+  background: none;
+  border: none;
+  border-radius: var(--radius-pill);
+  color: var(--color-text-soft);
+  font-family: var(--font-body);
+  font-size: var(--text-m);
+  font-weight: 500;
   cursor: pointer;
   touch-action: manipulation;
 }
@@ -388,6 +463,15 @@ h1 {
   transition: stroke-dashoffset 0.3s linear;
 }
 
+/* The last 10 seconds: ui.js adds this class to the whole timer. */
+.timer-low .timer-progress {
+  stroke: var(--color-timer-low);
+}
+
+.timer-low .timer-number {
+  color: var(--color-timer-low);
+}
+
 /* The number sits on top of the ring, in the middle. */
 .timer-text {
   position: absolute;
@@ -420,6 +504,13 @@ h1 {
   overflow-wrap: anywhere; /* break a very long word rather than overflow */
 }
 
+/* "Did they get it in time?" when the timer runs out */
+.question {
+  color: var(--color-action);
+  font-size: var(--text-input);
+  font-weight: 700;
+}
+
 /* ---------- Turn result ---------- */
 
 .result {
@@ -439,6 +530,32 @@ h1 {
 
 .final-wave {
   height: 80px;
+}
+
+/* Covers the whole screen, but taps go straight through it. */
+.confetti {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.confetti span {
+  position: absolute;
+  top: -20px; /* start just above the screen */
+  width: 10px;
+  height: 16px;
+  border-radius: 3px;
+  background: var(--color-team);
+  animation-name: confetti-fall;
+  animation-timing-function: linear;
+  animation-fill-mode: both; /* stay off screen before and after falling */
+}
+
+@keyframes confetti-fall {
+  to {
+    transform: translateY(calc(100vh + 40px)) rotate(720deg);
+  }
 }
 
 /* ---------- Scoreboard ---------- */
@@ -505,6 +622,7 @@ h1 {
 .button:focus-visible,
 .team-input:focus-visible,
 .remove-team:focus-visible,
+.back-button:focus-visible,
 .option-button:focus-visible,
 .level-card:focus-visible {
   outline: 3px solid var(--color-text);
@@ -527,6 +645,13 @@ h1 {
 .button-small {
   min-height: var(--tap-min);
   font-size: var(--text-input);
+}
+
+/* Main buttons one above the other, on the Home screen. */
+.button-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
 }
 
 /* Skip and Got it side by side; Got it is twice as wide. */
@@ -578,7 +703,29 @@ h1 {
     height: 40px;
   }
 
+  .home-title .wave {
+    height: 110px;
+  }
+
   .final-wave {
     display: none; /* leave the room for the scores */
+  }
+}
+
+/* ---------- Reduced motion ---------- */
+
+/* For people who turn on "reduce motion" on their phone or computer. */
+@media (prefers-reduced-motion: reduce) {
+  .confetti {
+    display: none;
+  }
+
+  .timer-progress {
+    transition: none;
+  }
+
+  .button:active,
+  .level-card:active {
+    transform: none;
   }
 }

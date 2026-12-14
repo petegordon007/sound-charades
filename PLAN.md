@@ -12,7 +12,7 @@ Sound Charades is a pass-and-play party game for one phone: a player sees a secr
 2. On your turn, pick a difficulty: Easy (1 point), Medium (2) or Hard (3).
 3. The app shows a prompt only you can see, such as "monkey" or "roller coaster".
 4. Make the sound. No words, no letters, no miming. Your team must say **the main idea, in their own words**: for "dragon with a cough", "a dragon that's ill" counts, but "dragon" alone doesn't.
-5. Your team has 60 seconds. Tap **Got it** to score, or **Skip** to draw a new prompt at the same level. If time runs out just as they guess, the app asks whether they got it in time.
+5. Your team has 60 seconds (or 15, 30 or 90, chosen in Settings). Tap **Got it** to score, or **Skip** to draw a new prompt at the same level. If time runs out just as they guess, the app asks whether they got it in time.
 6. Pass the phone to the next team. A round is one turn for each team, so every team gets the same number of turns.
 7. Before the game, choose how it ends:
    - **Target score:** when a team finishes a turn on or above the target (for example 15), this becomes the last round. Any team that hasn't played yet this round still gets its turn, then the game ends.
@@ -26,7 +26,7 @@ Sound Charades is a pass-and-play party game for one phone: a player sees a secr
 | --- | --- |
 | 2 to 6 teams on one device | Online play, each person on their own phone |
 | 3 difficulty levels, about 150 prompts | Custom decks you write yourself |
-| 60-second timer, Got it and Skip | Record the sound and play it back for laughs |
+| Timer (15, 30, 60 or 90 seconds), Got it and Skip | Record the sound and play it back for laughs |
 | Scoreboard and winner screen | Categories (animals, machines, actions) |
 | Works in a phone browser | Installable app (PWA) |
 
@@ -133,22 +133,38 @@ Built on the branch `phase-4-content`, one commit per step.
 ### Playtest questions
 
 - Which prompts work well, and which are impossible, boring, awkward or at the wrong level? Frequent skips are a clue. Watch these: shy wolf, melting snowman, missing the bus, hot air balloon, lifting weights and magic wand. Replace any that fail, and bring hard back up to 40.
+- Do the Home screen messages raise a smile? Which should be cut, changed or added? Do players see them often enough?
 - New teams slot into rainbow order, so one can appear in the middle of the list. Do players find that confusing? If so, highlight the new row or put the cursor in its name box.
 
-### Phase 5 steps (so far)
+### Phase 5 steps (finished)
 
-- **Home screen:** title, Play, How to play, Settings. How to play includes the "main idea" rule.
-- **Timer length** as a setting, instead of on the Team setup screen.
-- **Fewer repeats between games.** Today **Play again** starts with full decks, so a prompt can come back in the next game. Remember the used prompts in localStorage.
-- **Changing messages.** The line at the bottom of the opening screen (today "Team of one? Everyone helps guess…" on Team setup) shows a different message each time the screen appears, including after **Play again**.
-  - Messages are picked at random from a list in `data/messages.json`, so they're easy to edit without touching the code. The fair play message is one of them.
-  - The last message shown is remembered in localStorage, so the same one never appears twice in a row, even after a refresh.
-  - Keep each message to two lines on a small phone (about 70 characters), and suitable for ages 8 and up.
-  - To decide before building: once the Home screen exists, do the messages move there, and does the fair play message stay on Team setup all the time?
-- **Last-second guesses.** When the timer reaches zero, the prompt stays on screen and the app asks "Did they get it in time?" before showing the turn result.
-  - **Yes** scores the prompt at its normal points and counts it as guessed. **No** scores nothing and doesn't count as a skip. Either way the turn then ends, with no new prompt.
-  - **Yes** sits where **Got it** was and **No** where **Skip** was, so a tap that lands a moment late still does what the player meant.
-  - In `js/game.js` this is a new `timeUp` phase between `acting` and `turnEnd`. The turn's points are added to the team after the answer, so the target score check includes the last guess.
+Built on the branch `phase-5-polish`, one commit per step. Each step leaves the game playable.
+
+1. **Last-second guesses.** (Done.) When the timer reaches zero, the prompt stays on screen and the app asks "Did they get it in time?" before showing the turn result.
+   - **Yes** scores the prompt at its normal points and counts it as guessed. **No** scores nothing and doesn't count as a skip. Either way the turn then ends, with no new prompt.
+   - **Yes** sits where **Got it** was and **No** where **Skip** was, so a tap that lands a moment late still does what the player meant.
+   - In `js/game.js` this is a new `timeUp` phase between `acting` and `turnEnd`. The turn's points are added to the team after the answer, so the target score check includes the last guess.
+2. **Home screen.** (Done.) Title, Play and How to play. How to play includes the "main idea" rule. Team setup gets a Back button.
+3. **Settings** (done), opened from Home. Timer length: 15, 30, 60 or 90 seconds (default 60), remembered in localStorage. Very short turns may lead to interesting strategies. The game length estimate on Team setup uses the chosen length. Adds `js/storage.js` for saving and loading.
+4. **Fewer repeats between games.** (Done.) Before this step, **Play again** started with full decks, so a prompt could come back in the next game. The used prompts are now remembered in localStorage; a level starts again only when it runs out.
+5. **Resume a game.** (Done.) The game in progress is saved, so after a refresh Home offers **Resume game**. A refresh in the middle of a turn starts that turn again with a new prompt. A resumed game keeps the turn length it started with, so every team gets equal turns.
+6. **Home button on the Pass screen.** (Done.) **‹ Home** leaves the game without losing it: Home then offers **Resume game**, and **New game** keeps the same teams. It's only on the Pass screen, between turns, so nobody can leave by accident while the timer is running.
+7. **Changing messages.** (Done.) Home shows a different message each time it appears.
+   - Messages are picked at random from a list in `data/messages.json`, so they're easy to edit without touching the code.
+   - The last message shown is remembered in localStorage, so the same one never appears twice in a row, even after a refresh.
+   - Keep each message to two lines on a small phone (about 70 characters), and suitable for ages 8 and up.
+   - The fair play message stays on Team setup all the time, because that's where one-person teams are made.
+   - To check once it's built: is Home the right place? **Play again** goes to Team setup, so players don't see a new message between games.
+8. **Sound and vibration.** (Done.) Ticks for the last 5 seconds, a time's up sound, a "got it" ding and a winner fanfare, made in code (Web Audio), with an on/off switch in Settings. Vibration is an extra for phones that support it; iPhone browsers don't.
+9. **Animation and accessibility.** (Done.) Prompts pop in, the final screen gets confetti in the six team colours, and Wake Lock keeps the screen on during a turn. Screen readers and keyboards move to each new screen's heading. All movement is switched off if the phone's "reduce motion" setting is on.
+10. **Red timer.** (Done.) The ring and the number turn red for the last 10 seconds.
+
+**Moved to Phase 6: the phone test.** Pete's phone couldn't reach the local server over Wi-Fi. Once the game is on GitHub Pages, the phone can open it directly, and Wake Lock needs https anyway. Check:
+
+- Sounds: loud enough over people making noises, helpful rather than distracting, and still working after locking and unlocking the phone.
+- The screen stays on for a whole 90-second turn.
+- Vibration, if there's an Android phone to try.
+- Every screen fits, the buttons are easy to reach with one thumb, and a refresh offers **Resume game**.
 
 ## UI design plan
 
@@ -192,11 +208,15 @@ sound-charades/
   js/game.js         rules and game state (no screen code)
   js/timer.js        the countdown
   js/ui.js           draws each screen from the state
+  js/sound.js        the sounds and vibration
+  js/wakelock.js     keeps the screen on during a turn
+  js/storage.js      saves and loads things in the browser (localStorage)
   data/prompts.json  the prompt deck
+  data/messages.json the messages on the Home screen
   tools/check-prompts.mjs  checks the deck for mistakes (not part of the game)
 ```
 
-The game moves through a fixed cycle of phases: `setup → pass → pick → acting → turnEnd → pass … → gameOver`. (Phase 5 adds `timeUp` between `acting` and `turnEnd`.) One state object holds everything:
+The game moves through a fixed cycle of phases: `home → setup → pass → pick → acting → timeUp → turnEnd → pass … → gameOver`. Home also leads to `howTo` (the rules) and `settings`, and back. **Play again** goes from `gameOver` straight to `setup`. One state object holds everything:
 
 ```json
 {
@@ -315,8 +335,8 @@ Tick each skill off when you can explain it to someone else without Claude's hel
 
 ## Where we left off
 
-Phases 0 to 4 are done and merged into `main`: a whole game runs from start to finish, with 2 to 6 teams, three levels, two ways to end the game, and 148 prompts (60 easy, 50 medium, 38 hard). **Next: Phase 5 (Polish).** Create a new branch for it from `main`, and ask Claude Code for a plan first.
+Phases 0 to 5 are done: a whole game runs from start to finish, with 2 to 6 teams, three levels, two ways to end the game, and 148 prompts (60 easy, 50 medium, 38 hard). Phase 5 added a Home screen, settings, sounds, animations, and games you can resume. **Next: Phase 6 (Ship).** Create a new branch for it from `main`, and ask Claude Code for a plan first. It starts with GitHub Pages, then the phone test listed under "Phase 5 steps", then a playtest.
 
 The project is on GitHub at https://github.com/petegordon007/sound-charades. Run `git push` after committing, so the online copy stays up to date. GitHub Pages gets turned on in Phase 6.
 
-Testing tip: to test quickly, temporarily change `TURN_SECONDS` to `5` or `TARGET_SCORE` to `3` in `js/game.js`. Change them back before committing.
+Testing tip: to test quickly, choose 15-second turns in Settings. For a short game, temporarily change `TARGET_SCORE` to `3` in `js/game.js`, and change it back before committing.

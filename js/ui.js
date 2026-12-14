@@ -2,9 +2,9 @@
 
 import {
   POINTS,
-  TURN_SECONDS,
   MIN_TEAMS,
   MAX_TEAMS,
+  DEFAULT_TEAMS,
   getDefaultName,
   getGameMinutes,
   isLastRound,
@@ -15,13 +15,22 @@ import {
 // Find the parts of the page we update, once, when the file loads.
 const app = document.getElementById('app');
 const screens = {
+  home: document.getElementById('screen-home'),
+  howTo: document.getElementById('screen-how-to'),
+  settings: document.getElementById('screen-settings'),
   setup: document.getElementById('screen-setup'),
   pass: document.getElementById('screen-pass'),
   pick: document.getElementById('screen-pick'),
   acting: document.getElementById('screen-acting'),
+  timeUp: document.getElementById('screen-acting'), // same screen, new question
   turnEnd: document.getElementById('screen-turn-end'),
   gameOver: document.getElementById('screen-game-over'),
 };
+const homeMessage = document.getElementById('home-message');
+const resumeButton = document.getElementById('resume-button');
+const playButton = document.getElementById('play-button');
+const secondsButtons = document.querySelectorAll('[data-seconds]');
+const soundButtons = document.querySelectorAll('[data-sound]');
 const teamList = document.getElementById('team-list');
 const addTeamButton = document.getElementById('add-team-button');
 const modeButtons = document.querySelectorAll('[data-mode]');
@@ -36,7 +45,11 @@ const passTeamName = document.getElementById('pass-team-name');
 const pickTeamName = document.getElementById('pick-team-name');
 const levelChip = document.getElementById('level-chip');
 const promptText = document.getElementById('prompt-text');
+const promptHint = document.getElementById('prompt-hint');
+const skipButton = document.getElementById('skip-button');
+const gotItButton = document.getElementById('got-it-button');
 const secondsLeft = document.getElementById('seconds-left');
+const timer = document.getElementById('timer');
 const timerProgress = document.getElementById('timer-progress');
 const turnScore = document.getElementById('turn-score');
 const resultTeamName = document.getElementById('result-team-name');
@@ -46,6 +59,7 @@ const resultDetail = document.getElementById('result-detail');
 const lastRoundMessage = document.getElementById('last-round-message');
 const scoreboardRows = document.getElementById('scoreboard-rows');
 const nextTurnButton = document.getElementById('next-turn-button');
+const confetti = document.getElementById('confetti');
 const finalWave = document.getElementById('final-wave');
 const finalLabel = document.getElementById('final-label');
 const finalHeading = document.getElementById('final-heading');
@@ -59,14 +73,31 @@ const LEVEL_NAMES = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };
 const RING_LENGTH = 2 * Math.PI * 116;
 timerProgress.style.strokeDasharray = RING_LENGTH;
 
+// Some people turn on "reduce motion" on their phone, because movement on
+// screen can make them feel ill. styles.css checks the same setting.
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+// The timer turns red when this many seconds are left.
+const LOW_SECONDS = 10;
+
+// How many pieces of confetti fall on the final screen.
+const CONFETTI_PIECES = 60;
+
 // Make the page match the state. Called after every change.
 export function render(state) {
-  // Show only the screen for the current phase.
-  for (const phase in screens) {
-    screens[phase].hidden = phase !== state.phase;
-  }
+  showScreen(screens[state.phase]);
 
-  // During setup there is no current team or turn yet, so stop here.
+  // Before a game starts there is no current team or turn, so stop here.
+  // How to play never changes, so there is nothing to draw.
+  if (state.phase === 'howTo') return;
+  if (state.phase === 'home') {
+    drawHome(state);
+    return;
+  }
+  if (state.phase === 'settings') {
+    drawSettings(state);
+    return;
+  }
   if (state.phase === 'setup') {
     drawSetup(state);
     return;
@@ -97,12 +128,20 @@ export function render(state) {
     levelChip.textContent = `${LEVEL_NAMES[turn.level]} · ${points} ${unit}`;
   }
   if (turn.prompt) {
-    promptText.textContent = turn.prompt.text;
+    drawPrompt(turn.prompt.text);
   }
   secondsLeft.textContent = turn.secondsLeft;
-  const fractionUsed = 1 - turn.secondsLeft / TURN_SECONDS;
+  const fractionUsed = 1 - turn.secondsLeft / state.turnSeconds;
   timerProgress.style.strokeDashoffset = RING_LENGTH * fractionUsed;
+  timer.classList.toggle('timer-low', turn.secondsLeft <= LOW_SECONDS);
   turnScore.textContent = '+' + turn.score;
+
+  // When time runs out, the same screen asks about the last prompt.
+  const isTimeUp = state.phase === 'timeUp';
+  promptHint.textContent = isTimeUp ? 'Did they get it in time?' : 'No words. No miming.';
+  promptHint.classList.toggle('question', isTimeUp);
+  skipButton.textContent = isTimeUp ? 'No' : 'Skip';
+  gotItButton.textContent = isTimeUp ? 'Yes' : 'Got it!';
 
   // Turn-end screen: this turn's result, then every team's total
   resultTeamName.textContent = team.name;
@@ -117,6 +156,62 @@ export function render(state) {
   }
   if (state.phase === 'gameOver') {
     drawGameOver(state);
+  }
+}
+
+// Show one screen and hide the others.
+function showScreen(newScreen) {
+  // Two phases can share a screen, so there may be nothing to do.
+  if (!newScreen.hidden) return;
+
+  for (const screen of Object.values(screens)) {
+    screen.hidden = screen !== newScreen;
+  }
+
+  // The button that was just pressed is now hidden. Move to the new screen's
+  // heading, so screen readers read it out and the Tab key starts from there.
+  window.scrollTo(0, 0);
+  newScreen.querySelector('h1').focus({ preventScroll: true });
+}
+
+// Show the secret prompt. A new one pops in, so it's clear that it changed.
+function drawPrompt(text) {
+  if (promptText.textContent === text) return; // render() also runs every second
+  promptText.textContent = text;
+  if (reduceMotion.matches) return;
+  promptText.animate(
+    [{ transform: 'scale(0.7)' }, { transform: 'scale(1.06)' }, { transform: 'scale(1)' }],
+    { duration: 250, easing: 'ease-out' },
+  );
+}
+
+// The Home screen: with a game to resume, that becomes the bright main
+// button, and Play turns into a quieter "New game".
+function drawHome(state) {
+  const canResume = state.savedGame !== null;
+  resumeButton.hidden = !canResume;
+  playButton.textContent = canResume ? 'New game' : 'Play';
+  playButton.classList.toggle('button-action', !canResume);
+  playButton.classList.toggle('button-quiet', canResume);
+}
+
+// The line under the title. It's separate from render() because it isn't part
+// of the game state: main.js picks a new one each time Home appears.
+export function showMessage(text) {
+  homeMessage.textContent = text;
+}
+
+// The settings screen: mark the chosen turn length.
+function drawSettings(state) {
+  for (const button of secondsButtons) {
+    markChosen(button, Number(button.dataset.seconds) === state.turnSeconds);
+  }
+}
+
+// Sound on or off. Like the Home message, it isn't part of the game state.
+export function showSoundChoice(isOn) {
+  for (const button of soundButtons) {
+    markChosen(button, (button.dataset.sound === 'on') === isOn);
   }
 }
 
@@ -219,6 +314,22 @@ function drawGameOver(state) {
   // otherwise change the order of the teams in the game state.
   const ranked = [...state.teams].sort((a, b) => b.score - a.score);
   drawScoreboard(finalRows, ranked);
+  drawConfetti();
+}
+
+// Confetti in all six team colours. Each piece gets its own place, start time
+// and speed; the falling itself is an animation in styles.css.
+function drawConfetti() {
+  const pieces = [];
+  for (let i = 0; i < CONFETTI_PIECES; i++) {
+    const piece = document.createElement('span');
+    piece.className = 'team-' + DEFAULT_TEAMS[i % DEFAULT_TEAMS.length].color;
+    piece.style.left = Math.random() * 100 + '%';
+    piece.style.animationDelay = Math.random() * 1.5 + 's';
+    piece.style.animationDuration = 2 + Math.random() * 2 + 's';
+    pieces.push(piece);
+  }
+  confetti.replaceChildren(...pieces);
 }
 
 // Turn a list of teams into "Red and Blue" or "Red, Blue and Purple".
