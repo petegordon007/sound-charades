@@ -1,7 +1,10 @@
 // Connects the page (DOM) to the game rules in game.js.
 
 import {
-  createSetup,
+  createHome,
+  openSetup,
+  openHowTo,
+  goHome,
   addTeam,
   removeTeam,
   renameTeam,
@@ -26,6 +29,7 @@ import { render } from './ui.js';
 let state;       // the current game state
 
 const teamList = document.getElementById('team-list');
+const howToBackButton = document.getElementById('how-to-back-button');
 const startGameButton = document.getElementById('start-game-button');
 const nextTurnButton = document.getElementById('next-turn-button');
 const playAgainButton = document.getElementById('play-again-button');
@@ -42,6 +46,20 @@ function update(newState) {
 function pauseButton(button) {
   button.disabled = true;
   setTimeout(() => { button.disabled = false; }, 1000);
+}
+
+function handlePlay() {
+  update(openSetup(state));
+}
+
+function handleHowTo() {
+  update(openHowTo(state));
+  window.scrollTo(0, 0); // start reading from the top
+  pauseButton(howToBackButton); // it appears right where "How to play" was
+}
+
+function handleBack() {
+  update(goHome(state));
 }
 
 // Save the name on every key press, but don't redraw: that would replace
@@ -123,7 +141,12 @@ function handlePlayAgain() {
 // Load the prompts, show the first screen, then start listening for taps.
 const response = await fetch('data/prompts.json');
 const prompts = await response.json();
-update(createSetup(prompts));
+update(createHome(prompts));
+
+document.getElementById('play-button').addEventListener('click', handlePlay);
+document.getElementById('how-to-button').addEventListener('click', handleHowTo);
+howToBackButton.addEventListener('click', handleBack);
+document.getElementById('setup-back-button').addEventListener('click', handleBack);
 
 // The team rows come and go, so listen on the list that holds them. Taps and
 // typing inside a row "bubble up" to the list. This is called event delegation.

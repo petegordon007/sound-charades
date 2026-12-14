@@ -15,6 +15,8 @@ import {
 // Find the parts of the page we update, once, when the file loads.
 const app = document.getElementById('app');
 const screens = {
+  home: document.getElementById('screen-home'),
+  howTo: document.getElementById('screen-how-to'),
   setup: document.getElementById('screen-setup'),
   pass: document.getElementById('screen-pass'),
   pick: document.getElementById('screen-pick'),
@@ -71,7 +73,9 @@ export function render(state) {
     screen.hidden = screen !== screens[state.phase];
   }
 
-  // During setup there is no current team or turn yet, so stop here.
+  // Before a game starts there is no current team or turn, so stop here.
+  // Home and How to play never change, so there is nothing to draw.
+  if (state.phase === 'home' || state.phase === 'howTo') return;
   if (state.phase === 'setup') {
     drawSetup(state);
     return;

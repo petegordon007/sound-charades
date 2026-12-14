@@ -4,6 +4,9 @@
 // Nothing here changes the old state, touches the page or runs a timer.
 //
 // The app opens on:
+//   'home'    → the title, Play and How to play
+// From there, players can go to either of these, and back again:
+//   'howTo'   → read the rules
 //   'setup'   → choose the teams and how the game ends
 // Then a game moves through these phases, over and over:
 //   'pass'    → hand the phone to the next team's player
@@ -46,17 +49,36 @@ export const DEFAULT_TEAMS = [
 // first because they are easy to tell apart.
 const ADD_ORDER = ['red', 'blue', 'yellow', 'green', 'orange', 'purple'];
 
-// Make the state for the setup screen: Red and Blue, with no names typed.
-export function createSetup(decks) {
+// Make the state for when the app opens: the Home screen, with the setup
+// choices ready behind it (Red and Blue, with no names typed).
+export function createHome(decks) {
   const colors = ADD_ORDER.slice(0, MIN_TEAMS);
   return {
-    phase: 'setup',
+    phase: 'home',
     teams: colors.map((color) => ({ name: '', color: color })),
     endMode: 'target',          // 'target' (target score) or 'rounds' (fixed rounds)
     targetScore: TARGET_SCORE,  // only used when endMode is 'target'
     totalRounds: TOTAL_ROUNDS,  // only used when endMode is 'rounds'
     decks: decks,
   };
+}
+
+// Play on the Home screen: choose the teams.
+export function openSetup(state) {
+  if (state.phase !== 'home') return state;
+  return { ...state, phase: 'setup' };
+}
+
+// How to play on the Home screen: read the rules.
+export function openHowTo(state) {
+  if (state.phase !== 'home') return state;
+  return { ...state, phase: 'howTo' };
+}
+
+// Back to the Home screen. Any teams already set up are kept.
+export function goHome(state) {
+  if (state.phase !== 'setup' && state.phase !== 'howTo') return state;
+  return { ...state, phase: 'home' };
 }
 
 // The name a team gets if nobody types one, e.g. 'red' → 'Red'.
@@ -304,7 +326,8 @@ export function playAgain(state) {
     color: team.color,
   }));
   return {
-    ...createSetup(state.decks),
+    ...createHome(state.decks),
+    phase: 'setup', // skip Home, so the next game starts quickly
     teams: teams,
     endMode: state.endMode,
     targetScore: state.targetScore,

@@ -12,11 +12,55 @@
 <body>
   <main id="app">
 
-    <!-- Screen 1: choose the teams and how the game ends (phase "setup") -->
-    <section id="screen-setup" class="screen">
+    <!-- Screen 1: the title (phase "home") -->
+    <section id="screen-home" class="screen">
+      <div class="screen-middle home-title">
+        <!-- The six colours of the Pride flag: everyone is welcome. -->
+        <div class="wave wave-team" aria-hidden="true">
+          <span class="team-red" style="height: 40%"></span>
+          <span class="team-orange" style="height: 70%"></span>
+          <span class="team-yellow" style="height: 100%"></span>
+          <span class="team-green" style="height: 80%"></span>
+          <span class="team-blue" style="height: 90%"></span>
+          <span class="team-purple" style="height: 50%"></span>
+        </div>
+        <h1>Sound Charades</h1>
+        <p class="soft">Make the sound. Beat the clock.</p>
+      </div>
+
+      <div class="button-stack">
+        <button id="play-button" class="button button-action">Play</button>
+        <button id="how-to-button" class="button button-quiet">How to play</button>
+      </div>
+    </section>
+
+    <!-- Screen 2: the rules (phase "howTo") -->
+    <section id="screen-how-to" class="screen" hidden>
+      <h1>How to play</h1>
+
+      <!-- <ol> is an ordered list: the browser adds the numbers. -->
+      <ol class="rules">
+        <li><strong>Take the phone.</strong> On your turn, only you see the secret prompt.</li>
+        <li><strong>Pick a level.</strong> Easy scores 1 point, Medium 2 and Hard 3.</li>
+        <li><strong>Make the sound.</strong> No words, no letters, no miming.</li>
+        <li>
+          <strong>Your team guesses the main idea,</strong> in their own words.
+          For “dragon with a cough”, “a dragon that’s ill” counts, but “dragon” alone doesn’t.
+        </li>
+        <li><strong>Beat the clock.</strong> Tap Got it! to score, or Skip for a new prompt.</li>
+        <li><strong>Pass it on.</strong> Every team gets the same number of turns. Most points wins!</li>
+      </ol>
+
+      <button id="how-to-back-button" class="button button-action">Back</button>
+    </section>
+
+    <!-- Screen 3: choose the teams and how the game ends (phase "setup") -->
+    <section id="screen-setup" class="screen" hidden>
       <div class="pick-heading">
         <div class="top-row">
-          <p class="label">Sound Charades</p>
+          <button id="setup-back-button" class="back-button">
+            <span aria-hidden="true">‹</span> Back
+          </button>
           <!-- The six colours of the Pride flag: everyone is welcome. -->
           <div class="wave wave-team rainbow-wave" aria-hidden="true">
             <span class="team-red" style="height: 40%"></span>
@@ -61,7 +105,7 @@
       <button id="start-game-button" class="button button-action">Start game</button>
     </section>
 
-    <!-- Screen 2: hand the phone to the next team (phase "pass") -->
+    <!-- Screen 4: hand the phone to the next team (phase "pass") -->
     <section id="screen-pass" class="screen" hidden>
       <div class="top-row">
         <p class="label">Sound Charades</p>
@@ -88,7 +132,7 @@
       <button id="ready-button" class="button button-action">I'm ready</button>
     </section>
 
-    <!-- Screen 3: choose a level (phase "pick"). The points match POINTS in game.js. -->
+    <!-- Screen 5: choose a level (phase "pick"). The points match POINTS in game.js. -->
     <section id="screen-pick" class="screen" hidden>
       <div class="pick-heading">
         <p id="pick-team-name" class="label team-name">Red</p>
@@ -143,7 +187,7 @@
       <p class="pick-note soft">The timer starts when you choose</p>
     </section>
 
-    <!-- Screen 4: make the sound (phase "acting"). When time runs out (phase
+    <!-- Screen 6: make the sound (phase "acting"). When time runs out (phase
          "timeUp"), ui.js changes the hint and the words on the two buttons. -->
     <section id="screen-acting" class="screen" hidden>
       <div class="top-row">
@@ -175,7 +219,7 @@
       </div>
     </section>
 
-    <!-- Screen 5: the turn is over (phase "turnEnd") -->
+    <!-- Screen 7: the turn is over (phase "turnEnd") -->
     <section id="screen-turn-end" class="screen" hidden>
       <div class="result">
         <p class="label">Time's up · <span id="result-team-name" class="team-name">Red</span></p>
@@ -196,7 +240,7 @@
       <button id="next-turn-button" class="button button-action">Next turn</button>
     </section>
 
-    <!-- Screen 6: the game is over (phase "gameOver") -->
+    <!-- Screen 8: the game is over (phase "gameOver") -->
     <section id="screen-game-over" class="screen" hidden>
       <div class="screen-middle">
         <div id="final-wave" class="wave final-wave" aria-hidden="true">

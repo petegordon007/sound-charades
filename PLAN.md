@@ -143,7 +143,7 @@ Built on the branch `phase-5-polish`, one commit per step. Each step leaves the 
    - **Yes** scores the prompt at its normal points and counts it as guessed. **No** scores nothing and doesn't count as a skip. Either way the turn then ends, with no new prompt.
    - **Yes** sits where **Got it** was and **No** where **Skip** was, so a tap that lands a moment late still does what the player meant.
    - In `js/game.js` this is a new `timeUp` phase between `acting` and `turnEnd`. The turn's points are added to the team after the answer, so the target score check includes the last guess.
-2. **Home screen:** title, Play and How to play. How to play includes the "main idea" rule. Team setup gets a Back button.
+2. **Home screen.** (Done.) Title, Play and How to play. How to play includes the "main idea" rule. Team setup gets a Back button.
 3. **Settings**, opened from Home. Timer length: 15, 30, 60 or 90 seconds (default 60), remembered in localStorage. Very short turns may lead to interesting strategies. The game length estimate on Team setup uses the chosen length. Adds `js/storage.js` for saving and loading.
 4. **Fewer repeats between games.** Today **Play again** starts with full decks, so a prompt can come back in the next game. Remember the used prompts in localStorage; a level starts again only when it runs out.
 5. **Resume a game.** The game in progress is saved, so after a refresh Home offers **Resume game**. A refresh in the middle of a turn starts that turn again with a new prompt.
@@ -202,7 +202,7 @@ sound-charades/
   tools/check-prompts.mjs  checks the deck for mistakes (not part of the game)
 ```
 
-The game moves through a fixed cycle of phases: `setup → pass → pick → acting → timeUp → turnEnd → pass … → gameOver`. One state object holds everything:
+The game moves through a fixed cycle of phases: `home → setup → pass → pick → acting → timeUp → turnEnd → pass … → gameOver`. Home also leads to `howTo` (the rules) and back. **Play again** goes from `gameOver` straight to `setup`. One state object holds everything:
 
 ```json
 {
