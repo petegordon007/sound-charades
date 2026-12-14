@@ -7,8 +7,8 @@
 //   'home'    → the title, Play, How to play and Settings
 // From there, players can go to any of these, and back again:
 //   'howTo'   → read the rules
-//   'settings' → choose how long a turn lasts
-//   'setup'   → choose the teams and how the game ends
+//   'settings' → switch the sound on or off
+//   'setup'   → choose the teams, how long a turn lasts and how the game ends
 // Then a game moves through these phases, over and over:
 //   'pass'    → hand the phone to the next team's player
 //   'pick'    → that player chooses Easy, Medium or Hard
@@ -21,7 +21,7 @@
 // How many points a correct guess is worth at each level.
 export const POINTS = { easy: 1, medium: 2, hard: 3 };
 
-// How long a turn can last, in seconds. Players choose one in Settings.
+// How long a turn can last, in seconds. Players choose one on the setup screen.
 const TURN_LENGTHS = [15, 30, 60, 90];
 const DEFAULT_TURN_SECONDS = 60;
 
@@ -121,12 +121,6 @@ export function openSettings(state) {
   return { ...state, phase: 'settings' };
 }
 
-// Choose how long every turn lasts.
-export function setTurnSeconds(state, turnSeconds) {
-  if (state.phase !== 'settings') return state;
-  return { ...state, turnSeconds: turnSeconds };
-}
-
 // Back to the Home screen. Any teams already set up are kept.
 export function goHome(state) {
   // Leaving a game between turns: keep it, ready to resume.
@@ -169,6 +163,12 @@ export function renameTeam(state, index, name) {
   if (state.phase !== 'setup') return state;
   const teams = state.teams.map((team, i) => (i === index ? { ...team, name: name } : team));
   return { ...state, teams: teams };
+}
+
+// Choose how long every turn lasts.
+export function setTurnSeconds(state, turnSeconds) {
+  if (state.phase !== 'setup') return state;
+  return { ...state, turnSeconds: turnSeconds };
 }
 
 // Choose how the game ends: 'target' or 'rounds'.
@@ -215,7 +215,7 @@ function createGame(setup, teams) {
     targetScore: setup.targetScore,
     totalRounds: setup.totalRounds,
     turnSeconds: setup.turnSeconds,     // stays the same for the whole game
-    nextTurnSeconds: setup.turnSeconds, // the choice in Settings, for the next game
+    nextTurnSeconds: setup.turnSeconds, // the latest choice, for the next game
     round: 1,                   // the round being played, counting from 1
     currentTeam: 0,             // index into `teams`: 0 = first team
     decks: setup.decks,

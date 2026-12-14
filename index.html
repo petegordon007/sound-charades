@@ -76,21 +76,11 @@
       <button id="how-to-back-button" class="button button-action">Back</button>
     </section>
 
-    <!-- Screen 3: settings (phase "settings"). The seconds match TURN_LENGTHS in game.js. -->
+    <!-- Screen 3: settings (phase "settings") -->
     <section id="screen-settings" class="screen" hidden>
       <h1 tabindex="-1">Settings</h1>
 
       <div class="settings-list">
-        <div class="setup-group">
-          <p id="seconds-label" class="label">Seconds per turn</p>
-          <div class="option-row" role="group" aria-labelledby="seconds-label">
-            <button class="option-button" data-seconds="15">15</button>
-            <button class="option-button" data-seconds="30">30</button>
-            <button class="option-button" data-seconds="60">60</button>
-            <button class="option-button" data-seconds="90">90</button>
-          </div>
-        </div>
-
         <div class="setup-group">
           <p id="sound-label" class="label">Sound</p>
           <div class="option-row" role="group" aria-labelledby="sound-label">
@@ -103,7 +93,7 @@
       <button id="settings-back-button" class="button button-action">Back</button>
     </section>
 
-    <!-- Screen 4: choose the teams and how the game ends (phase "setup") -->
+    <!-- Screen 4: choose the teams, the turn length and how the game ends (phase "setup") -->
     <section id="screen-setup" class="screen" hidden>
       <div class="pick-heading">
         <div class="top-row">
@@ -129,6 +119,17 @@
         <button id="add-team-button" class="button button-quiet button-small">+ Add team</button>
       </div>
 
+      <!-- These numbers match TURN_LENGTHS in game.js. -->
+      <div class="setup-group">
+        <p id="seconds-label" class="label">Seconds per turn</p>
+        <div class="option-row" role="group" aria-labelledby="seconds-label">
+          <button class="option-button" data-seconds="15">15</button>
+          <button class="option-button" data-seconds="30">30</button>
+          <button class="option-button" data-seconds="60">60</button>
+          <button class="option-button" data-seconds="90">90</button>
+        </div>
+      </div>
+
       <div class="setup-group">
         <p id="end-label" class="label">How does the game end?</p>
         <div class="option-row" role="group" aria-labelledby="end-label">
@@ -149,7 +150,7 @@
         <p id="game-length" class="soft setup-note" hidden></p>
       </div>
 
-      <p class="soft setup-note">Team of one? Everyone helps guess. Play fair and have fun!</p>
+      <p class="soft setup-note">Team of one? Everyone guesses. Play fair!</p>
 
       <button id="start-game-button" class="button button-action">Start game</button>
     </section>

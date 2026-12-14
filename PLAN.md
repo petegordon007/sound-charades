@@ -12,7 +12,7 @@ Sound Charades is a pass-and-play party game for one phone: a player sees a secr
 2. On your turn, pick a difficulty: Easy (1 point), Medium (2) or Hard (3).
 3. The app shows a prompt only you can see, such as "monkey" or "roller coaster".
 4. Make the sound. No words, no letters, no miming. Your team must say **the main idea, in their own words**: for "dragon with a cough", "a dragon that's ill" counts, but "dragon" alone doesn't.
-5. Your team has 60 seconds (or 15, 30 or 90, chosen in Settings). Tap **Got it** to score, or **Skip** to draw a new prompt at the same level. If time runs out just as they guess, the app asks whether they got it in time.
+5. Your team has 60 seconds (or 15, 30 or 90, chosen before the game starts). Tap **Got it** to score, or **Skip** to draw a new prompt at the same level. If time runs out just as they guess, the app asks whether they got it in time.
 6. Pass the phone to the next team. A round is one turn for each team, so every team gets the same number of turns.
 7. Before the game, choose how it ends:
    - **Target score:** when a team finishes a turn on or above the target (for example 15), this becomes the last round. Any team that hasn't played yet this round still gets its turn, then the game ends.
@@ -100,7 +100,7 @@ Build in this order. Each step leaves the game playable and gets its own commit.
 2. **Any number of teams (2 to 6).** (Done.) Six team colours as CSS variables: red, orange, yellow, green, blue and purple. These are the six stripes of the Pride flag, in order, to show that the game and its developer are LGBTQ+ friendly, so keep the colours and their order. The scoreboard builds one row per team from the state. The Pass screen shows just the name ("Pass the phone to Red"), so a one-person team reads well. Default names are the colour names. Test by temporarily starting a game with 4 teams.
 3. **Pick level.** (Done.) After **I'm ready**, three cards: Easy 1, Medium 2, Hard 3. The cards are neutral, not colour-coded, so they can't be mistaken for team colours: each has a big point number and a sound wave that gets taller with the level. Skip draws from the same level. Prompts already don't repeat within a game (done in step 1). Add about 6 medium and 6 hard prompts to test with.
 4. **Equal turns and the end of the game.** (Done.) The target is fixed at 15 until step 5. Scores are checked only when a turn ends, never during one. When a team reaches the target, the result screen says this is the last round, and the teams still to play take their turns. After the last team's turn, the game ends: the result screen's button says **See final scores** instead of **Next turn**, and opens the final screen. The final screen shows the winner ("Red wins!") or the draw ("Red and Blue draw!"), every team's score, and **Play again**. Only teams that share the top score draw.
-5. **Team setup screen.** (Done.) Starts with Red and Blue, which are easy to tell apart. New teams are Yellow, Green, Orange, then Purple, each slotting into its place in the rainbow. Teams play in the order they are listed. **+ Add team** up to 6 and **×** to remove one, down to 2. Each name box is in its team's colour. Target score: 10, 15 or 20 (default 15). A short message encourages fair play, because rivals could stay quiet to stop a one-person team scoring: "Team of one? Everyone helps guess. Play fair and have fun!" **Play again** returns here with the teams kept. On a small phone (375 × 667, iPhone SE size) the main button always stays visible; only the setup screen with 6 teams needs scrolling.
+5. **Team setup screen.** (Done.) Starts with Red and Blue, which are easy to tell apart. New teams are Yellow, Green, Orange, then Purple, each slotting into its place in the rainbow. Teams play in the order they are listed. **+ Add team** up to 6 and **×** to remove one, down to 2. Each name box is in its team's colour. Target score: 10, 15 or 20 (default 15). A short message encourages fair play, because rivals could stay quiet to stop a one-person team scoring: "Team of one? Everyone guesses. Play fair!" (shortened in Phase 6). **Play again** returns here with the teams kept. On a small phone (375 × 667, iPhone SE size) the main button always stays visible; only the setup screen with 6 teams needs scrolling.
 6. **Fixed rounds option.** (Done.) On the setup screen, players choose how the game ends: **Target score** (the default) or **Fixed rounds** (3, 5 or 7; default 5). In fixed rounds the screens show "Round 2 of 5", and the game ends after the last round, with the same winner and draw rules as step 4. The setup screen shows roughly how long the game will take, since a round is one turn per team (5 rounds with 6 teams is about 30 minutes).
 
 Decided for Phase 3: a shared top score is a draw (no tie-break round), the timer stays at 60 seconds (the setting moves to Phase 5), the app opens on Team setup (Home moves to Phase 5), and a refresh starts a new game (saving comes later).
@@ -145,7 +145,7 @@ Built on the branch `phase-5-polish`, one commit per step. Each step leaves the 
    - **Yes** sits where **Got it** was and **No** where **Skip** was, so a tap that lands a moment late still does what the player meant.
    - In `js/game.js` this is a new `timeUp` phase between `acting` and `turnEnd`. The turn's points are added to the team after the answer, so the target score check includes the last guess.
 2. **Home screen.** (Done.) Title, Play and How to play. How to play includes the "main idea" rule. Team setup gets a Back button.
-3. **Settings** (done), opened from Home. Timer length: 15, 30, 60 or 90 seconds (default 60), remembered in localStorage. Very short turns may lead to interesting strategies. The game length estimate on Team setup uses the chosen length. Adds `js/storage.js` for saving and loading.
+3. **Settings** (done), opened from Home. Timer length: 15, 30, 60 or 90 seconds (default 60), remembered in localStorage. Very short turns may lead to interesting strategies. The game length estimate on Team setup uses the chosen length. Adds `js/storage.js` for saving and loading. (Phase 6 moved the timer length to Team setup, so Settings now only has Sound.)
 4. **Fewer repeats between games.** (Done.) Before this step, **Play again** started with full decks, so a prompt could come back in the next game. The used prompts are now remembered in localStorage; a level starts again only when it runs out.
 5. **Resume a game.** (Done.) The game in progress is saved, so after a refresh Home offers **Resume game**. A refresh in the middle of a turn starts that turn again with a new prompt. A resumed game keeps the turn length it started with, so every team gets equal turns.
 6. **Home button on the Pass screen.** (Done.) **‹ Home** leaves the game without losing it: Home then offers **Resume game**, and **New game** keeps the same teams. It's only on the Pass screen, between turns, so nobody can leave by accident while the timer is running.
@@ -165,6 +165,17 @@ Built on the branch `phase-5-polish`, one commit per step. Each step leaves the 
 - The screen stays on for a whole 90-second turn.
 - Every screen fits, the buttons are easy to reach with one thumb, and a refresh offers **Resume game**.
 
+### Phase 6 steps
+
+1. **Go live and phone test.** (Done.) The game is at https://petegordon007.github.io/sound-charades/, with an icon and a preview for shared links.
+2. **First playtest.** (Done.) Two players on a bus, 3 rounds of 60 seconds, Easy prompts only. What it showed:
+   - Players looked for the turn length at the start of a new game, not in Settings.
+   - They scored almost 50 points together (Pete scored 26, nearly 9 a turn), and Easy ran out of new prompts.
+3. **Turn length on Team setup.** (Done.) It sits between the teams and how the game ends, and is still remembered for next time.
+4. **More prompts**, on its own branch. Goals: 120 easy, 90 medium, 70 hard. Pete has lists to share. Each prompt is kept, cut or moved one level at a time, as in Phase 4.
+
+**To decide after the next playtest:** are the target scores (10, 15 and 20) too low? At nearly 9 points a turn, a team reaches 15 in two turns.
+
 ## UI design plan
 
 The game needs seven screens, and three of them (Pass, Act and Scoreboard) decide whether it feels fun, so design those first.
@@ -172,7 +183,7 @@ The game needs seven screens, and three of them (Pass, Act and Scoreboard) decid
 | Screen | What's on it | Design note |
 | --- | --- | --- |
 | Home | Title, Play, How to play, Settings | Sets the playful tone |
-| Team setup | 2 to 6 teams with names; game length: target score or fixed rounds; fair play message | Sensible defaults; one tap to start |
+| Team setup | 2 to 6 teams with names; seconds per turn; game length: target score or fixed rounds; fair play message | Sensible defaults; one tap to start |
 | Pass | "Pass the phone to Red", big I'm ready button | Hides the prompt until the right player holds the phone |
 | Pick level | Three big cards: Easy 1, Medium 2, Hard 3 | Neutral cards; a taller sound wave means harder |
 | Act | Prompt in huge text, countdown ring, Got it, Skip | Readable at arm's length; buttons reachable with one thumb |
@@ -340,4 +351,4 @@ Phases 0 to 5 are done: a whole game runs from start to finish, with 2 to 6 team
 
 The project is on GitHub at https://github.com/petegordon007/sound-charades. Run `git push` after committing, so the online copy stays up to date. GitHub Pages gets turned on in Phase 6.
 
-Testing tip: to test quickly, choose 15-second turns in Settings. For a short game, temporarily change `TARGET_SCORE` to `3` in `js/game.js`, and change it back before committing.
+Testing tip: to test quickly, choose 15-second turns on Team setup. For a short game, temporarily change `TARGET_SCORE` to `3` in `js/game.js`, and change it back before committing.

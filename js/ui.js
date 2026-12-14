@@ -89,14 +89,10 @@ export function render(state) {
   showScreen(screens[state.phase]);
 
   // Before a game starts there is no current team or turn, so stop here.
-  // How to play never changes, so there is nothing to draw.
-  if (state.phase === 'howTo') return;
+  // How to play never changes, and showSoundChoice() looks after Settings.
+  if (state.phase === 'howTo' || state.phase === 'settings') return;
   if (state.phase === 'home') {
     drawHome(state);
-    return;
-  }
-  if (state.phase === 'settings') {
-    drawSettings(state);
     return;
   }
   if (state.phase === 'setup') {
@@ -202,21 +198,15 @@ export function showMessage(text) {
   homeMessage.textContent = text;
 }
 
-// The settings screen: mark the chosen turn length.
-function drawSettings(state) {
-  for (const button of secondsButtons) {
-    markChosen(button, Number(button.dataset.seconds) === state.turnSeconds);
-  }
-}
-
-// Sound on or off. Like the Home message, it isn't part of the game state.
+// The settings screen: sound on or off. Like the Home message, it isn't part
+// of the game state.
 export function showSoundChoice(isOn) {
   for (const button of soundButtons) {
     markChosen(button, (button.dataset.sound === 'on') === isOn);
   }
 }
 
-// The setup screen: one row per team, and how the game ends.
+// The setup screen: one row per team, the turn length, and how the game ends.
 function drawSetup(state) {
   app.className = '';
 
@@ -232,6 +222,9 @@ function drawSetup(state) {
   gameLength.hidden = !isRounds;
   gameLength.textContent = `About ${getGameMinutes(state)} minutes`;
 
+  for (const button of secondsButtons) {
+    markChosen(button, Number(button.dataset.seconds) === state.turnSeconds);
+  }
   for (const button of modeButtons) {
     markChosen(button, button.dataset.mode === state.endMode);
   }
