@@ -7,10 +7,10 @@ import {
   DEFAULT_TEAMS,
   getDefaultName,
   getGameMinutes,
-  isLastRound,
   isLastTurn,
   isLastTurnOfRound,
   getTopTeams,
+  getCommentary,
 } from './game.js';
 
 // Find the parts of the page we update, once, when the file loads.
@@ -57,12 +57,15 @@ const resultTeamName = document.getElementById('result-team-name');
 const resultPoints = document.getElementById('result-points');
 const resultUnit = document.getElementById('result-unit');
 const resultDetail = document.getElementById('result-detail');
-const lastRoundMessage = document.getElementById('last-round-message');
+const commentaryText = document.getElementById('commentary');
 const scoreboardRows = document.getElementById('scoreboard-rows');
 const nextTurnButton = document.getElementById('next-turn-button');
 const confetti = document.getElementById('confetti');
-const finalWave = document.getElementById('final-wave');
-const finalLabel = document.getElementById('final-label');
+const finalTeamName = document.getElementById('final-team-name');
+const finalPoints = document.getElementById('final-points');
+const finalUnit = document.getElementById('final-unit');
+const finalDetail = document.getElementById('final-detail');
+const finalCommentary = document.getElementById('final-commentary');
 const finalHeading = document.getElementById('final-heading');
 const finalRows = document.getElementById('final-rows');
 
@@ -83,6 +86,14 @@ const LOW_SECONDS = 10;
 
 // How many pieces of confetti fall on the final screen.
 const CONFETTI_PIECES = 60;
+
+// The wording for each kind of commentary, from data/commentary.json.
+// main.js loads it once, when the app opens.
+let commentary = {};
+
+export function setCommentary(lines) {
+  commentary = lines;
+}
 
 // Make the page match the state. Called after every change.
 export function render(state) {
@@ -140,20 +151,32 @@ export function render(state) {
   skipButton.textContent = isTimeUp ? 'No' : 'Skip';
   gotItButton.textContent = isTimeUp ? 'Yes' : 'Got it!';
 
-  // Turn-end screen: this turn's result, then every team's total
-  resultTeamName.textContent = team.name;
-  resultPoints.textContent = '+' + turn.score;
-  resultUnit.textContent = turn.score === 1 ? 'point' : 'points';
-  resultDetail.textContent = `${turn.guessed} guessed · ${turn.skipped} skipped`;
-
   // Only rebuild a scoreboard when it's on screen, not on every timer tick.
   if (state.phase === 'turnEnd') {
-    drawLastRound(state);
+    // Turn-end screen: this turn's result, then every team's total
+    drawTurnResult(team, turn, [resultTeamName, resultPoints, resultUnit, resultDetail]);
+    drawCommentary(state, commentaryText);
+    drawNextButton(state);
     drawScoreboard(scoreboardRows, state.teams);
   }
   if (state.phase === 'gameOver') {
+    // Final screen: the last turn's result, then the winner and every score
+    drawTurnResult(team, turn, [finalTeamName, finalPoints, finalUnit, finalDetail]);
     drawGameOver(state);
   }
+}
+
+// A turn's result, e.g. "Time's up · Blue", "+6 points", "3 guessed · 1 skipped".
+// Both the turn-end screen and the final screen show it, each with its own
+// four elements. [a, b] = list puts the first item in a, the second in b, …
+function drawTurnResult(team, turn, [nameText, pointsText, unitText, detailText]) {
+  nameText.textContent = team.name;
+  // The final screen is in the winner's colour, so the team that just
+  // played needs its own colour here.
+  nameText.className = 'team-name team-' + team.color;
+  pointsText.textContent = '+' + turn.score;
+  unitText.textContent = turn.score === 1 ? 'point' : 'points';
+  detailText.textContent = `${turn.guessed} guessed · ${turn.skipped} skipped`;
 }
 
 // Show one screen and hide the others.
@@ -241,10 +264,23 @@ function markChosen(button, isChosen) {
   button.setAttribute('aria-pressed', isChosen);
 }
 
-// Each row looks like:
+// A small pencil drawn in code (SVG), so it can take the team's colour.
+// "currentColor" means: use the CSS colour of the element it sits in.
+const PENCIL_ICON = `
+  <svg class="team-pencil" viewBox="0 0 24 24" aria-hidden="true"
+       fill="none" stroke="currentColor" stroke-width="2.5"
+       stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 20h4L19 9l-4-4L4 16z" />
+    <path d="M13 7l4 4" />
+  </svg>`;
+
+// Each row looks like this (the × only when there are 3 or more teams):
 //   <div class="team-row team-red">
-//     <input class="team-input" data-index="0" placeholder="Red">
-//     <button class="remove-team" data-index="0">×</button>
+//     <div class="team-name-box can-remove">
+//       <input class="team-input" data-index="0" placeholder="Red">
+//       <svg class="team-pencil">…</svg>
+//       <button class="remove-team" data-index="0">×</button>
+//     </div>
 //   </div>
 function createTeamRow(team, index, canRemove) {
   const defaultName = getDefaultName(team.color);
@@ -252,16 +288,23 @@ function createTeamRow(team, index, canRemove) {
   const row = document.createElement('div');
   row.className = 'team-row team-' + team.color;
 
+  const nameBox = document.createElement('div');
+  nameBox.className = 'team-name-box';
+
   const input = document.createElement('input');
   input.className = 'team-input';
   input.dataset.index = index;
   input.value = team.name;
   input.placeholder = defaultName;
-  input.maxLength = 12;
+  input.maxLength = 16; // longer names get cut off ("…") on the scoreboard of a small phone
   input.autocomplete = 'off';
   input.enterKeyHint = 'done';
   input.setAttribute('aria-label', `Name for team ${defaultName}`);
-  row.append(input);
+  input.setAttribute('aria-describedby', 'team-hint');
+
+  nameBox.append(input);
+  nameBox.insertAdjacentHTML('beforeend', PENCIL_ICON);
+  row.append(nameBox);
 
   if (canRemove) {
     const button = document.createElement('button');
@@ -269,20 +312,50 @@ function createTeamRow(team, index, canRemove) {
     button.dataset.index = index;
     button.textContent = '×';
     button.setAttribute('aria-label', `Remove team ${defaultName}`);
-    row.append(button);
+    nameBox.append(button);
+    nameBox.classList.add('can-remove'); // the CSS makes room for the ×
   }
 
   return row;
 }
 
-// In the last round, tell the teams still to play what to beat.
-// After the very last turn, the button leads to the final screen instead.
-function drawLastRound(state) {
-  const lastTurn = isLastTurn(state);
-  const topScore = getTopTeams(state)[0].score;
+// A line about the race, for players to read out if they want to, in
+// `element`. game.js decides the situation; this picks the words for it.
+function drawCommentary(state, element) {
+  const facts = getCommentary(state);
+  const versions = facts ? commentary[facts.type] : null;
 
-  lastRoundMessage.hidden = !isLastRound(state) || lastTurn;
-  lastRoundMessage.textContent = `Last round! The score to beat is ${topScore}.`;
+  // Nobody has scored yet, or commentary.json didn't load.
+  element.hidden = !versions;
+  if (!versions) return;
+
+  // Pick a version from the round and team, not at random, so it stays the
+  // same if the screen is drawn again. It changes from one turn to the next.
+  const version = versions[(state.round + state.currentTeam) % versions.length];
+  element.textContent = fillIn(version, facts);
+}
+
+// Swap each {placeholder} in a line for the real value,
+// e.g. "{team} leads by {points}." → "Red leads by 3 points."
+function fillIn(line, facts) {
+  let text = line;
+  if (facts.team) text = text.replaceAll('{team}', facts.team.name);
+  if (facts.other) text = text.replaceAll('{other}', facts.other.name);
+  if (facts.teams) text = text.replaceAll('{teams}', joinNames(facts.teams));
+  if (facts.points !== undefined) {
+    text = text.replaceAll('{points}', facts.points === 1 ? '1 point' : `${facts.points} points`);
+  }
+  if (facts.score !== undefined) text = text.replaceAll('{score}', facts.score);
+  if (facts.target !== undefined) text = text.replaceAll('{target}', facts.target);
+  if (facts.count !== undefined) text = text.replaceAll('{count}', facts.count);
+  // A line can start with a placeholder, e.g. "{points} more and …".
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+// The button under the scores: a new turn, a new round, or (for a game saved
+// by an older version on its last turn) the final scores.
+function drawNextButton(state) {
+  const lastTurn = isLastTurn(state);
 
   if (lastTurn) {
     nextTurnButton.textContent = 'See final scores';
@@ -299,17 +372,17 @@ function drawGameOver(state) {
   const isDraw = topTeams.length > 1;
 
   if (isDraw) {
-    finalLabel.textContent = "It's a draw";
     finalHeading.textContent = joinNames(topTeams) + ' draw!';
   } else {
-    finalLabel.textContent = 'We have a winner';
     finalHeading.textContent = topTeams[0].name + ' wins!';
     app.className = 'team-' + topTeams[0].color;
   }
 
   // A draw belongs to no single team, so it uses the neutral colours.
   finalHeading.classList.toggle('team-name', !isDraw);
-  finalWave.classList.toggle('wave-team', !isDraw);
+
+  // Under the heading, e.g. "Won by just 2 points. What a finish!"
+  drawCommentary(state, finalCommentary);
 
   // Highest score first. [...list] makes a copy, because sort() would
   // otherwise change the order of the teams in the game state.

@@ -37,6 +37,7 @@ Build it as a plain web page that runs in a phone browser: nothing to install, e
 | Decision | Choice | Why |
 | --- | --- | --- |
 | Platform | Web app in the phone browser, portrait | No app store; test on any device |
+| Smallest screen | 375 × 667 (iPhone SE 2020/2022) | The 2016 SE (320 px wide) is too old to shape the design. Browser toolbars make phones shorter than their screen, so short-screen CSS still matters |
 | Language | Plain HTML, CSS and JavaScript | No framework hiding what happens; easy to read |
 | Play mode | Pass-and-play on one device | No server needed; online play is a big later jump |
 | Prompts | A JSON file in the project | Easy to edit and to grow with AI help |
@@ -192,17 +193,25 @@ Built on the branch `phase-5-polish`, one commit per step. Each step leaves the 
 
 Built on the branch `phase-7-playtest-fixes`, one commit per step. Smallest first; the end screen comes before commentary, because commentary will appear on it too.
 
-1. **Make team names look editable.** Nobody renamed a team, because the name boxes look like labels. Show that you can type in them, for example with a pencil icon in each box and a hint: "Tap a name to change it". Check on a phone that it reads well. (Mostly `css/styles.css` and `createTeamRow` in `js/ui.js`.)
-2. **One screen at the end of the game.** Today the last turn shows the turn result, where players can already see who won, and then **See final scores** opens a second screen with the same scores.
-   - Starting idea: after the last turn, go straight to the winner screen, which also shows that turn's result ("+5 for Red"). Every other turn keeps the turn result screen.
-   - Decide at the start of the step, with a mockup: how the "Did they get it in time?" answer leads into it, and the order of the sound, the confetti and the scores.
-   - Changes the phase flow `turnEnd → gameOver` in `js/game.js`, and `drawLastRound` and `drawGameOver` in `js/ui.js`.
-3. **Game commentary.** Grow the last-round message into a line of commentary on the turn result screen and the final screen, for players to read out if they want to. It builds tension for everyone.
-   - Ideas to choose from: who's in the lead and by how much, a new leader, a close race ("Blue is only 2 behind Red"), what a team needs to win, a big turn, the last round.
-   - `js/game.js` works out *which* situation applies (no screen code), so it can be tested on its own.
-   - The wording lives in a new `data/commentary.json`, with a few versions of each line picked at random, like `data/messages.json`.
-   - One line at a time, no longer than two lines on a small phone, friendly, and never mean about a team that's losing.
-   - Decide at the start: which situations, and which wins when several apply at once.
+1. **Make team names look editable.** (Done.) Nobody renamed a team, because the name boxes look like labels. Show that you can type in them, for example with a pencil icon in each box and a hint: "Tap a name to change it". Check on a phone that it reads well. (Mostly `css/styles.css` and `createTeamRow` in `js/ui.js`.)
+2. **One screen at the end of the game.** (Done.) Before, the last turn showed the turn result, where players could already see who won, and then **See final scores** opened a second screen with the same scores.
+   - Now **Yes** or **No** on the last turn goes straight to the final screen. From the top, it shows that turn's result ("Time's up · Blue", "+6 points", "3 guessed · 1 skipped"), then the winner or the draw, then the final scores. (Option C of three mockups.) Every other turn keeps the turn result screen.
+   - The confetti and scores appear with the screen. After **Yes**, the "got it" ding plays and the fanfare follows half a second later; after **No**, the fanfare plays straight away.
+   - The sound wave was taken off the final screen to make room. On short screens (under 600 px tall, e.g. a small phone with browser toolbars) the guessed and skipped line is also hidden, so 6 teams still fit. (Step 3 replaced the "We have a winner" label with commentary, which is hidden there too.)
+   - `endTurn` in `js/game.js` now goes to `gameOver` after the last turn. `nextTurn` can still go there, for a game saved on the last result screen by the older version.
+3. **Game commentary.** A line about the race, for players to read out if they want to. It grew out of the last-round message, and builds tension for everyone.
+   - **On the turn result screen.** (Done.) `getCommentary` in `js/game.js` works out which situation applies, and returns only facts (no wording, no screen code). When several apply, the first in this list wins:
+     1. Last round: "Last round! The score to beat is 12."
+     2. New leader: the team that just played went into the lead.
+     3. A tie at the top: two teams by name, three or more by count ("3 teams are level on 6!").
+     4. A close race: the leader is 1 or 2 points ahead.
+     5. Nearly there: in a target score game, the leader needs 3 points or fewer.
+     6. A big turn: 10 points or more.
+     7. Otherwise, who leads and by how much. Nobody having scored yet gives no line.
+   - The numbers (2, 3 and 10) are constants at the top of `getCommentary`, to tune after playtests.
+   - The wording is in `data/commentary.json`: three versions of each line, with placeholders such as `{team}` and `{points}`. The version depends on the round and team, so it changes every turn but stays the same if the screen is drawn again. If the file doesn't load, the game carries on with no line.
+   - The line is 20 px, the size of team names, so players notice it. At 375 × 667, six teams with 16-letter names fit; only the tie line with two such names wraps to three lines, which still fits.
+   - **On the final screen.** (Done.) The line sits under the winner ("Thundering Hippo wins!"), and the "We have a winner" or "It's a draw" label above it was removed, because it repeated the heading. Pete chose this from mockups. Three situations: a draw ("Honours even!"), a win by 1 or 2 points ("Only 2 points in it!"), and a clear win ("7 points clear at the end!"). The heading already names the winner, so these lines leave names out. 6 teams fit at 375 × 667, except a draw between two long names, where the last row needs a scroll.
 
 ### Phase 8 steps
 
@@ -393,8 +402,8 @@ Tick each skill off when you can explain it to someone else without Claude's hel
 
 ## Where we left off
 
-Phases 0 to 5 are done: a whole game runs from start to finish, with 2 to 6 teams, three levels, two ways to end the game, and 278 prompts (120 easy, 88 medium, 70 hard). Phase 5 added a Home screen, settings, sounds, animations, and games you can resume. **Phase 6 (Ship) is done:** the game is live and has had two playtests. The second playtest gave four pieces of feedback, planned as Phase 7 (clearer team names, one end screen, game commentary) and Phase 8 (Players mode, so one-person teams want to guess). Next: Phase 7 step 1. Still open: the target scores, and editing prompts after playtests.
+Phases 0 to 5 are done: a whole game runs from start to finish, with 2 to 6 teams, three levels, two ways to end the game, and 278 prompts (120 easy, 88 medium, 70 hard). Phase 5 added a Home screen, settings, sounds, animations, and games you can resume. **Phase 6 (Ship) is done:** the game is live and has had two playtests. The second playtest gave four pieces of feedback, planned as Phase 7 (clearer team names, one end screen, game commentary) and Phase 8 (Players mode, so one-person teams want to guess). Phase 7 steps 1 (team names that look editable) and 2 (one end screen) are done, and so is step 3, game commentary, on the turn result and final screens. **Phase 7 is merged into `main` and live.** Next: playtest it. Do players rename their teams, and read the commentary out without being asked? Then fix what the playtest shows, and start Phase 8 with its design step. Still open: the target scores, and editing prompts after playtests.
 
-The project is on GitHub at https://github.com/petegordon007/sound-charades. Run `git push` after committing, so the online copy stays up to date. Pushing to `main` also updates the live game, through GitHub Pages.
+The project is on GitHub at https://github.com/petegordon007/sound-charades. Run `git push` after merging a phase into `main`, so the online copy stays up to date. Pushing to `main` also updates the live game, through GitHub Pages.
 
 Testing tip: to test quickly, choose 15-second turns on Team setup. For a short game, temporarily change `TARGET_SCORE` to `3` in `js/game.js`, and change it back before committing.

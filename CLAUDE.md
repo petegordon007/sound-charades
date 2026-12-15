@@ -34,4 +34,4 @@ How we work
     you used and say in a few words what each one does.
     Use one branch per phase. When it's finished, merge it into main with
     git merge --no-ff, so the graph shows each phase, then delete the branch.
-    Mobile-first, portrait, tap targets at least 48px.
+    Mobile-first, portrait, tap targets at least 48px, smallest screen 375 × 667.

@@ -1,0 +1,57 @@
+{
+  "lastRound": [
+    "Last round! The score to beat is {score}.",
+    "Last round! Everyone's chasing {score}.",
+    "Last round! {score} is the score to beat."
+  ],
+  "newLeader": [
+    "{team} takes the lead!",
+    "{team} jumps into first place!",
+    "New leader: {team}, {points} ahead."
+  ],
+  "tied": [
+    "{teams} are level on {score}.",
+    "All square at the top: {teams} on {score}.",
+    "Nothing between {teams}!"
+  ],
+  "tiedMany": [
+    "{count} teams are level on {score}!",
+    "A {count}-way tie at the top, on {score}.",
+    "{count} teams share the lead on {score}."
+  ],
+  "close": [
+    "Only {points} between {team} and {other}.",
+    "{other} is just {points} behind {team}.",
+    "Neck and neck! {team} leads by {points}."
+  ],
+  "nearlyThere": [
+    "{team} needs just {points} to reach {target}.",
+    "{team} is {points} away from {target}.",
+    "One good turn could take {team} to {target}."
+  ],
+  "bigTurn": [
+    "{points} in one turn from {team}!",
+    "Wow, {team} scored {points} in one go!",
+    "{team} turned up the volume: {points}!"
+  ],
+  "lead": [
+    "{team} leads by {points}.",
+    "{team} is out in front by {points}.",
+    "{team} is {points} ahead. Can anyone catch up?"
+  ],
+  "draw": [
+    "Too close to call!",
+    "Nothing to split them!",
+    "Honours even!"
+  ],
+  "closeWin": [
+    "Won by just {points}. What a finish!",
+    "Only {points} in it!",
+    "A photo finish: won by {points}!"
+  ],
+  "clearWin": [
+    "A clear win, {points} ahead!",
+    "Won by {points}. Well played!",
+    "{points} clear at the end!"
+  ]
+}

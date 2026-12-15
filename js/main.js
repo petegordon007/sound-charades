@@ -31,10 +31,14 @@ import { startTimer } from './timer.js';
 import { save, load } from './storage.js';
 import { setSoundOn, wakeSound, playTick, playTimeUp, playGotIt, playFanfare } from './sound.js';
 import { keepScreenOn, letScreenSleep } from './wakelock.js';
-import { render, showMessage, showSoundChoice } from './ui.js';
+import { render, showMessage, showSoundChoice, setCommentary } from './ui.js';
 
 // The timer ticks out loud for this many seconds at the end of a turn.
 const TICKING_SECONDS = 5;
+
+// After a last-second Yes, wait this long (in milliseconds) so the "got it"
+// ding ends before the winner's fanfare starts.
+const FANFARE_DELAY = 500;
 
 let state;       // the current game state
 let messages;    // the list of messages for the Home screen
@@ -86,6 +90,18 @@ async function loadMessages() {
   } catch (error) {
     console.warn('Could not load data/messages.json', error);
     return ['Make the sound. Beat the clock.'];
+  }
+}
+
+// Commentary is decoration too. If commentary.json can't be read, the game
+// carries on with no commentary line.
+async function loadCommentary() {
+  try {
+    const response = await fetch('data/commentary.json');
+    return await response.json();
+  } catch (error) {
+    console.warn('Could not load data/commentary.json', error);
+    return {};
   }
 }
 
@@ -213,13 +229,24 @@ function handleSkip() {
 function finishTurn(inTime) {
   update(endTurn(state, inTime));
   letScreenSleep();
-  pauseButton(nextTurnButton); // it appears right where Yes and No were
+
+  // The next button appears right where Yes and No were.
+  if (state.phase === 'gameOver') {
+    pauseButton(playAgainButton);
+    // After Yes, let the "got it" ding finish before the fanfare starts.
+    // setTimeout runs a function once, after a delay in milliseconds.
+    setTimeout(playFanfare, inTime ? FANFARE_DELAY : 0);
+  } else {
+    pauseButton(nextTurnButton);
+  }
 }
 
 function handleNextTurn() {
   update(nextTurn(state));
 
-  // "Play again" appears right where "See final scores" was.
+  // Only a game saved by an older version of the app can get here: it was
+  // saved on the last turn's result screen. "Play again" appears where
+  // "See final scores" was.
   if (state.phase === 'gameOver') {
     pauseButton(playAgainButton);
     playFanfare();
@@ -235,6 +262,7 @@ function handlePlayAgain() {
 const response = await fetch('data/prompts.json');
 const prompts = await response.json();
 messages = await loadMessages();
+setCommentary(await loadCommentary());
 state = createHome(prompts, {
   turnSeconds: load('turnSeconds'),
   used: load('usedPrompts'),

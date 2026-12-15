@@ -15,8 +15,10 @@
 //   'acting'  → the timer is running; Got it / Skip
 //   'timeUp'  → the timer ran out; did they guess the last prompt in time?
 //   'turnEnd' → show this turn's points and every team's score
-// then back to 'pass' for the next team. After the last turn of the game:
-//   'gameOver' → show who won, or who drew; Play again goes back to 'setup'
+// then back to 'pass' for the next team. The last turn of the game skips
+// 'turnEnd' and goes straight from 'timeUp' to:
+//   'gameOver' → that turn's points, then who won or drew, and every score;
+//                Play again goes back to 'setup'
 
 // How many points a correct guess is worth at each level.
 export const POINTS = { easy: 1, medium: 2, hard: 3 };
@@ -315,7 +317,8 @@ export function timeUp(state) {
 }
 
 // The players answered that question (`inTime` is true or false), so the
-// turn is over: add its points to the team that just played.
+// turn is over: add its points to the team that just played. After the last
+// turn of the game, go straight to the final screen.
 export function endTurn(state, inTime) {
   if (state.phase !== 'timeUp') return state;
 
@@ -328,12 +331,12 @@ export function endTurn(state, inTime) {
     return { ...team, score: team.score + turn.score };
   });
 
-  return {
-    ...state,
-    phase: 'turnEnd',
-    teams: teams,
-    turn: turn,
-  };
+  const newState = { ...state, teams: teams, turn: turn };
+
+  // Check with the new scores: in a target score game, the last guess
+  // can be the one that makes this the last round.
+  const phase = isLastTurn(newState) ? 'gameOver' : 'turnEnd';
+  return { ...newState, phase: phase };
 }
 
 // Is this the last round? With fixed rounds, count them. With a target score,
@@ -362,10 +365,87 @@ export function getTopTeams(state) {
   return state.teams.filter((team) => team.score === topScore);
 }
 
+// Commentary: a line about the race, shown after a turn and at the end of the
+// game. These numbers decide when a situation counts.
+const CLOSE_GAP = 2;       // the top two are this many points apart, or fewer
+const NEARLY_THERE = 3;    // the leader needs this many points, or fewer, to reach the target
+const BIG_TURN = 10;       // this many points, or more, in one turn
+const CLOSE_WIN = 2;       // winning by this many points, or fewer, was close
+
+// Which situation to comment on. It returns facts only, such as
+// { type: 'newLeader', team: {…}, points: 2 }, and ui.js chooses the words.
+// `points` is a number of points, such as a lead; `score` is a team's total.
+//
+// At the end of the game (phase 'gameOver') it's one of:
+//   draw         → two or more teams share the top score
+//   closeWin     → the winner won by a point or two
+//   clearWin     → the winner won by more
+// After any other turn, when several situations apply, the first one in this
+// list wins:
+//   lastRound    → the teams still to play know the score to beat
+//   newLeader    → the team that just played went into the lead
+//   tied         → two teams share the lead (tiedMany: three or more)
+//   close        → the leader is only a point or two ahead
+//   nearlyThere  → the leader is close to the target score
+//   bigTurn      → the team that just played scored a lot
+//   lead         → otherwise, who leads and by how much
+// Returns null when nobody has scored yet.
+export function getCommentary(state) {
+  const team = state.teams[state.currentTeam];
+  const points = state.turn.score;
+
+  // Highest score first. [...list] makes a copy, so the game's teams keep their order.
+  const ranked = [...state.teams].sort((a, b) => b.score - a.score);
+  const leader = ranked[0];
+  const gap = leader.score - ranked[1].score; // how far ahead the leader is
+
+  if (state.phase === 'gameOver') {
+    if (gap === 0) return { type: 'draw' };
+    if (gap <= CLOSE_WIN) return { type: 'closeWin', points: gap };
+    return { type: 'clearWin', points: gap };
+  }
+
+  if (leader.score === 0) return null;
+
+  if (isLastRound(state) && !isLastTurn(state)) {
+    return { type: 'lastRound', score: leader.score };
+  }
+
+  // Before this turn, the team that just played had `points` fewer.
+  const scoreBefore = team.score - points;
+  const wasAloneInFront = state.teams.every((other) => other === team || other.score < scoreBefore);
+  if (leader === team && gap > 0 && !wasAloneInFront) {
+    return { type: 'newLeader', team: team, points: gap };
+  }
+
+  if (gap === 0) {
+    const topTeams = getTopTeams(state);
+    // Three or more names would make the line too long, so just count them.
+    if (topTeams.length > 2) return { type: 'tiedMany', count: topTeams.length, score: leader.score };
+    return { type: 'tied', teams: topTeams, score: leader.score };
+  }
+  if (gap <= CLOSE_GAP) {
+    return { type: 'close', team: leader, other: ranked[1], points: gap };
+  }
+
+  const pointsToTarget = state.targetScore - leader.score;
+  if (state.endMode === 'target' && pointsToTarget > 0 && pointsToTarget <= NEARLY_THERE) {
+    return { type: 'nearlyThere', team: leader, points: pointsToTarget, target: state.targetScore };
+  }
+
+  if (points >= BIG_TURN) {
+    return { type: 'bigTurn', team: team, points: points };
+  }
+
+  return { type: 'lead', team: leader, points: gap };
+}
+
 // After a turn: finish the game, or hand over to the next team
 // and get a fresh turn ready.
 export function nextTurn(state) {
   if (state.phase !== 'turnEnd') return state;
+  // endTurn now skips 'turnEnd' after the last turn. This line is for a game
+  // saved there by an older version of the app, so it can still finish.
   if (isLastTurn(state)) return { ...state, phase: 'gameOver' };
 
   // % gives the remainder, so with 3 teams: 0 → 1 → 2 → 0 …

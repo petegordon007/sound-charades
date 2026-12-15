@@ -35,7 +35,7 @@
   /* Text sizes */
   --text-s: 14px;       /* labels */
   --text-m: 16px;       /* body text */
-  --text-input: 20px;   /* team names, small buttons */
+  --text-input: 20px;   /* team names, small buttons, commentary */
   --text-l: 26px;       /* button text */
   --text-xl: 48px;      /* screen headings */
   --text-prompt: 64px;  /* the secret prompt */
@@ -51,6 +51,9 @@
   /* Shapes */
   --radius-card: 24px;
   --radius-pill: 999px; /* fully rounded ends */
+
+  /* Icons */
+  --icon-s: 20px;       /* the pencil in each team name box */
 
   /* Tap targets */
   --tap-min: 48px;       /* smallest anything tappable may be */
@@ -271,11 +274,21 @@ h1:focus {
   gap: var(--space-xs);
 }
 
+/* Holds the name box, its pencil and (with 3+ teams) its × button.
+   "position: relative" lets them be placed against this box's edge. */
+.team-name-box {
+  position: relative;
+  flex: 1;
+  display: flex;
+  min-width: 0;
+}
+
 .team-input {
   flex: 1;
-  min-width: 0; /* let the box shrink to make room for the × button */
+  min-width: 0;
   min-height: var(--tap-min);
-  padding: 0 var(--space-m);
+  /* The extra room on the right keeps long names clear of the pencil. */
+  padding: 0 calc(var(--space-m) + var(--icon-s) + var(--space-xs)) 0 var(--space-m);
   background: var(--color-surface);
   border: 2px solid var(--color-team);
   border-radius: var(--radius-pill);
@@ -285,13 +298,45 @@ h1:focus {
   font-size: var(--text-input);
 }
 
-/* The faint hint shown while the box is empty. */
+/* The colour name shown while the box is empty. It's at full strength, so it
+   looks like a real name; the pencil shows that it can be changed. */
 .team-input::placeholder {
   color: var(--color-team);
-  opacity: 0.75; /* any fainter and red is hard to read */
+  opacity: 1;
+}
+
+/* "pointer-events: none" lets a tap on the pencil go through to the box. */
+.team-pencil {
+  position: absolute;
+  top: 50%;
+  right: var(--space-m);
+  width: var(--icon-s);
+  height: var(--icon-s);
+  transform: translateY(-50%); /* centre it from top to bottom */
+  color: var(--color-team);
+  pointer-events: none;
+}
+
+/* While someone is typing, the pencil has done its job. */
+.team-input:focus + .team-pencil {
+  display: none;
+}
+
+/* With 3+ teams, the × sits inside the box at the right-hand end, so the
+   box never changes width. The pencil moves left to make room for it. */
+.can-remove .team-input {
+  padding-right: calc(var(--space-xs) + var(--tap-min) + var(--icon-s) + var(--space-xs));
+}
+
+.can-remove .team-pencil {
+  right: calc(var(--space-xs) + var(--tap-min));
 }
 
 .remove-team {
+  position: absolute;
+  top: 50%;
+  right: var(--space-xs);
+  transform: translateY(-50%);
   width: var(--tap-min);
   height: var(--tap-min);
   padding: 0;
@@ -529,17 +574,28 @@ h1:focus {
   gap: var(--space-s);
 }
 
-/* "Last round!" message */
+/* The commentary line on the turn result and final screens, e.g. "Red leads by 3 points." */
 .notice {
   margin: 0;
   color: var(--color-action);
+  font-size: var(--text-input);
   font-weight: 700;
 }
 
 /* ---------- Final screen ---------- */
 
-.final-wave {
-  height: 80px;
+/* The last turn's result, smaller than the winner below it. */
+.final-result {
+  align-items: center;
+  text-align: center;
+  gap: var(--space-xs);
+}
+
+.final-points {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--text-l);
 }
 
 /* Covers the whole screen, but taps go straight through it. */
@@ -716,9 +772,15 @@ h1:focus {
   .home-title .wave {
     height: 110px;
   }
+}
 
-  .final-wave {
-    display: none; /* leave the room for the scores */
+/* Short screens, such as a small phone once the browser's toolbars take their
+   space. The final screen has the most to show, so leave out its two least
+   important lines: the commentary and the guessed and skipped counts. */
+@media (max-height: 600px) {
+  #final-commentary,
+  #final-detail {
+    display: none;
   }
 }
 
