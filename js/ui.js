@@ -61,7 +61,10 @@ const lastRoundMessage = document.getElementById('last-round-message');
 const scoreboardRows = document.getElementById('scoreboard-rows');
 const nextTurnButton = document.getElementById('next-turn-button');
 const confetti = document.getElementById('confetti');
-const finalWave = document.getElementById('final-wave');
+const finalTeamName = document.getElementById('final-team-name');
+const finalPoints = document.getElementById('final-points');
+const finalUnit = document.getElementById('final-unit');
+const finalDetail = document.getElementById('final-detail');
 const finalLabel = document.getElementById('final-label');
 const finalHeading = document.getElementById('final-heading');
 const finalRows = document.getElementById('final-rows');
@@ -140,20 +143,31 @@ export function render(state) {
   skipButton.textContent = isTimeUp ? 'No' : 'Skip';
   gotItButton.textContent = isTimeUp ? 'Yes' : 'Got it!';
 
-  // Turn-end screen: this turn's result, then every team's total
-  resultTeamName.textContent = team.name;
-  resultPoints.textContent = '+' + turn.score;
-  resultUnit.textContent = turn.score === 1 ? 'point' : 'points';
-  resultDetail.textContent = `${turn.guessed} guessed · ${turn.skipped} skipped`;
-
   // Only rebuild a scoreboard when it's on screen, not on every timer tick.
   if (state.phase === 'turnEnd') {
+    // Turn-end screen: this turn's result, then every team's total
+    drawTurnResult(team, turn, [resultTeamName, resultPoints, resultUnit, resultDetail]);
     drawLastRound(state);
     drawScoreboard(scoreboardRows, state.teams);
   }
   if (state.phase === 'gameOver') {
+    // Final screen: the last turn's result, then the winner and every score
+    drawTurnResult(team, turn, [finalTeamName, finalPoints, finalUnit, finalDetail]);
     drawGameOver(state);
   }
+}
+
+// A turn's result, e.g. "Time's up · Blue", "+6 points", "3 guessed · 1 skipped".
+// Both the turn-end screen and the final screen show it, each with its own
+// four elements. [a, b] = list puts the first item in a, the second in b, …
+function drawTurnResult(team, turn, [nameText, pointsText, unitText, detailText]) {
+  nameText.textContent = team.name;
+  // The final screen is in the winner's colour, so the team that just
+  // played needs its own colour here.
+  nameText.className = 'team-name team-' + team.color;
+  pointsText.textContent = '+' + turn.score;
+  unitText.textContent = turn.score === 1 ? 'point' : 'points';
+  detailText.textContent = `${turn.guessed} guessed · ${turn.skipped} skipped`;
 }
 
 // Show one screen and hide the others.
@@ -297,7 +311,8 @@ function createTeamRow(team, index, canRemove) {
 }
 
 // In the last round, tell the teams still to play what to beat.
-// After the very last turn, the button leads to the final screen instead.
+// (The very last turn goes straight to the final screen, so it never gets here,
+// unless a game saved by an older version of the app is resumed there.)
 function drawLastRound(state) {
   const lastTurn = isLastTurn(state);
   const topScore = getTopTeams(state)[0].score;
@@ -330,7 +345,6 @@ function drawGameOver(state) {
 
   // A draw belongs to no single team, so it uses the neutral colours.
   finalHeading.classList.toggle('team-name', !isDraw);
-  finalWave.classList.toggle('wave-team', !isDraw);
 
   // Highest score first. [...list] makes a copy, because sort() would
   // otherwise change the order of the teams in the game state.

@@ -583,8 +583,18 @@ h1:focus {
 
 /* ---------- Final screen ---------- */
 
-.final-wave {
-  height: 80px;
+/* The last turn's result, smaller than the winner below it. */
+.final-result {
+  align-items: center;
+  text-align: center;
+  gap: var(--space-xs);
+}
+
+.final-points {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--text-l);
 }
 
 /* Covers the whole screen, but taps go straight through it. */
@@ -761,9 +771,15 @@ h1:focus {
   .home-title .wave {
     height: 110px;
   }
+}
 
-  .final-wave {
-    display: none; /* leave the room for the scores */
+/* The smallest phones (such as the first iPhone SE). The final screen has the
+   most to show, so leave out its two least important lines: the label repeats
+   the heading, and the guessed and skipped counts are a detail. */
+@media (max-height: 600px) {
+  #final-label,
+  #final-detail {
+    display: none;
   }
 }
 

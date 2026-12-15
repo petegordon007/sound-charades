@@ -15,8 +15,10 @@
 //   'acting'  → the timer is running; Got it / Skip
 //   'timeUp'  → the timer ran out; did they guess the last prompt in time?
 //   'turnEnd' → show this turn's points and every team's score
-// then back to 'pass' for the next team. After the last turn of the game:
-//   'gameOver' → show who won, or who drew; Play again goes back to 'setup'
+// then back to 'pass' for the next team. The last turn of the game skips
+// 'turnEnd' and goes straight from 'timeUp' to:
+//   'gameOver' → that turn's points, then who won or drew, and every score;
+//                Play again goes back to 'setup'
 
 // How many points a correct guess is worth at each level.
 export const POINTS = { easy: 1, medium: 2, hard: 3 };
@@ -315,7 +317,8 @@ export function timeUp(state) {
 }
 
 // The players answered that question (`inTime` is true or false), so the
-// turn is over: add its points to the team that just played.
+// turn is over: add its points to the team that just played. After the last
+// turn of the game, go straight to the final screen.
 export function endTurn(state, inTime) {
   if (state.phase !== 'timeUp') return state;
 
@@ -328,12 +331,12 @@ export function endTurn(state, inTime) {
     return { ...team, score: team.score + turn.score };
   });
 
-  return {
-    ...state,
-    phase: 'turnEnd',
-    teams: teams,
-    turn: turn,
-  };
+  const newState = { ...state, teams: teams, turn: turn };
+
+  // Check with the new scores: in a target score game, the last guess
+  // can be the one that makes this the last round.
+  const phase = isLastTurn(newState) ? 'gameOver' : 'turnEnd';
+  return { ...newState, phase: phase };
 }
 
 // Is this the last round? With fixed rounds, count them. With a target score,
@@ -366,6 +369,8 @@ export function getTopTeams(state) {
 // and get a fresh turn ready.
 export function nextTurn(state) {
   if (state.phase !== 'turnEnd') return state;
+  // endTurn now skips 'turnEnd' after the last turn. This line is for a game
+  // saved there by an older version of the app, so it can still finish.
   if (isLastTurn(state)) return { ...state, phase: 'gameOver' };
 
   // % gives the remainder, so with 3 teams: 0 → 1 → 2 → 0 …

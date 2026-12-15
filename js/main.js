@@ -36,6 +36,10 @@ import { render, showMessage, showSoundChoice } from './ui.js';
 // The timer ticks out loud for this many seconds at the end of a turn.
 const TICKING_SECONDS = 5;
 
+// After a last-second Yes, wait this long (in milliseconds) so the "got it"
+// ding ends before the winner's fanfare starts.
+const FANFARE_DELAY = 500;
+
 let state;       // the current game state
 let messages;    // the list of messages for the Home screen
 
@@ -213,13 +217,24 @@ function handleSkip() {
 function finishTurn(inTime) {
   update(endTurn(state, inTime));
   letScreenSleep();
-  pauseButton(nextTurnButton); // it appears right where Yes and No were
+
+  // The next button appears right where Yes and No were.
+  if (state.phase === 'gameOver') {
+    pauseButton(playAgainButton);
+    // After Yes, let the "got it" ding finish before the fanfare starts.
+    // setTimeout runs a function once, after a delay in milliseconds.
+    setTimeout(playFanfare, inTime ? FANFARE_DELAY : 0);
+  } else {
+    pauseButton(nextTurnButton);
+  }
 }
 
 function handleNextTurn() {
   update(nextTurn(state));
 
-  // "Play again" appears right where "See final scores" was.
+  // Only a game saved by an older version of the app can get here: it was
+  // saved on the last turn's result screen. "Play again" appears where
+  // "See final scores" was.
   if (state.phase === 'gameOver') {
     pauseButton(playAgainButton);
     playFanfare();

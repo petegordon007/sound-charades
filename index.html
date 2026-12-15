@@ -300,16 +300,14 @@
       <!-- Filled in by ui.js. -->
       <div id="confetti" class="confetti" aria-hidden="true"></div>
 
+      <!-- The last turn's result, like the turn result screen. Filled in by ui.js. -->
+      <div class="result final-result">
+        <p class="label">Time's up · <span id="final-team-name" class="team-name">Red</span></p>
+        <p class="final-points"><span id="final-points" class="accent">+0</span> <span id="final-unit">points</span></p>
+        <p id="final-detail" class="soft">0 guessed · 0 skipped</p>
+      </div>
+
       <div class="screen-middle">
-        <div id="final-wave" class="wave final-wave" aria-hidden="true">
-          <span style="height: 24px"></span>
-          <span style="height: 52px"></span>
-          <span style="height: 80px"></span>
-          <span style="height: 60px"></span>
-          <span style="height: 72px"></span>
-          <span style="height: 40px"></span>
-          <span style="height: 20px"></span>
-        </div>
         <p id="final-label" class="label">We have a winner</p>
         <h1 tabindex="-1" id="final-heading">Red wins!</h1>
       </div>
