@@ -241,10 +241,23 @@ function markChosen(button, isChosen) {
   button.setAttribute('aria-pressed', isChosen);
 }
 
-// Each row looks like:
+// A small pencil drawn in code (SVG), so it can take the team's colour.
+// "currentColor" means: use the CSS colour of the element it sits in.
+const PENCIL_ICON = `
+  <svg class="team-pencil" viewBox="0 0 24 24" aria-hidden="true"
+       fill="none" stroke="currentColor" stroke-width="2.5"
+       stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 20h4L19 9l-4-4L4 16z" />
+    <path d="M13 7l4 4" />
+  </svg>`;
+
+// Each row looks like this (the × only when there are 3 or more teams):
 //   <div class="team-row team-red">
-//     <input class="team-input" data-index="0" placeholder="Red">
-//     <button class="remove-team" data-index="0">×</button>
+//     <div class="team-name-box can-remove">
+//       <input class="team-input" data-index="0" placeholder="Red">
+//       <svg class="team-pencil">…</svg>
+//       <button class="remove-team" data-index="0">×</button>
+//     </div>
 //   </div>
 function createTeamRow(team, index, canRemove) {
   const defaultName = getDefaultName(team.color);
@@ -252,16 +265,23 @@ function createTeamRow(team, index, canRemove) {
   const row = document.createElement('div');
   row.className = 'team-row team-' + team.color;
 
+  const nameBox = document.createElement('div');
+  nameBox.className = 'team-name-box';
+
   const input = document.createElement('input');
   input.className = 'team-input';
   input.dataset.index = index;
   input.value = team.name;
   input.placeholder = defaultName;
-  input.maxLength = 12;
+  input.maxLength = 16; // longer names get cut off ("…") on the scoreboard of a small phone
   input.autocomplete = 'off';
   input.enterKeyHint = 'done';
   input.setAttribute('aria-label', `Name for team ${defaultName}`);
-  row.append(input);
+  input.setAttribute('aria-describedby', 'team-hint');
+
+  nameBox.append(input);
+  nameBox.insertAdjacentHTML('beforeend', PENCIL_ICON);
+  row.append(nameBox);
 
   if (canRemove) {
     const button = document.createElement('button');
@@ -269,7 +289,8 @@ function createTeamRow(team, index, canRemove) {
     button.dataset.index = index;
     button.textContent = '×';
     button.setAttribute('aria-label', `Remove team ${defaultName}`);
-    row.append(button);
+    nameBox.append(button);
+    nameBox.classList.add('can-remove'); // the CSS makes room for the ×
   }
 
   return row;
