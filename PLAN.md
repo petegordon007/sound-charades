@@ -37,6 +37,7 @@ Build it as a plain web page that runs in a phone browser: nothing to install, e
 | Decision | Choice | Why |
 | --- | --- | --- |
 | Platform | Web app in the phone browser, portrait | No app store; test on any device |
+| Smallest screen | 375 × 667 (iPhone SE 2020/2022) | The 2016 SE (320 px wide) is too old to shape the design. Browser toolbars make phones shorter than their screen, so short-screen CSS still matters |
 | Language | Plain HTML, CSS and JavaScript | No framework hiding what happens; easy to read |
 | Play mode | Pass-and-play on one device | No server needed; online play is a big later jump |
 | Prompts | A JSON file in the project | Easy to edit and to grow with AI help |
@@ -196,7 +197,7 @@ Built on the branch `phase-7-playtest-fixes`, one commit per step. Smallest firs
 2. **One screen at the end of the game.** (Done.) Before, the last turn showed the turn result, where players could already see who won, and then **See final scores** opened a second screen with the same scores.
    - Now **Yes** or **No** on the last turn goes straight to the final screen. From the top, it shows that turn's result ("Time's up · Blue", "+6 points", "3 guessed · 1 skipped"), then the winner or the draw, then the final scores. (Option C of three mockups.) Every other turn keeps the turn result screen.
    - The confetti and scores appear with the screen. After **Yes**, the "got it" ding plays and the fanfare follows half a second later; after **No**, the fanfare plays straight away.
-   - The sound wave was taken off the final screen to make room. On the smallest phones (under 600 px tall) the "We have a winner" label and the guessed and skipped line are also hidden, so 6 teams still fit.
+   - The sound wave was taken off the final screen to make room. On short screens (under 600 px tall, e.g. a small phone with browser toolbars) the "We have a winner" label and the guessed and skipped line are also hidden, so 6 teams still fit.
    - `endTurn` in `js/game.js` now goes to `gameOver` after the last turn. `nextTurn` can still go there, for a game saved on the last result screen by the older version.
 3. **Game commentary.** A line about the race, for players to read out if they want to. It grew out of the last-round message, and builds tension for everyone.
    - **On the turn result screen.** (Done.) `getCommentary` in `js/game.js` works out which situation applies, and returns only facts (no wording, no screen code). When several apply, the first in this list wins:
@@ -209,7 +210,7 @@ Built on the branch `phase-7-playtest-fixes`, one commit per step. Smallest firs
      7. Otherwise, who leads and by how much. Nobody having scored yet gives no line.
    - The numbers (2, 3 and 10) are constants at the top of `getCommentary`, to tune after playtests.
    - The wording is in `data/commentary.json`: three versions of each line, with placeholders such as `{team}` and `{points}`. The version depends on the round and team, so it changes every turn but stays the same if the screen is drawn again. If the file doesn't load, the game carries on with no line.
-   - The line is 20 px, the size of team names, so players notice it. With 16-letter names on a 320 px phone, some lines wrap to three lines; that still fits.
+   - The line is 20 px, the size of team names, so players notice it. At 375 × 667, six teams with 16-letter names fit; only the tie line with two such names wraps to three lines, which still fits.
    - **On the final screen.** Next. Space is tight there with 6 teams, so mockups come first. Ideas: a draw, a win by 1 or 2 points, a clear win.
 
 ### Phase 8 steps

@@ -774,9 +774,10 @@ h1:focus {
   }
 }
 
-/* The smallest phones (such as the first iPhone SE). The final screen has the
-   most to show, so leave out its two least important lines: the label repeats
-   the heading, and the guessed and skipped counts are a detail. */
+/* Short screens, such as a small phone once the browser's toolbars take their
+   space. The final screen has the most to show, so leave out its two least
+   important lines: the label repeats the heading, and the guessed and skipped
+   counts are a detail. */
 @media (max-height: 600px) {
   #final-label,
   #final-detail {
