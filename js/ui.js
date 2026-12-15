@@ -7,10 +7,10 @@ import {
   DEFAULT_TEAMS,
   getDefaultName,
   getGameMinutes,
-  isLastRound,
   isLastTurn,
   isLastTurnOfRound,
   getTopTeams,
+  getCommentary,
 } from './game.js';
 
 // Find the parts of the page we update, once, when the file loads.
@@ -57,7 +57,7 @@ const resultTeamName = document.getElementById('result-team-name');
 const resultPoints = document.getElementById('result-points');
 const resultUnit = document.getElementById('result-unit');
 const resultDetail = document.getElementById('result-detail');
-const lastRoundMessage = document.getElementById('last-round-message');
+const commentaryText = document.getElementById('commentary');
 const scoreboardRows = document.getElementById('scoreboard-rows');
 const nextTurnButton = document.getElementById('next-turn-button');
 const confetti = document.getElementById('confetti');
@@ -86,6 +86,14 @@ const LOW_SECONDS = 10;
 
 // How many pieces of confetti fall on the final screen.
 const CONFETTI_PIECES = 60;
+
+// The wording for each kind of commentary, from data/commentary.json.
+// main.js loads it once, when the app opens.
+let commentary = {};
+
+export function setCommentary(lines) {
+  commentary = lines;
+}
 
 // Make the page match the state. Called after every change.
 export function render(state) {
@@ -147,7 +155,8 @@ export function render(state) {
   if (state.phase === 'turnEnd') {
     // Turn-end screen: this turn's result, then every team's total
     drawTurnResult(team, turn, [resultTeamName, resultPoints, resultUnit, resultDetail]);
-    drawLastRound(state);
+    drawCommentary(state);
+    drawNextButton(state);
     drawScoreboard(scoreboardRows, state.teams);
   }
   if (state.phase === 'gameOver') {
@@ -310,15 +319,43 @@ function createTeamRow(team, index, canRemove) {
   return row;
 }
 
-// In the last round, tell the teams still to play what to beat.
-// (The very last turn goes straight to the final screen, so it never gets here,
-// unless a game saved by an older version of the app is resumed there.)
-function drawLastRound(state) {
-  const lastTurn = isLastTurn(state);
-  const topScore = getTopTeams(state)[0].score;
+// A line about the race, for players to read out if they want to.
+// game.js decides the situation; this picks the words for it.
+function drawCommentary(state) {
+  const facts = getCommentary(state);
+  const versions = facts ? commentary[facts.type] : null;
 
-  lastRoundMessage.hidden = !isLastRound(state) || lastTurn;
-  lastRoundMessage.textContent = `Last round! The score to beat is ${topScore}.`;
+  // Nobody has scored yet, or commentary.json didn't load.
+  commentaryText.hidden = !versions;
+  if (!versions) return;
+
+  // Pick a version from the round and team, not at random, so it stays the
+  // same if the screen is drawn again. It changes from one turn to the next.
+  const version = versions[(state.round + state.currentTeam) % versions.length];
+  commentaryText.textContent = fillIn(version, facts);
+}
+
+// Swap each {placeholder} in a line for the real value,
+// e.g. "{team} leads by {points}." → "Red leads by 3 points."
+function fillIn(line, facts) {
+  let text = line;
+  if (facts.team) text = text.replaceAll('{team}', facts.team.name);
+  if (facts.other) text = text.replaceAll('{other}', facts.other.name);
+  if (facts.teams) text = text.replaceAll('{teams}', joinNames(facts.teams));
+  if (facts.points !== undefined) {
+    text = text.replaceAll('{points}', facts.points === 1 ? '1 point' : `${facts.points} points`);
+  }
+  if (facts.score !== undefined) text = text.replaceAll('{score}', facts.score);
+  if (facts.target !== undefined) text = text.replaceAll('{target}', facts.target);
+  if (facts.count !== undefined) text = text.replaceAll('{count}', facts.count);
+  // A line can start with a placeholder, e.g. "{points} more and …".
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+// The button under the scores: a new turn, a new round, or (for a game saved
+// by an older version on its last turn) the final scores.
+function drawNextButton(state) {
+  const lastTurn = isLastTurn(state);
 
   if (lastTurn) {
     nextTurnButton.textContent = 'See final scores';

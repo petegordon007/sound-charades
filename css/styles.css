@@ -35,7 +35,7 @@
   /* Text sizes */
   --text-s: 14px;       /* labels */
   --text-m: 16px;       /* body text */
-  --text-input: 20px;   /* team names, small buttons */
+  --text-input: 20px;   /* team names, small buttons, commentary */
   --text-l: 26px;       /* button text */
   --text-xl: 48px;      /* screen headings */
   --text-prompt: 64px;  /* the secret prompt */
@@ -574,10 +574,11 @@ h1:focus {
   gap: var(--space-s);
 }
 
-/* "Last round!" message */
+/* The commentary line on the turn result screen, e.g. "Red leads by 3 points." */
 .notice {
   margin: 0;
   color: var(--color-action);
+  font-size: var(--text-input);
   font-weight: 700;
 }
 

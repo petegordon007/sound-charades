@@ -31,7 +31,7 @@ import { startTimer } from './timer.js';
 import { save, load } from './storage.js';
 import { setSoundOn, wakeSound, playTick, playTimeUp, playGotIt, playFanfare } from './sound.js';
 import { keepScreenOn, letScreenSleep } from './wakelock.js';
-import { render, showMessage, showSoundChoice } from './ui.js';
+import { render, showMessage, showSoundChoice, setCommentary } from './ui.js';
 
 // The timer ticks out loud for this many seconds at the end of a turn.
 const TICKING_SECONDS = 5;
@@ -90,6 +90,18 @@ async function loadMessages() {
   } catch (error) {
     console.warn('Could not load data/messages.json', error);
     return ['Make the sound. Beat the clock.'];
+  }
+}
+
+// Commentary is decoration too. If commentary.json can't be read, the game
+// carries on with no commentary line.
+async function loadCommentary() {
+  try {
+    const response = await fetch('data/commentary.json');
+    return await response.json();
+  } catch (error) {
+    console.warn('Could not load data/commentary.json', error);
+    return {};
   }
 }
 
@@ -250,6 +262,7 @@ function handlePlayAgain() {
 const response = await fetch('data/prompts.json');
 const prompts = await response.json();
 messages = await loadMessages();
+setCommentary(await loadCommentary());
 state = createHome(prompts, {
   turnSeconds: load('turnSeconds'),
   used: load('usedPrompts'),
