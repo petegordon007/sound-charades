@@ -77,7 +77,7 @@ Habits that speed up learning:
 
 ## Roadmap
 
-Seven phases take you from an empty folder to a game you can share; each one ends with something you can play or show.
+Seven phases take you from an empty folder to a game you can share, and two more improve it after playtests; each one ends with something you can play or show.
 
 | Phase | What you build | What you learn | Done when |
 | --- | --- | --- | --- |
@@ -88,6 +88,8 @@ Seven phases take you from an empty folder to a game you can share; each one end
 | 4. Content | About 150 prompts in 3 levels | Using AI to generate and check content | Every prompt has been read by you |
 | 5. Polish | Home screen, sounds, animations, settings, accessibility | Debugging, testing on a real phone | Friends play without asking how |
 | 6. Ship | Live on GitHub Pages, fixes from a playtest | Deploying, using feedback | You've sent the link to players |
+| 7. Playtest fixes | Clearer team names, one end screen, game commentary | Designing from feedback, small UX changes | Players rename teams and read out the commentary unprompted |
+| 8. Players mode | A mode where every player scores for themselves | Designing a rule change, bigger state changes | A game of one-person players is fun for everyone |
 
 Phases 0 to 3 are the heart of the project; aim for one or two short sessions each.
 
@@ -136,6 +138,8 @@ Built on the branch `phase-4-content`, one commit per step.
 - Which prompts work well, and which are impossible, boring, awkward or at the wrong level? Frequent skips are a clue. Replace any that fail.
 - Do the Home screen messages raise a smile? Which should be cut, changed or added? Do players see them often enough?
 - New teams slot into rainbow order, so one can appear in the middle of the list. Do players find that confusing? If so, highlight the new row or put the cursor in its name box.
+- Do players read the commentary out? Which lines fall flat? (After Phase 7.)
+- In Players mode, does everyone try to guess? Is picking the guesser quick enough in the middle of a turn? (After Phase 8.)
 
 ### Phase 5 steps (finished)
 
@@ -176,8 +180,47 @@ Built on the branch `phase-5-polish`, one commit per step. Each step leaves the 
 4. **More prompts.** (Done.) Claude added 132, so there are now 120 easy, 90 medium and 70 hard. They all fit the screen at four iPhone sizes.
 5. **Better Hard prompts.** (Done.) Half of them were scenes you see rather than hear, so 35 were swapped for ones that pass the "eyes closed" test.
 6. **Better Medium prompts.** (Done.) The same test: 29 out and 27 in, so Medium has 88. The prompts don't need to be perfect yet: playtests will show which ones to edit.
+7. **Second playtest.** (Done.) What it showed:
+   - Nobody changed their team name: it isn't obvious that you can tap a name to change it.
+   - Players read the last-round message ("Last round! The score to beat is 12.") out loud without being asked, and it built tension.
+   - The last turn's result screen already shows who won, so the final scores screen after it felt like a repeat.
+   - The biggest lesson: with one-person teams, the other players have no reason to guess well. "Play fair!" isn't enough.
 
-**To decide after the next playtest:** are the target scores (10, 15 and 20) too low? At nearly 9 points a turn, a team reaches 15 in two turns.
+**Still to decide:** are the target scores (10, 15 and 20) too low? At nearly 9 points a turn, a team reaches 15 in two turns. Check this in the next playtest, alongside Phase 7.
+
+### Phase 7 steps
+
+Built on the branch `phase-7-playtest-fixes`, one commit per step. Smallest first; the end screen comes before commentary, because commentary will appear on it too.
+
+1. **Make team names look editable.** Nobody renamed a team, because the name boxes look like labels. Show that you can type in them, for example with a pencil icon in each box and a hint: "Tap a name to change it". Check on a phone that it reads well. (Mostly `css/styles.css` and `createTeamRow` in `js/ui.js`.)
+2. **One screen at the end of the game.** Today the last turn shows the turn result, where players can already see who won, and then **See final scores** opens a second screen with the same scores.
+   - Starting idea: after the last turn, go straight to the winner screen, which also shows that turn's result ("+5 for Red"). Every other turn keeps the turn result screen.
+   - Decide at the start of the step, with a mockup: how the "Did they get it in time?" answer leads into it, and the order of the sound, the confetti and the scores.
+   - Changes the phase flow `turnEnd → gameOver` in `js/game.js`, and `drawLastRound` and `drawGameOver` in `js/ui.js`.
+3. **Game commentary.** Grow the last-round message into a line of commentary on the turn result screen and the final screen, for players to read out if they want to. It builds tension for everyone.
+   - Ideas to choose from: who's in the lead and by how much, a new leader, a close race ("Blue is only 2 behind Red"), what a team needs to win, a big turn, the last round.
+   - `js/game.js` works out *which* situation applies (no screen code), so it can be tested on its own.
+   - The wording lives in a new `data/commentary.json`, with a few versions of each line picked at random, like `data/messages.json`.
+   - One line at a time, no longer than two lines on a small phone, friendly, and never mean about a team that's losing.
+   - Decide at the start: which situations, and which wins when several apply at once.
+
+### Phase 8 steps
+
+Built on the branch `phase-8-players-mode`. The design step comes first, and the build steps are written after it.
+
+**The problem.** With one-person teams, only the person making the sound can score. Everyone else has no reason to guess well, and a rival even has a reason to stay quiet. The "Play fair!" message on Team setup doesn't fix that.
+
+**Starting idea: Players mode**, alongside today's Teams mode. Everyone plays for themselves. After **Got it**, the app asks **who guessed it**, and both the sound-maker and the guesser score. Now everyone races to guess first.
+
+1. **Design.** Decide the details with mockups before any code:
+   - How players choose Teams or Players on the setup screen.
+   - How many points the guesser gets: the same as the sound-maker, or fewer.
+   - Whether the timer pauses while the guesser is picked, and how to keep that to one quick tap.
+   - What happens when two people guess at once, and how Skip works.
+   - How the scoreboard, the commentary and the end screen show players instead of teams.
+   - How many players (3 to 10?), and their colours when there are more than six.
+2. **Build.** Steps to be written after the design. Likely changes: the state holds players instead of teams, and a "who guessed it" choice follows **Got it**.
+3. **Update the rules.** Rule 1 in "The game", How to play, and the fair play message on Team setup.
 
 ## UI design plan
 
@@ -350,7 +393,7 @@ Tick each skill off when you can explain it to someone else without Claude's hel
 
 ## Where we left off
 
-Phases 0 to 5 are done: a whole game runs from start to finish, with 2 to 6 teams, three levels, two ways to end the game, and 278 prompts (120 easy, 88 medium, 70 hard). Phase 5 added a Home screen, settings, sounds, animations, and games you can resume. **Phase 6 (Ship) is under way:** the game is live and has had its first playtest. Next: playtest again, then edit the prompts and decide on the target scores (see "Phase 6 steps").
+Phases 0 to 5 are done: a whole game runs from start to finish, with 2 to 6 teams, three levels, two ways to end the game, and 278 prompts (120 easy, 88 medium, 70 hard). Phase 5 added a Home screen, settings, sounds, animations, and games you can resume. **Phase 6 (Ship) is done:** the game is live and has had two playtests. The second playtest gave four pieces of feedback, planned as Phase 7 (clearer team names, one end screen, game commentary) and Phase 8 (Players mode, so one-person teams want to guess). Next: Phase 7 step 1. Still open: the target scores, and editing prompts after playtests.
 
 The project is on GitHub at https://github.com/petegordon007/sound-charades. Run `git push` after committing, so the online copy stays up to date. Pushing to `main` also updates the live game, through GitHub Pages.
 
