@@ -396,6 +396,6 @@ Tick each skill off when you can explain it to someone else without Claude's hel
 
 Phases 0 to 5 are done: a whole game runs from start to finish, with 2 to 6 teams, three levels, two ways to end the game, and 278 prompts (120 easy, 88 medium, 70 hard). Phase 5 added a Home screen, settings, sounds, animations, and games you can resume. **Phase 6 (Ship) is done:** the game is live and has had two playtests. The second playtest gave four pieces of feedback, planned as Phase 7 (clearer team names, one end screen, game commentary) and Phase 8 (Players mode, so one-person teams want to guess). Phase 7 steps 1 (team names that look editable) and 2 (one end screen) are done. Next: Phase 7 step 3, game commentary. Still open: the target scores, and editing prompts after playtests.
 
-The project is on GitHub at https://github.com/petegordon007/sound-charades. Run `git push` after committing, so the online copy stays up to date. Pushing to `main` also updates the live game, through GitHub Pages.
+The project is on GitHub at https://github.com/petegordon007/sound-charades. Run `git push` after merging a phase into `main`, so the online copy stays up to date. Pushing to `main` also updates the live game, through GitHub Pages.
 
 Testing tip: to test quickly, choose 15-second turns on Team setup. For a short game, temporarily change `TARGET_SCORE` to `3` in `js/game.js`, and change it back before committing.
