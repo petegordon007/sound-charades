@@ -574,7 +574,7 @@ h1:focus {
   gap: var(--space-s);
 }
 
-/* The commentary line on the turn result screen, e.g. "Red leads by 3 points." */
+/* The commentary line on the turn result and final screens, e.g. "Red leads by 3 points." */
 .notice {
   margin: 0;
   color: var(--color-action);
@@ -776,10 +776,9 @@ h1:focus {
 
 /* Short screens, such as a small phone once the browser's toolbars take their
    space. The final screen has the most to show, so leave out its two least
-   important lines: the label repeats the heading, and the guessed and skipped
-   counts are a detail. */
+   important lines: the commentary and the guessed and skipped counts. */
 @media (max-height: 600px) {
-  #final-label,
+  #final-commentary,
   #final-detail {
     display: none;
   }

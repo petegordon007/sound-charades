@@ -65,7 +65,7 @@ const finalTeamName = document.getElementById('final-team-name');
 const finalPoints = document.getElementById('final-points');
 const finalUnit = document.getElementById('final-unit');
 const finalDetail = document.getElementById('final-detail');
-const finalLabel = document.getElementById('final-label');
+const finalCommentary = document.getElementById('final-commentary');
 const finalHeading = document.getElementById('final-heading');
 const finalRows = document.getElementById('final-rows');
 
@@ -155,7 +155,7 @@ export function render(state) {
   if (state.phase === 'turnEnd') {
     // Turn-end screen: this turn's result, then every team's total
     drawTurnResult(team, turn, [resultTeamName, resultPoints, resultUnit, resultDetail]);
-    drawCommentary(state);
+    drawCommentary(state, commentaryText);
     drawNextButton(state);
     drawScoreboard(scoreboardRows, state.teams);
   }
@@ -319,20 +319,20 @@ function createTeamRow(team, index, canRemove) {
   return row;
 }
 
-// A line about the race, for players to read out if they want to.
-// game.js decides the situation; this picks the words for it.
-function drawCommentary(state) {
+// A line about the race, for players to read out if they want to, in
+// `element`. game.js decides the situation; this picks the words for it.
+function drawCommentary(state, element) {
   const facts = getCommentary(state);
   const versions = facts ? commentary[facts.type] : null;
 
   // Nobody has scored yet, or commentary.json didn't load.
-  commentaryText.hidden = !versions;
+  element.hidden = !versions;
   if (!versions) return;
 
   // Pick a version from the round and team, not at random, so it stays the
   // same if the screen is drawn again. It changes from one turn to the next.
   const version = versions[(state.round + state.currentTeam) % versions.length];
-  commentaryText.textContent = fillIn(version, facts);
+  element.textContent = fillIn(version, facts);
 }
 
 // Swap each {placeholder} in a line for the real value,
@@ -372,16 +372,17 @@ function drawGameOver(state) {
   const isDraw = topTeams.length > 1;
 
   if (isDraw) {
-    finalLabel.textContent = "It's a draw";
     finalHeading.textContent = joinNames(topTeams) + ' draw!';
   } else {
-    finalLabel.textContent = 'We have a winner';
     finalHeading.textContent = topTeams[0].name + ' wins!';
     app.className = 'team-' + topTeams[0].color;
   }
 
   // A draw belongs to no single team, so it uses the neutral colours.
   finalHeading.classList.toggle('team-name', !isDraw);
+
+  // Under the heading, e.g. "Won by just 2 points. What a finish!"
+  drawCommentary(state, finalCommentary);
 
   // Highest score first. [...list] makes a copy, because sort() would
   // otherwise change the order of the teams in the game state.

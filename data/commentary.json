@@ -38,5 +38,20 @@
     "{team} leads by {points}.",
     "{team} is out in front by {points}.",
     "{team} is {points} ahead. Can anyone catch up?"
+  ],
+  "draw": [
+    "Too close to call!",
+    "Nothing to split them!",
+    "Honours even!"
+  ],
+  "closeWin": [
+    "Won by just {points}. What a finish!",
+    "Only {points} in it!",
+    "A photo finish: won by {points}!"
+  ],
+  "clearWin": [
+    "A clear win, {points} ahead!",
+    "Won by {points}. Well played!",
+    "{points} clear at the end!"
   ]
 }

@@ -365,16 +365,23 @@ export function getTopTeams(state) {
   return state.teams.filter((team) => team.score === topScore);
 }
 
-// Commentary: a line about the race, shown after a turn. These numbers decide
-// when a situation counts.
+// Commentary: a line about the race, shown after a turn and at the end of the
+// game. These numbers decide when a situation counts.
 const CLOSE_GAP = 2;       // the top two are this many points apart, or fewer
 const NEARLY_THERE = 3;    // the leader needs this many points, or fewer, to reach the target
 const BIG_TURN = 10;       // this many points, or more, in one turn
+const CLOSE_WIN = 2;       // winning by this many points, or fewer, was close
 
-// Which situation to comment on after a turn. It returns facts only, such as
+// Which situation to comment on. It returns facts only, such as
 // { type: 'newLeader', team: {…}, points: 2 }, and ui.js chooses the words.
 // `points` is a number of points, such as a lead; `score` is a team's total.
-// When several situations apply, the first one in this list wins:
+//
+// At the end of the game (phase 'gameOver') it's one of:
+//   draw         → two or more teams share the top score
+//   closeWin     → the winner won by a point or two
+//   clearWin     → the winner won by more
+// After any other turn, when several situations apply, the first one in this
+// list wins:
 //   lastRound    → the teams still to play know the score to beat
 //   newLeader    → the team that just played went into the lead
 //   tied         → two teams share the lead (tiedMany: three or more)
@@ -391,6 +398,12 @@ export function getCommentary(state) {
   const ranked = [...state.teams].sort((a, b) => b.score - a.score);
   const leader = ranked[0];
   const gap = leader.score - ranked[1].score; // how far ahead the leader is
+
+  if (state.phase === 'gameOver') {
+    if (gap === 0) return { type: 'draw' };
+    if (gap <= CLOSE_WIN) return { type: 'closeWin', points: gap };
+    return { type: 'clearWin', points: gap };
+  }
 
   if (leader.score === 0) return null;
 
