@@ -365,6 +365,68 @@ export function getTopTeams(state) {
   return state.teams.filter((team) => team.score === topScore);
 }
 
+// Commentary: a line about the race, shown after a turn. These numbers decide
+// when a situation counts.
+const CLOSE_GAP = 2;       // the top two are this many points apart, or fewer
+const NEARLY_THERE = 3;    // the leader needs this many points, or fewer, to reach the target
+const BIG_TURN = 10;       // this many points, or more, in one turn
+
+// Which situation to comment on after a turn. It returns facts only, such as
+// { type: 'newLeader', team: {…}, points: 2 }, and ui.js chooses the words.
+// `points` is a number of points, such as a lead; `score` is a team's total.
+// When several situations apply, the first one in this list wins:
+//   lastRound    → the teams still to play know the score to beat
+//   newLeader    → the team that just played went into the lead
+//   tied         → two teams share the lead (tiedMany: three or more)
+//   close        → the leader is only a point or two ahead
+//   nearlyThere  → the leader is close to the target score
+//   bigTurn      → the team that just played scored a lot
+//   lead         → otherwise, who leads and by how much
+// Returns null when nobody has scored yet.
+export function getCommentary(state) {
+  const team = state.teams[state.currentTeam];
+  const points = state.turn.score;
+
+  // Highest score first. [...list] makes a copy, so the game's teams keep their order.
+  const ranked = [...state.teams].sort((a, b) => b.score - a.score);
+  const leader = ranked[0];
+  const gap = leader.score - ranked[1].score; // how far ahead the leader is
+
+  if (leader.score === 0) return null;
+
+  if (isLastRound(state) && !isLastTurn(state)) {
+    return { type: 'lastRound', score: leader.score };
+  }
+
+  // Before this turn, the team that just played had `points` fewer.
+  const scoreBefore = team.score - points;
+  const wasAloneInFront = state.teams.every((other) => other === team || other.score < scoreBefore);
+  if (leader === team && gap > 0 && !wasAloneInFront) {
+    return { type: 'newLeader', team: team, points: gap };
+  }
+
+  if (gap === 0) {
+    const topTeams = getTopTeams(state);
+    // Three or more names would make the line too long, so just count them.
+    if (topTeams.length > 2) return { type: 'tiedMany', count: topTeams.length, score: leader.score };
+    return { type: 'tied', teams: topTeams, score: leader.score };
+  }
+  if (gap <= CLOSE_GAP) {
+    return { type: 'close', team: leader, other: ranked[1], points: gap };
+  }
+
+  const pointsToTarget = state.targetScore - leader.score;
+  if (state.endMode === 'target' && pointsToTarget > 0 && pointsToTarget <= NEARLY_THERE) {
+    return { type: 'nearlyThere', team: leader, points: pointsToTarget, target: state.targetScore };
+  }
+
+  if (points >= BIG_TURN) {
+    return { type: 'bigTurn', team: team, points: points };
+  }
+
+  return { type: 'lead', team: leader, points: gap };
+}
+
 // After a turn: finish the game, or hand over to the next team
 // and get a fresh turn ready.
 export function nextTurn(state) {
