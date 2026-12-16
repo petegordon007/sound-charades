@@ -259,6 +259,8 @@ Built on the branch `phase-8-players-mode`, one commit per step. Each step leave
    - Built in three parts, one commit each: A, the "+N" and shrinking names; B, the new leader check; C, the players tie line.
 7. **Update the rules.** (Done.) Rule 1 in "The game", and the Players mode buttons in rule 5. (The fair play message was changed in step 3.) The How to play screen waits until after Versus mode, because how Versus mode works will change its text (Pete, Dec 16, 2026).
 
+**After Phase 8: setup split into two screens** (Dec 16, 2026). On Pete's Pixel 9 the one setup screen scrolled: about 90 px with 2 teams and 260 px with 6. The team list was the main cause, so moving the message alone wasn't enough. From mockups, Pete chose two screens: **Game settings** (seconds per turn, how the game ends, **Next**), then **Who's playing?** (Teams | Players, the names, **Start game**). Game length depends on the number of teams, so Game settings shows "About 5 minutes per team" and Who's playing? shows the total, "About 30 minutes" (fixed rounds only). The mode lines ("We are all unique! Try Player mode for teams of one." and "Everyone scores: guess first!") were dropped: on two lines they made 6 teams scroll at 375 × 667. Now nothing on setup scrolls, at 375 × 667 or on the Pixel 9. Playtest: does anyone miss the nudge towards Players mode?
+
 **Later: Versus mode** for exactly 2 players, alongside Teams and Players. It looks like Players mode, because it's about two people, but scores like Teams mode: a single **Got it** button, and only the sound-maker scores (1, 2 or 3 points). Its known limit: the guesser could still hold back, so it relies on playing fair. Not part of Phase 8. Once it is designed, update the How to play screen for all three modes (Teams, Players and Versus) in one go.
 
 **Later: up to 8 players or teams.** Pete expects to allow 8 in both modes. It needs two more colours after the six Pride colours, and every screen checked again at 375 × 667.
@@ -272,7 +274,8 @@ The game needs seven screens, and three of them (Pass, Act and Scoreboard) decid
 | Screen | What's on it | Design note |
 | --- | --- | --- |
 | Home | Title, Play, How to play, Settings | Sets the playful tone |
-| Team setup | Teams or Players; 2 to 6 teams (or 3 to 6 players) with names; seconds per turn; game length: target score or fixed rounds; fair play message | Sensible defaults; one tap to start |
+| Game settings | Seconds per turn; game length: target score or fixed rounds; "About 5 minutes per team" for fixed rounds | Sensible defaults; Next |
+| Who's playing? | Teams or Players; 2 to 6 teams (or 3 to 6 players) with names; "About 30 minutes" for fixed rounds | Fits 6 teams with no scrolling; Start game |
 | Pass | "Pass the phone to Red", big I'm ready button | Hides the prompt until the right player holds the phone |
 | Pick level | Three big cards: Easy 1, Medium 2, Hard 3 | Neutral cards; a taller sound wave means harder |
 | Act | Prompt in huge text, countdown ring, Got it, Skip (Players mode: a name button for each guesser instead of Got it) | Readable at arm's length; buttons reachable with one thumb |
@@ -318,7 +321,7 @@ sound-charades/
   tools/check-prompts.mjs  checks the deck for mistakes (not part of the game)
 ```
 
-The game moves through a fixed cycle of phases: `home → setup → pass → pick → acting → timeUp → turnEnd → pass … → gameOver`. Home also leads to `howTo` (the rules) and `settings`, and back. **Play again** goes from `gameOver` straight to `setup`. One state object holds everything:
+The game moves through a fixed cycle of phases: `home → setup → teams → pass → pick → acting → timeUp → turnEnd → pass … → gameOver`. `setup` is the Game settings screen and `teams` is Who's playing?; Back on Who's playing returns to `setup`. Home also leads to `howTo` (the rules) and `settings`, and back. **Play again** goes from `gameOver` straight to `setup`. One state object holds everything:
 
 ```json
 {

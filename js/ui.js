@@ -7,6 +7,7 @@ import {
   DEFAULT_TEAMS,
   getDefaultName,
   getGameMinutes,
+  getMinutesPerTeam,
   isLastTurn,
   isLastTurnOfRound,
   getTopTeams,
@@ -21,6 +22,7 @@ const screens = {
   howTo: document.getElementById('screen-how-to'),
   settings: document.getElementById('screen-settings'),
   setup: document.getElementById('screen-setup'),
+  teams: document.getElementById('screen-teams'),
   pass: document.getElementById('screen-pass'),
   pick: document.getElementById('screen-pick'),
   acting: document.getElementById('screen-acting'),
@@ -37,6 +39,7 @@ const teamList = document.getElementById('team-list');
 const addTeamButton = document.getElementById('add-team-button');
 const playModeButtons = document.querySelectorAll('[data-play-mode]');
 const setupNote = document.getElementById('setup-note');
+const settingsNote = document.getElementById('settings-note');
 const modeButtons = document.querySelectorAll('[data-mode]');
 const targetButtons = document.querySelectorAll('[data-target]');
 const roundsButtons = document.querySelectorAll('[data-rounds]');
@@ -110,7 +113,11 @@ export function render(state) {
     return;
   }
   if (state.phase === 'setup') {
-    drawSetup(state);
+    drawGameSettings(state);
+    return;
+  }
+  if (state.phase === 'teams') {
+    drawWhoIsPlaying(state);
     return;
   }
 
@@ -317,9 +324,35 @@ export function showSoundChoice(isOn) {
   }
 }
 
-// The setup screen: Teams or Players, one row per team, the turn length,
-// and how the game ends.
-function drawSetup(state) {
+// Game settings: the turn length and how the game ends.
+function drawGameSettings(state) {
+  app.className = '';
+
+  // Show only the numbers that belong to the chosen way to end the game.
+  const isRounds = state.endMode === 'rounds';
+  targetOptions.hidden = isRounds;
+  roundsOptions.hidden = !isRounds;
+
+  // The teams aren't chosen yet, so give the time for each team.
+  settingsNote.hidden = !isRounds;
+  settingsNote.textContent = `About ${getMinutesPerTeam(state)} minutes per team`;
+
+  for (const button of secondsButtons) {
+    markChosen(button, Number(button.dataset.seconds) === state.turnSeconds);
+  }
+  for (const button of modeButtons) {
+    markChosen(button, button.dataset.mode === state.endMode);
+  }
+  for (const button of targetButtons) {
+    markChosen(button, Number(button.dataset.target) === state.targetScore);
+  }
+  for (const button of roundsButtons) {
+    markChosen(button, Number(button.dataset.rounds) === state.totalRounds);
+  }
+}
+
+// Who's playing: Teams or Players, and one row per team.
+function drawWhoIsPlaying(state) {
   app.className = '';
 
   // In Players mode, each row is a player, so the words change.
@@ -335,30 +368,10 @@ function drawSetup(state) {
   teamList.replaceChildren(...rows);
   addTeamButton.hidden = state.teams.length >= MAX_TEAMS;
 
-  // Show only the numbers that belong to the chosen way to end the game.
-  const isRounds = state.endMode === 'rounds';
-  targetOptions.hidden = isRounds;
-  roundsOptions.hidden = !isRounds;
-
-  // One line at the bottom, so nothing above it moves when it changes.
-  // In Teams mode, point one-person teams to Players mode.
-  const modeNote = isPlayers ? 'Everyone scores: guess first!' : 'We are all unique! Try Player mode for teams of one.';
-  setupNote.textContent = isRounds
-    ? `About ${getGameMinutes(state)} minutes · ${modeNote}`
-    : modeNote;
-
-  for (const button of secondsButtons) {
-    markChosen(button, Number(button.dataset.seconds) === state.turnSeconds);
-  }
-  for (const button of modeButtons) {
-    markChosen(button, button.dataset.mode === state.endMode);
-  }
-  for (const button of targetButtons) {
-    markChosen(button, Number(button.dataset.target) === state.targetScore);
-  }
-  for (const button of roundsButtons) {
-    markChosen(button, Number(button.dataset.rounds) === state.totalRounds);
-  }
+  // Only a fixed rounds game has a known length. One short line, so that
+  // six teams still fit on a small phone without scrolling.
+  setupNote.hidden = state.endMode !== 'rounds';
+  setupNote.textContent = `About ${getGameMinutes(state)} minutes`;
 }
 
 // aria-pressed tells screen readers which one is chosen; the CSS uses it too.
