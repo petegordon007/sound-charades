@@ -255,16 +255,31 @@ function drawGuesserButtons(state) {
 }
 
 // Make a long name smaller until it fits on one line, on a name button or
-// in a score row. It only works while the name is on screen, because a
-// hidden element has no width.
+// in a score row, and return the size it ended at, in pixels. It only works
+// while the name is on screen, because a hidden element has no width.
 function fitName(element) {
   element.style.fontSize = ''; // start from the normal size in styles.css
   let size = parseFloat(getComputedStyle(element).fontSize);
-  // scrollWidth is how wide the text wants to be; clientWidth is how much room it has.
-  while (element.scrollWidth > element.clientWidth && size > MIN_NAME_SIZE) {
+  while (isTooWide(element) && size > MIN_NAME_SIZE) {
     size -= 1;
     element.style.fontSize = size + 'px';
   }
+  return size;
+}
+
+// Is the text wider than the room inside its element? A Range covers the
+// text itself and measures it to a fraction of a pixel. (scrollWidth rounds
+// to whole pixels, so it could miss a name half a pixel too wide, which the
+// browser then cut with "…".)
+function isTooWide(element) {
+  const range = document.createRange();
+  range.selectNodeContents(element);
+  const textWidth = range.getBoundingClientRect().width;
+
+  // clientWidth includes the padding, so take that off to get the room.
+  const style = getComputedStyle(element);
+  const room = element.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+  return textWidth > room;
 }
 
 // Show the secret prompt. A new one pops in, so it's clear that it changed.
@@ -514,10 +529,11 @@ function getScoreRows(state) {
 //   <div class="score-row team-red">
 //     <span class="score-name team-name">Red</span>
 //     <span class="score-right">
-//       <span class="score-gain">+6</span>
+//       <span class="score-gain">+6<span class="visually-hidden"> this turn, total</span></span>
 //       <span class="score-value">10</span>
 //     </span>
 //   </div>
+// A screen reader says "Red, +6 this turn, total 10".
 function drawScoreboard(container, rows) {
   const rowElements = rows.map(({ team, gained }) => {
     const row = document.createElement('div');
@@ -535,6 +551,11 @@ function drawScoreboard(container, rows) {
       const gain = document.createElement('span');
       gain.className = 'score-gain';
       gain.textContent = '+' + gained;
+      // Screen readers only: say what the two numbers mean.
+      const meaning = document.createElement('span');
+      meaning.className = 'visually-hidden';
+      meaning.textContent = ' this turn, total';
+      gain.append(meaning);
       right.append(gain);
     }
 
@@ -549,7 +570,11 @@ function drawScoreboard(container, rows) {
 
   container.replaceChildren(...rowElements.map((item) => item.row));
   // Now the rows are on screen and have a width, shrink any long names.
+  // Then give every name the size the longest one needed, so the list reads
+  // as one tidy block. With short names, they all keep the normal size.
+  const sizes = rowElements.map((item) => fitName(item.name));
+  const smallest = Math.min(...sizes);
   for (const item of rowElements) {
-    fitName(item.name);
+    item.name.style.fontSize = smallest + 'px';
   }
 }
