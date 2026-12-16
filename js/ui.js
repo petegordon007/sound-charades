@@ -341,8 +341,8 @@ function drawSetup(state) {
   roundsOptions.hidden = !isRounds;
 
   // One line at the bottom, so nothing above it moves when it changes.
-  // "Teams of one?": one-person teams belong in Players mode.
-  const modeNote = isPlayers ? 'Everyone scores: guess first!' : 'Teams of one? Select Players';
+  // In Teams mode, point one-person teams to Players mode.
+  const modeNote = isPlayers ? 'Everyone scores: guess first!' : 'We are all unique! Try Player mode for teams of one.';
   setupNote.textContent = isRounds
     ? `About ${getGameMinutes(state)} minutes · ${modeNote}`
     : modeNote;
