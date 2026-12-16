@@ -274,8 +274,8 @@ The game needs seven screens, and three of them (Pass, Act and Scoreboard) decid
 | Screen | What's on it | Design note |
 | --- | --- | --- |
 | Home | Title, Play, How to play, Settings | Sets the playful tone |
-| Game settings | Seconds per turn; game length: target score or fixed rounds; "About 5 minutes per team" for fixed rounds | Sensible defaults; Next |
-| Who's playing? | Teams or Players; 2 to 6 teams (or 3 to 6 players) with names; "About 30 minutes" for fixed rounds | Fits 6 teams with no scrolling; Start game |
+| Game settings | Seconds per turn; game length: target score or fixed rounds; "About 5 minutes per team" (fixed rounds) or "First to 15 points wins" (target score) | Sensible defaults; Next |
+| Who's playing? | Teams or Players; 2 to 6 teams (or 3 to 6 players) with names; "About 30 minutes" (fixed rounds) or "First to 15 points wins" (target score); the line always has text, so nothing jumps | Fits 6 teams with no scrolling; Start game |
 | Pass | "Pass the phone to Red", big I'm ready button | Hides the prompt until the right player holds the phone |
 | Pick level | Three big cards: Easy 1, Medium 2, Hard 3 | Neutral cards; a taller sound wave means harder |
 | Act | Prompt in huge text, countdown ring, Got it, Skip (Players mode: a name button for each guesser instead of Got it) | Readable at arm's length; buttons reachable with one thumb |

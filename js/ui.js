@@ -333,9 +333,11 @@ function drawGameSettings(state) {
   targetOptions.hidden = isRounds;
   roundsOptions.hidden = !isRounds;
 
-  // The teams aren't chosen yet, so give the time for each team.
-  settingsNote.hidden = !isRounds;
-  settingsNote.textContent = `About ${getMinutesPerTeam(state)} minutes per team`;
+  // The teams aren't chosen yet, so a fixed rounds game gives the time for
+  // each team. The line always has text, so nothing jumps when it changes.
+  settingsNote.textContent = isRounds
+    ? `About ${getMinutesPerTeam(state)} minutes per team`
+    : getTargetLine(state);
 
   for (const button of secondsButtons) {
     markChosen(button, Number(button.dataset.seconds) === state.turnSeconds);
@@ -368,10 +370,16 @@ function drawWhoIsPlaying(state) {
   teamList.replaceChildren(...rows);
   addTeamButton.hidden = state.teams.length >= MAX_TEAMS;
 
-  // Only a fixed rounds game has a known length. One short line, so that
-  // six teams still fit on a small phone without scrolling.
-  setupNote.hidden = state.endMode !== 'rounds';
-  setupNote.textContent = `About ${getGameMinutes(state)} minutes`;
+  // One short line, so that six teams still fit on a small phone without
+  // scrolling. Only a fixed rounds game has a known length.
+  setupNote.textContent = state.endMode === 'rounds'
+    ? `About ${getGameMinutes(state)} minutes`
+    : getTargetLine(state);
+}
+
+// The line under the settings in a target score game, on both setup screens.
+function getTargetLine(state) {
+  return `First to ${state.targetScore} points wins`;
 }
 
 // aria-pressed tells screen readers which one is chosen; the CSS uses it too.
