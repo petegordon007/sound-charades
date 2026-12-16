@@ -8,11 +8,13 @@ Sound Charades is a pass-and-play party game for one phone: a player sees a secr
 
 **Rules for version 1**
 
-1. Split into 2 to 6 teams. A team can be just one person: then everyone else guesses, and only the player making the sound scores. Everyone should still help guess: it's only fun if you play fair.
+1. Choose how to play:
+   - **Teams:** split into 2 to 6 teams. When it's your turn, your team guesses, and your team scores.
+   - **Players (3 to 6):** everyone plays for themselves, and everyone else guesses. Whoever guesses first scores 1 point, and the player making the sound scores the prompt's points too, so everyone races to guess. If two people guess at once, the player making the sound decides who was first.
 2. On your turn, pick a difficulty: Easy (1 point), Medium (2) or Hard (3).
 3. The app shows a prompt only you can see, such as "monkey" or "roller coaster".
 4. Make the sound. No words, no letters, no miming. Your team must say **the main idea, in their own words**: for "dragon with a cough", "a dragon that's ill" counts, but "dragon" alone doesn't.
-5. Your team has 60 seconds (or 15, 30 or 90, chosen before the game starts). Tap **Got it** to score, or **Skip** to draw a new prompt at the same level. If time runs out just as they guess, the app asks whether they got it in time.
+5. Your team has 60 seconds (or 15, 30 or 90, chosen before the game starts). Tap **Got it** to score (in Players mode, tap the name of whoever guessed), or **Skip** to draw a new prompt at the same level. If time runs out just as they guess, the app asks whether they got it in time (in Players mode, who got it).
 6. Pass the phone to the next team. A round is one turn for each team, so every team gets the same number of turns.
 7. Before the game, choose how it ends:
    - **Target score:** when a team finishes a turn on or above the target (for example 15), this becomes the last round. Any team that hasn't played yet this round still gets its turn, then the game ends.
@@ -248,15 +250,15 @@ Built on the branch `phase-8-players-mode`, one commit per step. Each step leave
    - **Long names shrink to fit** on one line, down to 10 px (`fitName` in `js/ui.js`), so 16 W's still show in full. Pete's hypothesis: seeing your full name matters to players. Test it at the playtest.
    - The buttons are rebuilt only when the sound-maker changes, never on a timer tick, so a tap can't be lost. One click listener on the button row handles every name button (event delegation).
    - Team setup: the "About 3 minutes" line (fixed rounds) and the mode line are now one line at the bottom ("About 3 minutes · Everyone scores: guess first!"). It saves space, and nothing above it moves when it changes.
-6. **Results, final screen and commentary.** The green "+N" on each row that scored. `getCommentary` checks everyone who scored for a new leader, and `data/commentary.json` gets a players version of the three-way tie line.
+6. **Results, final screen and commentary.** (Done.) The green "+N" on each row that scored. `getCommentary` checks everyone who scored for a new leader, and `data/commentary.json` gets a players version of the three-way tie line.
    - Decided with Pete from mockups on Dec 16, 2026: the "+N" is in the lime accent (`--color-action`), not the Green team's colour, so it can't look like it belongs to the Green player. It sits just before the total, a little smaller. It shows in **both modes**, so the same information looks the same everywhere; on the final screen it also shows who just played after the rows are sorted.
    - **Long names shrink to fit** in the score rows, like the name buttons (option B of three mockups; the others were cutting names with "…" and putting the "+N" above the total). Names are personal, so they shouldn't be cut. Before this, 2 of six 16-letter names were already cut at 375 × 667; now they shrink to about 22–24 px and all fit.
    - After a review with the Frontend Design plugin (version D of four mockups): the "+N" is smaller (16 px, body font) with a wider gap, so "+8 13" can't read as one number. Totals sit in a 2-digit column with same-width digits, so every "+N" lines up. Every name uses the size the longest one needed, so the list reads as one block (19–20 px with six long names; short names keep 26 px). Screen readers hear "Red, +6 this turn, total 10".
    - The review also found a name cut by half a pixel: the browser rounds `scrollWidth`, so `fitName` now measures the text exactly (with a Range). This covers the name buttons too.
    - Built in three parts, one commit each: A, the "+N" and shrinking names; B, the new leader check; C, the players tie line.
-7. **Update the rules.** Rule 1 in "The game" and How to play. (The fair play message was changed in step 3.)
+7. **Update the rules.** (Done.) Rule 1 in "The game", and the Players mode buttons in rule 5. (The fair play message was changed in step 3.) The How to play screen waits until after Versus mode, because how Versus mode works will change its text (Pete, Dec 16, 2026).
 
-**Later: Versus mode** for exactly 2 players, alongside Teams and Players. It looks like Players mode, because it's about two people, but scores like Teams mode: a single **Got it** button, and only the sound-maker scores (1, 2 or 3 points). Its known limit: the guesser could still hold back, so it relies on playing fair. Not part of Phase 8.
+**Later: Versus mode** for exactly 2 players, alongside Teams and Players. It looks like Players mode, because it's about two people, but scores like Teams mode: a single **Got it** button, and only the sound-maker scores (1, 2 or 3 points). Its known limit: the guesser could still hold back, so it relies on playing fair. Not part of Phase 8. Once it is designed, update the How to play screen for all three modes (Teams, Players and Versus) in one go.
 
 **Later: up to 8 players or teams.** Pete expects to allow 8 in both modes. It needs two more colours after the six Pride colours, and every screen checked again at 375 × 667.
 
