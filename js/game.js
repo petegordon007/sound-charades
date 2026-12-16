@@ -8,7 +8,9 @@
 // From there, players can go to any of these, and back again:
 //   'howTo'   → read the rules
 //   'settings' → switch the sound on or off
-//   'setup'   → choose Teams or Players mode, the teams, how long a turn lasts and how the game ends
+//   'setup'   → Game settings: how long a turn lasts and how the game ends
+//   'teams'   → Who's playing?: Teams or Players mode, and the names
+//               (only reached from 'setup', with Next; Back returns there)
 // Then a game moves through these phases, over and over:
 //   'pass'    → hand the phone to the next team's player
 //   'pick'    → that player chooses Easy, Medium or Hard
@@ -123,7 +125,7 @@ export function resumeGame(state) {
   return { ...game, phase: 'pass', turn: createTurn(game.turnSeconds) };
 }
 
-// Play on the Home screen: choose the teams.
+// Play on the Home screen: choose the game settings.
 export function openSetup(state) {
   if (state.phase !== 'home') return state;
   return { ...state, phase: 'setup' };
@@ -139,6 +141,18 @@ export function openHowTo(state) {
 export function openSettings(state) {
   if (state.phase !== 'home') return state;
   return { ...state, phase: 'settings' };
+}
+
+// Next on Game settings: choose who's playing.
+export function openTeams(state) {
+  if (state.phase !== 'setup') return state;
+  return { ...state, phase: 'teams' };
+}
+
+// Back on Who's playing: return to Game settings. The names are kept.
+export function backToSettings(state) {
+  if (state.phase !== 'teams') return state;
+  return { ...state, phase: 'setup' };
 }
 
 // Back to the Home screen. Any teams already set up are kept.
@@ -159,7 +173,7 @@ export function getDefaultName(color) {
 // Add a team in the next free colour, at its place in the rainbow.
 // Teams play in the order they are listed, so that is rainbow order too.
 export function addTeam(state) {
-  if (state.phase !== 'setup' || state.teams.length >= MAX_TEAMS) return state;
+  if (state.phase !== 'teams' || state.teams.length >= MAX_TEAMS) return state;
   const usedColors = state.teams.map((team) => team.color);
   const freeColor = ADD_ORDER.find((color) => !usedColors.includes(color));
   const teams = [...state.teams, { name: '', color: freeColor }];
@@ -186,13 +200,13 @@ export function getMinTeams(state) {
 
 // Take out the team at this position in the list.
 export function removeTeam(state, index) {
-  if (state.phase !== 'setup' || state.teams.length <= getMinTeams(state)) return state;
+  if (state.phase !== 'teams' || state.teams.length <= getMinTeams(state)) return state;
   return { ...state, teams: state.teams.filter((team, i) => i !== index) };
 }
 
 // Save the name being typed for the team at this position.
 export function renameTeam(state, index, name) {
-  if (state.phase !== 'setup') return state;
+  if (state.phase !== 'teams') return state;
   const teams = state.teams.map((team, i) => (i === index ? { ...team, name: name } : team));
   return { ...state, teams: teams };
 }
@@ -203,7 +217,7 @@ export function renameTeam(state, index, name) {
 // left over from the other mode looked like a bug. Tapping the mode that's
 // already chosen changes nothing, so it can't wipe the names.
 export function setMode(state, mode) {
-  if (state.phase !== 'setup' || !MODES.includes(mode)) return state;
+  if (state.phase !== 'teams' || !MODES.includes(mode)) return state;
   if (mode === state.mode) return state;
   return { ...state, mode: mode, teams: createRows(mode) };
 }
@@ -230,6 +244,12 @@ export function setTotalRounds(state, totalRounds) {
   return { ...state, totalRounds: totalRounds };
 }
 
+// Roughly how long each team plays in a fixed rounds game. Game settings
+// shows this, because the teams aren't chosen yet.
+export function getMinutesPerTeam(state) {
+  return Math.ceil((state.totalRounds * state.turnSeconds) / 60);
+}
+
 // Roughly how long a fixed rounds game takes: one turn per team, per round.
 export function getGameMinutes(state) {
   const turns = state.teams.length * state.totalRounds;
@@ -238,7 +258,7 @@ export function getGameMinutes(state) {
 
 // Setup is finished. Teams with no name typed get their colour's name.
 export function startGame(state) {
-  if (state.phase !== 'setup') return state;
+  if (state.phase !== 'teams') return state;
   const teams = state.teams.map((team) => ({
     name: team.name.trim() || getDefaultName(team.color),
     color: team.color,

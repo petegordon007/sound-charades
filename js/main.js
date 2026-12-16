@@ -6,6 +6,8 @@ import {
   getGameToSave,
   resumeGame,
   openSetup,
+  openTeams,
+  backToSettings,
   openHowTo,
   openSettings,
   setTurnSeconds,
@@ -48,6 +50,7 @@ const teamList = document.getElementById('team-list');
 const howToBackButton = document.getElementById('how-to-back-button');
 const settingsBackButton = document.getElementById('settings-back-button');
 const addTeamButton = document.getElementById('add-team-button');
+const nextButton = document.getElementById('next-button');
 const startGameButton = document.getElementById('start-game-button');
 const nextTurnButton = document.getElementById('next-turn-button');
 const playAgainButton = document.getElementById('play-again-button');
@@ -182,6 +185,16 @@ function handleAddTeam() {
   update(addTeam(state));
 }
 
+// Next on Game settings: on to Who's playing.
+function handleNext() {
+  update(openTeams(state));
+  pauseButton(startGameButton); // it appears right where Next was
+}
+
+function handleBackToSettings() {
+  update(backToSettings(state));
+}
+
 function handleStartGame() {
   update(startGame(state));
 }
@@ -273,7 +286,7 @@ function handleNextTurn() {
 
 function handlePlayAgain() {
   update(playAgain(state));
-  pauseButton(startGameButton); // it appears right where "Play again" was
+  pauseButton(nextButton); // it appears right where "Play again" was
 }
 
 // Load the prompts, show the first screen, then start listening for taps.
@@ -311,6 +324,7 @@ for (const button of document.querySelectorAll('[data-sound]')) {
 settingsBackButton.addEventListener('click', handleBack);
 howToBackButton.addEventListener('click', handleBack);
 document.getElementById('setup-back-button').addEventListener('click', handleBack);
+document.getElementById('teams-back-button').addEventListener('click', handleBackToSettings);
 document.getElementById('pass-home-button').addEventListener('click', handleBack);
 
 // The team rows come and go, so listen on the list that holds them. Taps and
@@ -333,6 +347,7 @@ for (const button of document.querySelectorAll('[data-rounds]')) {
     update(setTotalRounds(state, Number(button.dataset.rounds)));
   });
 }
+nextButton.addEventListener('click', handleNext);
 startGameButton.addEventListener('click', handleStartGame);
 
 document.getElementById('ready-button').addEventListener('click', handleReady);

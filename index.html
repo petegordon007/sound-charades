@@ -93,7 +93,7 @@
       <button id="settings-back-button" class="button button-action">Back</button>
     </section>
 
-    <!-- Screen 4: choose the teams, the turn length and how the game ends (phase "setup") -->
+    <!-- Screen 4: how long a turn lasts and how the game ends (phase "setup") -->
     <section id="screen-setup" class="screen" hidden>
       <div class="pick-heading">
         <div class="top-row">
@@ -110,21 +110,7 @@
             <span class="team-purple" style="height: 50%"></span>
           </div>
         </div>
-        <h1 tabindex="-1">Who's playing?</h1>
-      </div>
-
-      <!-- Teams mode, or everyone plays for themselves. -->
-      <div class="option-row" role="group" aria-label="How to play">
-        <button class="option-button" data-play-mode="teams">Teams</button>
-        <button class="option-button" data-play-mode="players">Players (3+)</button>
-      </div>
-
-      <div class="setup-group">
-        <!-- Each name box points to this hint with aria-describedby. -->
-        <p id="team-hint" class="label">Tap a name to change it</p>
-        <!-- One name box per team. Filled in by ui.js. -->
-        <div id="team-list" class="team-list"></div>
-        <button id="add-team-button" class="button button-quiet button-small">+ Add team</button>
+        <h1 tabindex="-1">Game settings</h1>
       </div>
 
       <!-- These numbers match TURN_LENGTHS in game.js. -->
@@ -157,14 +143,53 @@
         </div>
       </div>
 
-      <!-- How long a fixed rounds game takes, and a line about the mode.
-           Filled in by ui.js. -->
-      <p id="setup-note" class="soft setup-note">We are all unique! Try Player mode for teams of one.</p>
+      <!-- How long each team plays, in a fixed rounds game. Filled in by ui.js. -->
+      <p id="settings-note" class="soft setup-note"></p>
+
+      <button id="next-button" class="button button-action">Next</button>
+    </section>
+
+    <!-- Screen 5: Teams or Players, and the names (phase "teams") -->
+    <section id="screen-teams" class="screen" hidden>
+      <div class="pick-heading">
+        <div class="top-row">
+          <button id="teams-back-button" class="back-button">
+            <span aria-hidden="true">‹</span> Back
+          </button>
+          <!-- The six colours of the Pride flag: everyone is welcome. -->
+          <div class="wave wave-team rainbow-wave" aria-hidden="true">
+            <span class="team-red" style="height: 40%"></span>
+            <span class="team-orange" style="height: 70%"></span>
+            <span class="team-yellow" style="height: 100%"></span>
+            <span class="team-green" style="height: 80%"></span>
+            <span class="team-blue" style="height: 90%"></span>
+            <span class="team-purple" style="height: 50%"></span>
+          </div>
+        </div>
+        <h1 tabindex="-1">Who's playing?</h1>
+      </div>
+
+      <!-- Teams mode, or everyone plays for themselves. -->
+      <div class="option-row" role="group" aria-label="How to play">
+        <button class="option-button" data-play-mode="teams">Teams</button>
+        <button class="option-button" data-play-mode="players">Players (3+)</button>
+      </div>
+
+      <div class="setup-group">
+        <!-- Each name box points to this hint with aria-describedby. -->
+        <p id="team-hint" class="label">Tap a name to change it</p>
+        <!-- One name box per team. Filled in by ui.js. -->
+        <div id="team-list" class="team-list"></div>
+        <button id="add-team-button" class="button button-quiet button-small">+ Add team</button>
+      </div>
+
+      <!-- How long a fixed rounds game takes. Filled in by ui.js. -->
+      <p id="setup-note" class="soft setup-note"></p>
 
       <button id="start-game-button" class="button button-action">Start game</button>
     </section>
 
-    <!-- Screen 5: hand the phone to the next team (phase "pass") -->
+    <!-- Screen 6: hand the phone to the next team (phase "pass") -->
     <section id="screen-pass" class="screen" hidden>
       <div class="top-row">
         <button id="pass-home-button" class="back-button">
@@ -193,7 +218,7 @@
       <button id="ready-button" class="button button-action">I'm ready</button>
     </section>
 
-    <!-- Screen 6: choose a level (phase "pick"). The points match POINTS in game.js. -->
+    <!-- Screen 7: choose a level (phase "pick"). The points match POINTS in game.js. -->
     <section id="screen-pick" class="screen" hidden>
       <div class="pick-heading">
         <p id="pick-team-name" class="label team-name">Red</p>
@@ -248,7 +273,7 @@
       <p class="pick-note soft">The timer starts when you choose</p>
     </section>
 
-    <!-- Screen 7: make the sound (phase "acting"). When time runs out (phase
+    <!-- Screen 8: make the sound (phase "acting"). When time runs out (phase
          "timeUp"), ui.js changes the hint and the words on the buttons.
          In Players mode, ui.js puts a name button for each guesser before
          Skip, and hides Got it. -->
@@ -283,7 +308,7 @@
       </div>
     </section>
 
-    <!-- Screen 8: the turn is over (phase "turnEnd") -->
+    <!-- Screen 9: the turn is over (phase "turnEnd") -->
     <section id="screen-turn-end" class="screen" hidden>
       <div class="result turn-result">
         <p class="label">Time's up · <span id="result-team-name" class="team-name">Red</span></p>
@@ -304,7 +329,7 @@
       <button id="next-turn-button" class="button button-action">Next turn</button>
     </section>
 
-    <!-- Screen 9: the game is over (phase "gameOver") -->
+    <!-- Screen 10: the game is over (phase "gameOver") -->
     <section id="screen-game-over" class="screen" hidden>
       <!-- Filled in by ui.js. -->
       <div id="confetti" class="confetti" aria-hidden="true"></div>
