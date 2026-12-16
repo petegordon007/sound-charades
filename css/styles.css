@@ -669,12 +669,29 @@ h1:focus {
   font-size: var(--text-l);
 }
 
-/* A very long name ends in "…" instead of pushing the score off screen. */
+/* A long name stays on one line; ui.js makes its text smaller until it fits.
+   It ends in "…" only if even the smallest size doesn't fit. */
 .score-name {
   min-width: 0;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+
+/* The right-hand side of a row: this turn's points (if any), then the total. */
+.score-right {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-xs);
+  flex-shrink: 0; /* the name shrinks, never the numbers */
+}
+
+/* This turn's points, e.g. "+6", in the accent colour like "+6 points" above. */
+.score-gain {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--text-input);
+  color: var(--color-action);
 }
 
 /* ---------- Buttons ---------- */

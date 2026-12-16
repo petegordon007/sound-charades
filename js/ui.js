@@ -11,6 +11,7 @@ import {
   isLastTurnOfRound,
   getTopTeams,
   getCommentary,
+  getTurnPoints,
 } from './game.js';
 
 // Find the parts of the page we update, once, when the file loads.
@@ -177,7 +178,7 @@ export function render(state) {
     drawTurnResult(team, turn, [resultTeamName, resultPoints, resultUnit, resultDetail]);
     drawCommentary(state, commentaryText);
     drawNextButton(state);
-    drawScoreboard(scoreboardRows, state.teams);
+    drawScoreboard(scoreboardRows, getScoreRows(state));
   }
   if (state.phase === 'gameOver') {
     // Final screen: the last turn's result, then the winner and every score
@@ -214,8 +215,8 @@ function showScreen(newScreen) {
   newScreen.querySelector('h1').focus({ preventScroll: true });
 }
 
-// The smallest a name on a name button may shrink to, in pixels. The widest
-// name (16 W's) needs 10 px to fit on a half-width button at 375 px.
+// The smallest a name may shrink to, in pixels. The widest name (16 W's)
+// needs 10 px to fit on a half-width name button at 375 px.
 const MIN_NAME_SIZE = 10;
 
 // Which buttons are on screen now, e.g. "players|2|Sam,Alex,Jo". render()
@@ -253,15 +254,16 @@ function drawGuesserButtons(state) {
   });
 }
 
-// Make a long name smaller until it fits on its button on one line.
-// It only works while the button is on screen, because a hidden button has no width.
-function fitName(button) {
-  button.style.fontSize = ''; // start from the normal size in styles.css
-  let size = parseFloat(getComputedStyle(button).fontSize);
-  // scrollWidth is how wide the text wants to be; clientWidth is how wide the button is.
-  while (button.scrollWidth > button.clientWidth && size > MIN_NAME_SIZE) {
+// Make a long name smaller until it fits on one line, on a name button or
+// in a score row. It only works while the name is on screen, because a
+// hidden element has no width.
+function fitName(element) {
+  element.style.fontSize = ''; // start from the normal size in styles.css
+  let size = parseFloat(getComputedStyle(element).fontSize);
+  // scrollWidth is how wide the text wants to be; clientWidth is how much room it has.
+  while (element.scrollWidth > element.clientWidth && size > MIN_NAME_SIZE) {
     size -= 1;
-    button.style.fontSize = size + 'px';
+    element.style.fontSize = size + 'px';
   }
 }
 
@@ -470,9 +472,10 @@ function drawGameOver(state) {
   // Under the heading, e.g. "Won by just 2 points. What a finish!"
   drawCommentary(state, finalCommentary);
 
-  // Highest score first. [...list] makes a copy, because sort() would
-  // otherwise change the order of the teams in the game state.
-  const ranked = [...state.teams].sort((a, b) => b.score - a.score);
+  // Highest score first. Each row is matched with its points before sorting,
+  // so a "+N" stays with the right name. (sort() changes the list it's given,
+  // but getScoreRows makes a new one, so the game's teams keep their order.)
+  const ranked = getScoreRows(state).sort((a, b) => b.team.score - a.team.score);
   drawScoreboard(finalRows, ranked);
   drawConfetti();
 }
@@ -499,14 +502,24 @@ function joinNames(teams) {
   return names.join(', ') + ' and ' + lastName;
 }
 
+// Each team with the points it scored this turn, in the game's order,
+// e.g. [{ team: {…Red…}, gained: 0 }, { team: {…Blue…}, gained: 6 }].
+function getScoreRows(state) {
+  const points = getTurnPoints(state);
+  return state.teams.map((team, index) => ({ team: team, gained: points[index] }));
+}
+
 // Make one row per team and put them in `container`, replacing old rows.
-// Each row looks like:
+// `rows` comes from getScoreRows. A team that scored this turn looks like:
 //   <div class="score-row team-red">
 //     <span class="score-name team-name">Red</span>
-//     <span class="score-value">4</span>
+//     <span class="score-right">
+//       <span class="score-gain">+6</span>
+//       <span class="score-value">10</span>
+//     </span>
 //   </div>
-function drawScoreboard(container, teams) {
-  const rows = teams.map((team) => {
+function drawScoreboard(container, rows) {
+  const rowElements = rows.map(({ team, gained }) => {
     const row = document.createElement('div');
     row.className = 'score-row team-' + team.color;
 
@@ -514,13 +527,29 @@ function drawScoreboard(container, teams) {
     name.className = 'score-name team-name';
     name.textContent = team.name;
 
+    const right = document.createElement('span');
+    right.className = 'score-right';
+
+    // Only a team that scored this turn gets a "+N".
+    if (gained > 0) {
+      const gain = document.createElement('span');
+      gain.className = 'score-gain';
+      gain.textContent = '+' + gained;
+      right.append(gain);
+    }
+
     const value = document.createElement('span');
     value.className = 'score-value';
     value.textContent = team.score;
+    right.append(value);
 
-    row.append(name, value);
-    return row;
+    row.append(name, right);
+    return { row: row, name: name };
   });
 
-  container.replaceChildren(...rows);
+  container.replaceChildren(...rowElements.map((item) => item.row));
+  // Now the rows are on screen and have a width, shrink any long names.
+  for (const item of rowElements) {
+    fitName(item.name);
+  }
 }
