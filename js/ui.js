@@ -2,8 +2,8 @@
 
 import {
   POINTS,
-  MIN_TEAMS,
   MAX_TEAMS,
+  getMinTeams,
   DEFAULT_TEAMS,
   getDefaultName,
   getGameMinutes,
@@ -11,6 +11,7 @@ import {
   isLastTurnOfRound,
   getTopTeams,
   getCommentary,
+  getTurnPoints,
 } from './game.js';
 
 // Find the parts of the page we update, once, when the file loads.
@@ -34,12 +35,13 @@ const secondsButtons = document.querySelectorAll('[data-seconds]');
 const soundButtons = document.querySelectorAll('[data-sound]');
 const teamList = document.getElementById('team-list');
 const addTeamButton = document.getElementById('add-team-button');
+const playModeButtons = document.querySelectorAll('[data-play-mode]');
+const setupNote = document.getElementById('setup-note');
 const modeButtons = document.querySelectorAll('[data-mode]');
 const targetButtons = document.querySelectorAll('[data-target]');
 const roundsButtons = document.querySelectorAll('[data-rounds]');
 const targetOptions = document.getElementById('target-options');
 const roundsOptions = document.getElementById('rounds-options');
-const gameLength = document.getElementById('game-length');
 // "Round 2 of 5" appears on two screens, so it has a class instead of an id.
 const roundLabels = document.querySelectorAll('.round-label');
 const passTeamName = document.getElementById('pass-team-name');
@@ -47,6 +49,7 @@ const pickTeamName = document.getElementById('pick-team-name');
 const levelChip = document.getElementById('level-chip');
 const promptText = document.getElementById('prompt-text');
 const promptHint = document.getElementById('prompt-hint');
+const actingButtons = document.getElementById('acting-buttons');
 const skipButton = document.getElementById('skip-button');
 const gotItButton = document.getElementById('got-it-button');
 const secondsLeft = document.getElementById('seconds-left');
@@ -144,11 +147,29 @@ export function render(state) {
   timer.classList.toggle('timer-low', turn.secondsLeft <= LOW_SECONDS);
   turnScore.textContent = '+' + turn.score;
 
+  // In Players mode, a name button for each guesser takes the place of Got it.
+  if (state.phase === 'acting' || state.phase === 'timeUp') {
+    drawGuesserButtons(state);
+  }
+
   // When time runs out, the same screen asks about the last prompt.
   const isTimeUp = state.phase === 'timeUp';
-  promptHint.textContent = isTimeUp ? 'Did they get it in time?' : 'No words. No miming.';
+  const isPlayers = state.mode === 'players';
+  if (!isTimeUp) {
+    promptHint.textContent = 'No words. No miming.';
+  } else if (isPlayers) {
+    promptHint.textContent = 'Who got it in time?';
+  } else {
+    promptHint.textContent = 'Did they get it in time?';
+  }
   promptHint.classList.toggle('question', isTimeUp);
-  skipButton.textContent = isTimeUp ? 'No' : 'Skip';
+  if (!isTimeUp) {
+    skipButton.textContent = 'Skip';
+  } else if (isPlayers) {
+    skipButton.textContent = 'Nobody';
+  } else {
+    skipButton.textContent = 'No';
+  }
   gotItButton.textContent = isTimeUp ? 'Yes' : 'Got it!';
 
   // Only rebuild a scoreboard when it's on screen, not on every timer tick.
@@ -157,7 +178,7 @@ export function render(state) {
     drawTurnResult(team, turn, [resultTeamName, resultPoints, resultUnit, resultDetail]);
     drawCommentary(state, commentaryText);
     drawNextButton(state);
-    drawScoreboard(scoreboardRows, state.teams);
+    drawScoreboard(scoreboardRows, getScoreRows(state));
   }
   if (state.phase === 'gameOver') {
     // Final screen: the last turn's result, then the winner and every score
@@ -192,6 +213,73 @@ function showScreen(newScreen) {
   // heading, so screen readers read it out and the Tab key starts from there.
   window.scrollTo(0, 0);
   newScreen.querySelector('h1').focus({ preventScroll: true });
+}
+
+// The smallest a name may shrink to, in pixels. The widest name (16 W's)
+// needs 10 px to fit on a half-width name button at 375 px.
+const MIN_NAME_SIZE = 10;
+
+// Which buttons are on screen now, e.g. "players|2|Sam,Alex,Jo". render()
+// runs every second, and a button rebuilt in the middle of a tap would lose
+// the tap, so the buttons are only rebuilt when this changes.
+let guesserButtonsKey = '';
+
+// In Players mode: one button per player except the sound-maker, in their
+// colour, before Skip. In Teams mode: no name buttons, just Got it.
+function drawGuesserButtons(state) {
+  const isPlayers = state.mode === 'players';
+  const names = state.teams.map((team) => team.name).join(',');
+  const key = `${state.mode}|${state.currentTeam}|${names}`;
+  if (key === guesserButtonsKey) return;
+  guesserButtonsKey = key;
+
+  screens.acting.classList.toggle('players', isPlayers);
+  gotItButton.hidden = isPlayers;
+  for (const old of actingButtons.querySelectorAll('[data-guesser]')) {
+    old.remove();
+  }
+  if (!isPlayers) return;
+
+  state.teams.forEach((team, index) => {
+    if (index === state.currentTeam) return; // you can't guess your own sound
+
+    const button = document.createElement('button');
+    button.className = 'button button-name team-' + team.color;
+    button.dataset.guesser = index; // main.js reads this to know who guessed
+    button.textContent = team.name;
+    button.setAttribute('aria-label', `${team.name} got it`);
+    // insertBefore puts it in front of Skip, so Skip stays last.
+    actingButtons.insertBefore(button, skipButton);
+    fitName(button);
+  });
+}
+
+// Make a long name smaller until it fits on one line, on a name button or
+// in a score row, and return the size it ended at, in pixels. It only works
+// while the name is on screen, because a hidden element has no width.
+function fitName(element) {
+  element.style.fontSize = ''; // start from the normal size in styles.css
+  let size = parseFloat(getComputedStyle(element).fontSize);
+  while (isTooWide(element) && size > MIN_NAME_SIZE) {
+    size -= 1;
+    element.style.fontSize = size + 'px';
+  }
+  return size;
+}
+
+// Is the text wider than the room inside its element? A Range covers the
+// text itself and measures it to a fraction of a pixel. (scrollWidth rounds
+// to whole pixels, so it could miss a name half a pixel too wide, which the
+// browser then cut with "…".)
+function isTooWide(element) {
+  const range = document.createRange();
+  range.selectNodeContents(element);
+  const textWidth = range.getBoundingClientRect().width;
+
+  // clientWidth includes the padding, so take that off to get the room.
+  const style = getComputedStyle(element);
+  const room = element.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+  return textWidth > room;
 }
 
 // Show the secret prompt. A new one pops in, so it's clear that it changed.
@@ -229,12 +317,21 @@ export function showSoundChoice(isOn) {
   }
 }
 
-// The setup screen: one row per team, the turn length, and how the game ends.
+// The setup screen: Teams or Players, one row per team, the turn length,
+// and how the game ends.
 function drawSetup(state) {
   app.className = '';
 
-  const canRemove = state.teams.length > MIN_TEAMS;
-  const rows = state.teams.map((team, index) => createTeamRow(team, index, canRemove));
+  // In Players mode, each row is a player, so the words change.
+  const isPlayers = state.mode === 'players';
+  const rowKind = isPlayers ? 'player' : 'team';
+  for (const button of playModeButtons) {
+    markChosen(button, button.dataset.playMode === state.mode);
+  }
+  addTeamButton.textContent = `+ Add ${rowKind}`;
+
+  const canRemove = state.teams.length > getMinTeams(state);
+  const rows = state.teams.map((team, index) => createTeamRow(team, index, canRemove, rowKind));
   teamList.replaceChildren(...rows);
   addTeamButton.hidden = state.teams.length >= MAX_TEAMS;
 
@@ -242,8 +339,13 @@ function drawSetup(state) {
   const isRounds = state.endMode === 'rounds';
   targetOptions.hidden = isRounds;
   roundsOptions.hidden = !isRounds;
-  gameLength.hidden = !isRounds;
-  gameLength.textContent = `About ${getGameMinutes(state)} minutes`;
+
+  // One line at the bottom, so nothing above it moves when it changes.
+  // "Teams of one?": one-person teams belong in Players mode.
+  const modeNote = isPlayers ? 'Everyone scores: guess first!' : 'Teams of one? Select Players';
+  setupNote.textContent = isRounds
+    ? `About ${getGameMinutes(state)} minutes · ${modeNote}`
+    : modeNote;
 
   for (const button of secondsButtons) {
     markChosen(button, Number(button.dataset.seconds) === state.turnSeconds);
@@ -282,7 +384,8 @@ const PENCIL_ICON = `
 //       <button class="remove-team" data-index="0">×</button>
 //     </div>
 //   </div>
-function createTeamRow(team, index, canRemove) {
+// `rowKind` is 'team' or 'player', for screen readers.
+function createTeamRow(team, index, canRemove, rowKind) {
   const defaultName = getDefaultName(team.color);
 
   const row = document.createElement('div');
@@ -299,7 +402,7 @@ function createTeamRow(team, index, canRemove) {
   input.maxLength = 16; // longer names get cut off ("…") on the scoreboard of a small phone
   input.autocomplete = 'off';
   input.enterKeyHint = 'done';
-  input.setAttribute('aria-label', `Name for team ${defaultName}`);
+  input.setAttribute('aria-label', `Name for ${rowKind} ${defaultName}`);
   input.setAttribute('aria-describedby', 'team-hint');
 
   nameBox.append(input);
@@ -311,7 +414,7 @@ function createTeamRow(team, index, canRemove) {
     button.className = 'remove-team';
     button.dataset.index = index;
     button.textContent = '×';
-    button.setAttribute('aria-label', `Remove team ${defaultName}`);
+    button.setAttribute('aria-label', `Remove ${rowKind} ${defaultName}`);
     nameBox.append(button);
     nameBox.classList.add('can-remove'); // the CSS makes room for the ×
   }
@@ -384,9 +487,10 @@ function drawGameOver(state) {
   // Under the heading, e.g. "Won by just 2 points. What a finish!"
   drawCommentary(state, finalCommentary);
 
-  // Highest score first. [...list] makes a copy, because sort() would
-  // otherwise change the order of the teams in the game state.
-  const ranked = [...state.teams].sort((a, b) => b.score - a.score);
+  // Highest score first. Each row is matched with its points before sorting,
+  // so a "+N" stays with the right name. (sort() changes the list it's given,
+  // but getScoreRows makes a new one, so the game's teams keep their order.)
+  const ranked = getScoreRows(state).sort((a, b) => b.team.score - a.team.score);
   drawScoreboard(finalRows, ranked);
   drawConfetti();
 }
@@ -413,14 +517,25 @@ function joinNames(teams) {
   return names.join(', ') + ' and ' + lastName;
 }
 
+// Each team with the points it scored this turn, in the game's order,
+// e.g. [{ team: {…Red…}, gained: 0 }, { team: {…Blue…}, gained: 6 }].
+function getScoreRows(state) {
+  const points = getTurnPoints(state);
+  return state.teams.map((team, index) => ({ team: team, gained: points[index] }));
+}
+
 // Make one row per team and put them in `container`, replacing old rows.
-// Each row looks like:
+// `rows` comes from getScoreRows. A team that scored this turn looks like:
 //   <div class="score-row team-red">
 //     <span class="score-name team-name">Red</span>
-//     <span class="score-value">4</span>
+//     <span class="score-right">
+//       <span class="score-gain">+6<span class="visually-hidden"> this turn, total</span></span>
+//       <span class="score-value">10</span>
+//     </span>
 //   </div>
-function drawScoreboard(container, teams) {
-  const rows = teams.map((team) => {
+// A screen reader says "Red, +6 this turn, total 10".
+function drawScoreboard(container, rows) {
+  const rowElements = rows.map(({ team, gained }) => {
     const row = document.createElement('div');
     row.className = 'score-row team-' + team.color;
 
@@ -428,13 +543,38 @@ function drawScoreboard(container, teams) {
     name.className = 'score-name team-name';
     name.textContent = team.name;
 
+    const right = document.createElement('span');
+    right.className = 'score-right';
+
+    // Only a team that scored this turn gets a "+N".
+    if (gained > 0) {
+      const gain = document.createElement('span');
+      gain.className = 'score-gain';
+      gain.textContent = '+' + gained;
+      // Screen readers only: say what the two numbers mean.
+      const meaning = document.createElement('span');
+      meaning.className = 'visually-hidden';
+      meaning.textContent = ' this turn, total';
+      gain.append(meaning);
+      right.append(gain);
+    }
+
     const value = document.createElement('span');
     value.className = 'score-value';
     value.textContent = team.score;
+    right.append(value);
 
-    row.append(name, value);
-    return row;
+    row.append(name, right);
+    return { row: row, name: name };
   });
 
-  container.replaceChildren(...rows);
+  container.replaceChildren(...rowElements.map((item) => item.row));
+  // Now the rows are on screen and have a width, shrink any long names.
+  // Then give every name the size the longest one needed, so the list reads
+  // as one tidy block. With short names, they all keep the normal size.
+  const sizes = rowElements.map((item) => fitName(item.name));
+  const smallest = Math.min(...sizes);
+  for (const item of rowElements) {
+    item.name.style.fontSize = smallest + 'px';
+  }
 }

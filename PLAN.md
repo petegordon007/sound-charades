@@ -8,11 +8,13 @@ Sound Charades is a pass-and-play party game for one phone: a player sees a secr
 
 **Rules for version 1**
 
-1. Split into 2 to 6 teams. A team can be just one person: then everyone else guesses, and only the player making the sound scores. Everyone should still help guess: it's only fun if you play fair.
+1. Choose how to play:
+   - **Teams:** split into 2 to 6 teams. When it's your turn, your team guesses, and your team scores.
+   - **Players (3 to 6):** everyone plays for themselves, and everyone else guesses. Whoever guesses first scores 1 point, and the player making the sound scores the prompt's points too, so everyone races to guess. If two people guess at once, the player making the sound decides who was first.
 2. On your turn, pick a difficulty: Easy (1 point), Medium (2) or Hard (3).
 3. The app shows a prompt only you can see, such as "monkey" or "roller coaster".
 4. Make the sound. No words, no letters, no miming. Your team must say **the main idea, in their own words**: for "dragon with a cough", "a dragon that's ill" counts, but "dragon" alone doesn't.
-5. Your team has 60 seconds (or 15, 30 or 90, chosen before the game starts). Tap **Got it** to score, or **Skip** to draw a new prompt at the same level. If time runs out just as they guess, the app asks whether they got it in time.
+5. Your team has 60 seconds (or 15, 30 or 90, chosen before the game starts). Tap **Got it** to score (in Players mode, tap the name of whoever guessed), or **Skip** to draw a new prompt at the same level. If time runs out just as they guess, the app asks whether they got it in time (in Players mode, who got it).
 6. Pass the phone to the next team. A round is one turn for each team, so every team gets the same number of turns.
 7. Before the game, choose how it ends:
    - **Target score:** when a team finishes a turn on or above the target (for example 15), this becomes the last round. Any team that hasn't played yet this round still gets its turn, then the game ends.
@@ -25,6 +27,7 @@ Sound Charades is a pass-and-play party game for one phone: a player sees a secr
 | In version 1 | Later |
 | --- | --- |
 | 2 to 6 teams on one device | Online play, each person on their own phone |
+| Players mode: 3 to 6 people, each playing for themselves | Versus mode for exactly 2 players |
 | 3 difficulty levels, about 280 prompts | Custom decks you write yourself |
 | Timer (15, 30, 60 or 90 seconds), Got it and Skip | Record the sound and play it back for laughs |
 | Scoreboard and winner screen | Categories (animals, machines, actions) |
@@ -90,7 +93,7 @@ Seven phases take you from an empty folder to a game you can share, and two more
 | 5. Polish | Home screen, sounds, animations, settings, accessibility | Debugging, testing on a real phone | Friends play without asking how |
 | 6. Ship | Live on GitHub Pages, fixes from a playtest | Deploying, using feedback | You've sent the link to players |
 | 7. Playtest fixes | Clearer team names, one end screen, game commentary | Designing from feedback, small UX changes | Players rename teams and read out the commentary unprompted |
-| 8. Players mode | A mode where every player scores for themselves | Designing a rule change, bigger state changes | A game of one-person players is fun for everyone |
+| 8. Players mode | A mode where every player scores for themselves: tap who guessed it | Designing a rule change, bigger state changes | A game of 3 to 6 players is fun for everyone |
 
 Phases 0 to 3 are the heart of the project; aim for one or two short sessions each.
 
@@ -139,8 +142,9 @@ Built on the branch `phase-4-content`, one commit per step.
 - Which prompts work well, and which are impossible, boring, awkward or at the wrong level? Frequent skips are a clue. Replace any that fail.
 - Do the Home screen messages raise a smile? Which should be cut, changed or added? Do players see them often enough?
 - New teams slot into rainbow order, so one can appear in the middle of the list. Do players find that confusing? If so, highlight the new row or put the cursor in its name box.
-- Do players read the commentary out? Which lines fall flat? (After Phase 7.)
+- Do players read the commentary out without being asked? Pete's hypothesis: the bolder commentary (Phase 8 step 2) is obvious enough that they will. Which lines fall flat?
 - In Players mode, does everyone try to guess? Is picking the guesser quick enough in the middle of a turn? (After Phase 8.)
+- Does it matter to players that they see their full name on the name buttons? Pete's hypothesis: yes, so long names shrink to fit instead of being cut off.
 
 ### Phase 5 steps (finished)
 
@@ -201,7 +205,7 @@ Built on the branch `phase-7-playtest-fixes`, one commit per step. Smallest firs
    - `endTurn` in `js/game.js` now goes to `gameOver` after the last turn. `nextTurn` can still go there, for a game saved on the last result screen by the older version.
 3. **Game commentary.** A line about the race, for players to read out if they want to. It grew out of the last-round message, and builds tension for everyone.
    - **On the turn result screen.** (Done.) `getCommentary` in `js/game.js` works out which situation applies, and returns only facts (no wording, no screen code). When several apply, the first in this list wins:
-     1. Last round: "Last round! The score to beat is 12."
+     1. Last round: "Last round! The score to beat is 12." A target score game shows no rounds, so there it says "Target reached! Last chance to beat 21." instead (fixed in Phase 8).
      2. New leader: the team that just played went into the lead.
      3. A tie at the top: two teams by name, three or more by count ("3 teams are level on 6!").
      4. A close race: the leader is 1 or 2 points ahead.
@@ -215,21 +219,50 @@ Built on the branch `phase-7-playtest-fixes`, one commit per step. Smallest firs
 
 ### Phase 8 steps
 
-Built on the branch `phase-8-players-mode`. The design step comes first, and the build steps are written after it.
+Built on the branch `phase-8-players-mode`, one commit per step. Each step leaves the game playable.
 
 **The problem.** With one-person teams, only the person making the sound can score. Everyone else has no reason to guess well, and a rival even has a reason to stay quiet. The "Play fair!" message on Team setup doesn't fix that.
 
-**Starting idea: Players mode**, alongside today's Teams mode. Everyone plays for themselves. After **Got it**, the app asks **who guessed it**, and both the sound-maker and the guesser score. Now everyone races to guess first.
+**The fix: Players mode**, alongside today's Teams mode. Everyone plays for themselves. Instead of **Got it**, the sound-maker taps the name of whoever guessed, and both of them score. Now everyone races to guess first.
 
-1. **Design.** Decide the details with mockups before any code:
-   - How players choose Teams or Players on the setup screen.
-   - How many points the guesser gets: the same as the sound-maker, or fewer.
-   - Whether the timer pauses while the guesser is picked, and how to keep that to one quick tap.
-   - What happens when two people guess at once, and how Skip works.
-   - How the scoreboard, the commentary and the end screen show players instead of teams.
-   - How many players (3 to 10?), and their colours when there are more than six.
-2. **Build.** Steps to be written after the design. Likely changes: the state holds players instead of teams, and a "who guessed it" choice follows **Got it**.
-3. **Update the rules.** Rule 1 in "The game", How to play, and the fair play message on Team setup.
+1. **Design.** (Done.) Decided with mockups on Dec 16, 2026:
+   - **Choosing the mode:** a **Teams | Players** choice at the top of Team setup, just under "Who's playing?". In Players mode the button says **+ Add player**, and the fair play line becomes "Everyone scores: guess first!".
+   - **Points:** the sound-maker scores the level's points (1, 2 or 3) for each prompt guessed; the guesser always scores **1 point**. Guessers race each other, and making the sounds stays the main way to score. Scores grow faster than in Teams mode, so the target scores may need changing after a playtest.
+   - **Picking the guesser: one tap** (option 3A of two mockups). On the Act screen, **Got it** is replaced by one button per player, except the sound-maker, in their colours, two to a row; **Skip** takes the last place. The timer never pauses. The timer ring is smaller (about 170 px) to make room. At time's up the question is "Who got it in time?", with the same name buttons and **Nobody** where Skip was, so a late tap still does what the player meant (the Phase 5 rule).
+   - **Two people guess at once:** the sound-maker decides who was first. Only one guesser per prompt. **Skip** works as before: no points for anyone.
+   - **Turn result, final screen and commentary:** each row that scored this turn shows its points in green beside the total ("+9", "+2"). Commentary lines already read well with a person's name ("Sam takes the lead!"). "New leader" must check everyone who scored this turn, not just the sound-maker, and "3 teams are level" needs a players version.
+   - **How many players: 3 to 6**, in the same six Pride colours and order as teams. Not 2: with two players, every points rule gives one of them a reason to hold back (see Versus mode below).
+2. **A bolder turn result screen**, in both modes. (Done.) Pete chose this while looking at the mockups. The whole result block is centred: "Time's up · Red", the points ("+9 points"), the guessed and skipped line and the commentary. The commentary is bigger (26 px, in the heading font, like button text) so it grabs attention.
+   - Commentary looks the same on the final screen too, so players always know they're looking at commentary. Both lines share the `.notice` class in `css/styles.css`.
+   - At 375 × 667 with six 16-letter team names, the longest line (a tie between two long names) takes 3 lines and still fits. On the final screen, a draw between two long names already needed a scroll; the bigger line adds 6 px to it.
+   - The next playtest comes after Phase 8, so it tests this along with Players mode.
+3. **Mode choice on Team setup.** (Done.) The state has `mode: 'teams'` or `'players'`, remembered for next time like the turn length. The **Teams | Players (3+)** buttons sit under "Who's playing?". Players mode changes the button to **+ Add player** and the line at the bottom to "Everyone scores: guess first!".
+   - After Pete tested it: the Players button says **(3+)**, because Versus mode will cover 2 people later. In Teams mode the old fair play line ("Team of one? Everyone guesses. Play fair!") no longer applies, since one-person teams belong in Players mode, so it now says "Teams of one? Select Players".
+   - Players mode can't go below 3 rows (`MIN_PLAYERS` and `getMinTeams` in `js/game.js`). Switching to Players with 2 rows adds Yellow; switching back to Teams keeps every row, because someone may have typed a name in it.
+   - A saved game without `mode` resumes as Teams. The game itself still plays as Teams mode after this step.
+   - At 375 × 667 the new row adds 62 px, so Team setup now scrolls a little even with 2 teams (the target score numbers sit just below the fold). **Start game** stays fixed at the bottom. Pete is happy with a small scroll here at the smallest size.
+4. **Who guessed it, in `js/game.js`.** (Done.) `gotIt(state, guesser)` and `endTurn(state, inTime, guesser)` take the guesser's row (0, 1, 2 …). `endTurn` keeps `inTime` (Yes or No), because Teams mode has no guesser; in Players mode, **Nobody** is `endTurn(state, false)`.
+   - Each turn keeps a list of who guessed each prompt (`turn.guessers`, e.g. `[2, 4, 2]`). `getTurnPoints` turns that into each row's points for the turn: the sound-maker gets `turn.score`, and each guesser `GUESSER_POINTS` (1) per guess. `endTurn` adds those to the scores, and step 6 will use the same function for the green "+N".
+   - The sound-maker can't be named as the guesser, and nor can a row that doesn't exist: the tap is ignored. A guess with no guesser named only scores for the sound-maker, so a Players game stays playable until step 5 adds the name buttons. Teams mode ignores the guesser and works exactly as before.
+   - A game saved before this step gets an empty `guessers` list when it resumes.
+5. **Name buttons on the Act screen.** (Done.) In Players mode, the name buttons replace **Got it**, with **Skip** last, and the timer ring is about 170 px. At time's up: "Who got it in time?" and **Nobody**, with the name buttons in the same places, so a late tap still counts.
+   - Decided with Pete, without mockups: name buttons and Skip are 56 px tall (`--name-button-height`), so 6 players fit without scrolling. With an odd number of names, Skip sits alone, half width, on the left.
+   - **Long names shrink to fit** on one line, down to 10 px (`fitName` in `js/ui.js`), so 16 W's still show in full. Pete's hypothesis: seeing your full name matters to players. Test it at the playtest.
+   - The buttons are rebuilt only when the sound-maker changes, never on a timer tick, so a tap can't be lost. One click listener on the button row handles every name button (event delegation).
+   - Team setup: the "About 3 minutes" line (fixed rounds) and the mode line are now one line at the bottom ("About 3 minutes · Everyone scores: guess first!"). It saves space, and nothing above it moves when it changes.
+6. **Results, final screen and commentary.** (Done.) The green "+N" on each row that scored. `getCommentary` checks everyone who scored for a new leader, and `data/commentary.json` gets a players version of the three-way tie line.
+   - Decided with Pete from mockups on Dec 16, 2026: the "+N" is in the lime accent (`--color-action`), not the Green team's colour, so it can't look like it belongs to the Green player. It sits just before the total, a little smaller. It shows in **both modes**, so the same information looks the same everywhere; on the final screen it also shows who just played after the rows are sorted.
+   - **Long names shrink to fit** in the score rows, like the name buttons (option B of three mockups; the others were cutting names with "…" and putting the "+N" above the total). Names are personal, so they shouldn't be cut. Before this, 2 of six 16-letter names were already cut at 375 × 667; now they shrink to about 22–24 px and all fit.
+   - After a review with the Frontend Design plugin (version D of four mockups): the "+N" is smaller (16 px, body font) with a wider gap, so "+8 13" can't read as one number. Totals sit in a 2-digit column with same-width digits, so every "+N" lines up. Every name uses the size the longest one needed, so the list reads as one block (19–20 px with six long names; short names keep 26 px). Screen readers hear "Red, +6 this turn, total 10".
+   - The review also found a name cut by half a pixel: the browser rounds `scrollWidth`, so `fitName` now measures the text exactly (with a Range). This covers the name buttons too.
+   - Built in three parts, one commit each: A, the "+N" and shrinking names; B, the new leader check; C, the players tie line.
+7. **Update the rules.** (Done.) Rule 1 in "The game", and the Players mode buttons in rule 5. (The fair play message was changed in step 3.) The How to play screen waits until after Versus mode, because how Versus mode works will change its text (Pete, Dec 16, 2026).
+
+**Later: Versus mode** for exactly 2 players, alongside Teams and Players. It looks like Players mode, because it's about two people, but scores like Teams mode: a single **Got it** button, and only the sound-maker scores (1, 2 or 3 points). Its known limit: the guesser could still hold back, so it relies on playing fair. Not part of Phase 8. Once it is designed, update the How to play screen for all three modes (Teams, Players and Versus) in one go.
+
+**Later: up to 8 players or teams.** Pete expects to allow 8 in both modes. It needs two more colours after the six Pride colours, and every screen checked again at 375 × 667.
+
+**Later: a more celebratory final screen.** Pete wants the end of the game to feel like a bigger moment. Ideas to explore with mockups: a bigger winner, the winner's colour across the screen, more confetti, a podium for the top three. It must still fit 6 teams at 375 × 667, and keep the commentary in its one shared style. Not part of Phase 8: design it after Players mode, because Players mode adds a green "+N" to the final scores.
 
 ## UI design plan
 
@@ -238,10 +271,10 @@ The game needs seven screens, and three of them (Pass, Act and Scoreboard) decid
 | Screen | What's on it | Design note |
 | --- | --- | --- |
 | Home | Title, Play, How to play, Settings | Sets the playful tone |
-| Team setup | 2 to 6 teams with names; seconds per turn; game length: target score or fixed rounds; fair play message | Sensible defaults; one tap to start |
+| Team setup | Teams or Players; 2 to 6 teams (or 3 to 6 players) with names; seconds per turn; game length: target score or fixed rounds; fair play message | Sensible defaults; one tap to start |
 | Pass | "Pass the phone to Red", big I'm ready button | Hides the prompt until the right player holds the phone |
 | Pick level | Three big cards: Easy 1, Medium 2, Hard 3 | Neutral cards; a taller sound wave means harder |
-| Act | Prompt in huge text, countdown ring, Got it, Skip | Readable at arm's length; buttons reachable with one thumb |
+| Act | Prompt in huge text, countdown ring, Got it, Skip (Players mode: a name button for each guesser instead of Got it) | Readable at arm's length; buttons reachable with one thumb |
 | Turn result | Points this turn, Next turn (Next round after the last team's turn, See final scores after the last turn of the game) | Quick celebration, then move on |
 | Scoreboard and winner | Team scores, winner or draw banner, Play again | Big moment: confetti or a sound |
 
@@ -289,6 +322,7 @@ The game moves through a fixed cycle of phases: `home → setup → pass → pic
 ```json
 {
   "phase": "acting",
+  "mode": "teams",
   "teams": [{ "name": "Red", "score": 4 }, { "name": "Blue", "score": 6 }],
   "currentTeam": 0,
   "targetScore": 15,
@@ -402,7 +436,7 @@ Tick each skill off when you can explain it to someone else without Claude's hel
 
 ## Where we left off
 
-Phases 0 to 5 are done: a whole game runs from start to finish, with 2 to 6 teams, three levels, two ways to end the game, and 278 prompts (120 easy, 88 medium, 70 hard). Phase 5 added a Home screen, settings, sounds, animations, and games you can resume. **Phase 6 (Ship) is done:** the game is live and has had two playtests. The second playtest gave four pieces of feedback, planned as Phase 7 (clearer team names, one end screen, game commentary) and Phase 8 (Players mode, so one-person teams want to guess). Phase 7 steps 1 (team names that look editable) and 2 (one end screen) are done, and so is step 3, game commentary, on the turn result and final screens. **Phase 7 is merged into `main` and live.** Next: playtest it. Do players rename their teams, and read the commentary out without being asked? Then fix what the playtest shows, and start Phase 8 with its design step. Still open: the target scores, and editing prompts after playtests.
+Phases 0 to 5 are done: a whole game runs from start to finish, with 2 to 6 teams, three levels, two ways to end the game, and 278 prompts (120 easy, 88 medium, 70 hard). Phase 5 added a Home screen, settings, sounds, animations, and games you can resume. **Phase 6 (Ship) is done:** the game is live and has had two playtests. The second playtest gave four pieces of feedback, planned as Phase 7 (clearer team names, one end screen, game commentary) and Phase 8 (Players mode, so one-person teams want to guess). Phase 7 steps 1 (team names that look editable) and 2 (one end screen) are done, and so is step 3, game commentary, on the turn result and final screens. **Phase 7 is merged into `main` and live.** Next: playtest it. Do players rename their teams, and read the commentary out without being asked? Then fix what the playtest shows. **Phase 8 (Players mode) has started** on the branch `phase-8-players-mode`: the design step is done (see Phase 8 steps), step 2 (a bolder turn result screen, with one commentary style everywhere) step 3 (the Teams | Players choice on Team setup), step 4 (who guessed it, in `js/game.js`) and step 5 (the name buttons on the Act screen) are done. Next: step 6, the green "+N" on the result and final screens, and the players version of the commentary. The next playtest comes after Phase 8. Still open: the target scores, editing prompts after playtests, and a more celebratory final screen.
 
 The project is on GitHub at https://github.com/petegordon007/sound-charades. Run `git push` after merging a phase into `main`, so the online copy stays up to date. Pushing to `main` also updates the live game, through GitHub Pages.
 

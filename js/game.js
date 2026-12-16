@@ -8,11 +8,11 @@
 // From there, players can go to any of these, and back again:
 //   'howTo'   → read the rules
 //   'settings' → switch the sound on or off
-//   'setup'   → choose the teams, how long a turn lasts and how the game ends
+//   'setup'   → choose Teams or Players mode, the teams, how long a turn lasts and how the game ends
 // Then a game moves through these phases, over and over:
 //   'pass'    → hand the phone to the next team's player
 //   'pick'    → that player chooses Easy, Medium or Hard
-//   'acting'  → the timer is running; Got it / Skip
+//   'acting'  → the timer is running; Got it (in Players mode: who got it) / Skip
 //   'timeUp'  → the timer ran out; did they guess the last prompt in time?
 //   'turnEnd' → show this turn's points and every team's score
 // then back to 'pass' for the next team. The last turn of the game skips
@@ -22,6 +22,10 @@
 
 // How many points a correct guess is worth at each level.
 export const POINTS = { easy: 1, medium: 2, hard: 3 };
+
+// In Players mode, the player who guesses a prompt scores this many points,
+// whatever its level. The sound-maker still scores the level's points.
+export const GUESSER_POINTS = 1;
 
 // How long a turn can last, in seconds. Players choose one on the setup screen.
 const TURN_LENGTHS = [15, 30, 60, 90];
@@ -37,6 +41,13 @@ export const TOTAL_ROUNDS = 5;
 // How many teams can play.
 export const MIN_TEAMS = 2;
 export const MAX_TEAMS = 6;
+
+// Players mode needs at least 3 players: with 2, one of them would have a
+// reason to hold back. The most is the same as for teams.
+export const MIN_PLAYERS = 3;
+
+// The two ways to play: in teams, or everyone for themselves.
+const MODES = ['teams', 'players'];
 
 // Each team has its own colour, in the order of the Pride flag. `name` is used when the
 // players don't type one. `color` names a CSS class (team-red …) in styles.css.
@@ -54,13 +65,18 @@ export const DEFAULT_TEAMS = [
 const ADD_ORDER = ['red', 'blue', 'yellow', 'green', 'orange', 'purple'];
 
 // Make the state for when the app opens: the Home screen, with the setup
-// choices ready behind it (Red and Blue, with no names typed).
-// `saved` holds what was remembered from last time: { turnSeconds, used, game }.
+// choices ready behind it (Red and Blue with no names typed, plus Yellow in
+// Players mode).
+// `saved` holds what was remembered from last time: { mode, turnSeconds, used, game }.
 // Anything that wasn't saved is null or missing, so check before using it.
 export function createHome(decks, saved) {
-  const colors = ADD_ORDER.slice(0, MIN_TEAMS);
+  // 'teams' or 'players'. A saved setting could be out of date, so check it's one we offer.
+  const mode = MODES.includes(saved.mode) ? saved.mode : 'teams';
+  // Start with as few rows as the mode allows: 2 teams, or 3 players.
+  const colors = ADD_ORDER.slice(0, getMinTeams({ mode: mode }));
   return {
     phase: 'home',
+    mode: mode,
     teams: colors.map((color) => ({ name: '', color: color })),
     endMode: 'target',          // 'target' (target score) or 'rounds' (fixed rounds)
     targetScore: TARGET_SCORE,  // only used when endMode is 'target'
@@ -93,7 +109,10 @@ export function getGameToSave(state) {
 export function resumeGame(state) {
   if (state.phase !== 'home' || !state.savedGame) return state;
   const game = {
+    mode: 'teams', // a game saved before Players mode existed has no mode
     ...state.savedGame,
+    // A turn saved before Players mode existed has no list of guessers.
+    turn: { guessers: [], ...state.savedGame.turn },
     nextTurnSeconds: state.turnSeconds,
     decks: state.decks,
     used: state.used,
@@ -154,9 +173,14 @@ function sortByRainbow(teams) {
   return [...teams].sort((a, b) => rainbow.indexOf(a.color) - rainbow.indexOf(b.color));
 }
 
+// The fewest rows the setup screen allows: 2 teams, or 3 players.
+export function getMinTeams(state) {
+  return state.mode === 'players' ? MIN_PLAYERS : MIN_TEAMS;
+}
+
 // Take out the team at this position in the list.
 export function removeTeam(state, index) {
-  if (state.phase !== 'setup' || state.teams.length <= MIN_TEAMS) return state;
+  if (state.phase !== 'setup' || state.teams.length <= getMinTeams(state)) return state;
   return { ...state, teams: state.teams.filter((team, i) => i !== index) };
 }
 
@@ -165,6 +189,18 @@ export function renameTeam(state, index, name) {
   if (state.phase !== 'setup') return state;
   const teams = state.teams.map((team, i) => (i === index ? { ...team, name: name } : team));
   return { ...state, teams: teams };
+}
+
+// Choose how to play: 'teams' or 'players'.
+// Players mode needs 3 rows, so add any that are missing. Going back to Teams
+// keeps every row: someone may have typed a name in it.
+export function setMode(state, mode) {
+  if (state.phase !== 'setup' || !MODES.includes(mode)) return state;
+  let newState = { ...state, mode: mode };
+  while (newState.teams.length < getMinTeams(newState)) {
+    newState = addTeam(newState);
+  }
+  return newState;
 }
 
 // Choose how long every turn lasts.
@@ -212,6 +248,7 @@ export function startGame(state) {
 function createGame(setup, teams) {
   return {
     phase: 'pass',
+    mode: setup.mode,           // 'teams' or 'players'; stays the same for the whole game
     teams: teams.map((team) => ({ name: team.name, color: team.color, score: 0 })),
     endMode: setup.endMode,
     targetScore: setup.targetScore,
@@ -232,8 +269,9 @@ function createTurn(turnSeconds) {
   return {
     level: null,                // 'easy', 'medium' or 'hard', once picked
     prompt: null,               // the prompt on screen right now
-    score: 0,                   // points scored this turn
+    score: 0,                   // points the sound-maker scored this turn
     guessed: 0,                 // how many prompts were guessed
+    guessers: [],               // Players mode: who guessed each one, e.g. [2, 4, 2]
     skipped: 0,                 // how many prompts were skipped
     secondsLeft: turnSeconds,
   };
@@ -281,19 +319,50 @@ export function drawPrompt(state) {
   };
 }
 
-// The team guessed it: add points to this turn, then show a new prompt.
-export function gotIt(state) {
-  if (state.phase !== 'acting') return state;
-  return drawPrompt({ ...state, turn: addGuess(state.turn) });
+// The prompt was guessed: add points to this turn, then show a new prompt.
+// In Players mode, `guesser` is the row (0, 1, 2 …) of the player who guessed
+// it. Leave it out and only the sound-maker scores, as in Teams mode.
+export function gotIt(state, guesser) {
+  if (state.phase !== 'acting' || !isAllowedGuesser(state, guesser)) return state;
+  return drawPrompt({ ...state, turn: addGuess(state, guesser) });
 }
 
-// Copy a turn, with one more prompt guessed and its points added.
-function addGuess(turn) {
+// Can this player be named as the guesser? Not the sound-maker, and not a row
+// that doesn't exist. A guess with no guesser named (undefined) is always fine,
+// and Teams mode ignores the guesser, because the whole team guesses together.
+function isAllowedGuesser(state, guesser) {
+  if (guesser === undefined || state.mode !== 'players') return true;
+  return (
+    Number.isInteger(guesser) &&
+    guesser >= 0 &&
+    guesser < state.teams.length &&
+    guesser !== state.currentTeam
+  );
+}
+
+// Copy the turn, with one more prompt guessed and its points added.
+// In Players mode, also remember who guessed it.
+function addGuess(state, guesser) {
+  const turn = state.turn;
+  const isNamed = state.mode === 'players' && guesser !== undefined;
   return {
     ...turn,
     score: turn.score + POINTS[turn.level],
     guessed: turn.guessed + 1,
+    guessers: isNamed ? [...turn.guessers, guesser] : turn.guessers,
   };
+}
+
+// The points each row scores this turn, in the same order as `teams`.
+// For example [0, 6, 2, 1]: the sound-maker (row 1) scored 6, and two guessers
+// scored 2 and 1. In Teams mode only the team that played scores.
+export function getTurnPoints(state) {
+  const points = state.teams.map(() => 0); // one 0 for each row
+  points[state.currentTeam] = state.turn.score;
+  for (const guesser of state.turn.guessers) {
+    points[guesser] += GUESSER_POINTS;
+  }
+  return points;
 }
 
 // Skip this prompt: no points, just show a new one.
@@ -317,19 +386,19 @@ export function timeUp(state) {
 }
 
 // The players answered that question (`inTime` is true or false), so the
-// turn is over: add its points to the team that just played. After the last
-// turn of the game, go straight to the final screen.
-export function endTurn(state, inTime) {
-  if (state.phase !== 'timeUp') return state;
+// turn is over: add everyone's points for this turn to their scores. In
+// Players mode, `guesser` says who got the last prompt in time, as in gotIt.
+// After the last turn of the game, go straight to the final screen.
+export function endTurn(state, inTime, guesser) {
+  if (state.phase !== 'timeUp' || !isAllowedGuesser(state, guesser)) return state;
 
-  // Yes scores the last prompt. No changes nothing: it isn't a skip.
-  const turn = inTime ? addGuess(state.turn) : state.turn;
+  // Yes scores the last prompt. No (Nobody, in Players mode) changes nothing:
+  // it isn't a skip.
+  const turn = inTime ? addGuess(state, guesser) : state.turn;
 
-  // Copy the teams list, changing only the team that just played.
-  const teams = state.teams.map((team, index) => {
-    if (index !== state.currentTeam) return team;
-    return { ...team, score: team.score + turn.score };
-  });
+  // Copy the teams list, adding each row's points for this turn.
+  const points = getTurnPoints({ ...state, turn: turn });
+  const teams = state.teams.map((team, index) => ({ ...team, score: team.score + points[index] }));
 
   const newState = { ...state, teams: teams, turn: turn };
 
@@ -383,8 +452,11 @@ const CLOSE_WIN = 2;       // winning by this many points, or fewer, was close
 // After any other turn, when several situations apply, the first one in this
 // list wins:
 //   lastRound    → the teams still to play know the score to beat
-//   newLeader    → the team that just played went into the lead
-//   tied         → two teams share the lead (tiedMany: three or more)
+//                  (targetReached in a target score game, which has no rounds to show)
+//   newLeader    → someone who scored this turn went into the lead
+//                  (in Players mode, the sound-maker or a guesser)
+//   tied         → two teams share the lead (tiedMany: three or more;
+//                  tiedManyPlayers in Players mode)
 //   close        → the leader is only a point or two ahead
 //   nearlyThere  → the leader is close to the target score
 //   bigTurn      → the team that just played scored a lot
@@ -408,20 +480,33 @@ export function getCommentary(state) {
   if (leader.score === 0) return null;
 
   if (isLastRound(state) && !isLastTurn(state)) {
-    return { type: 'lastRound', score: leader.score };
+    // A target score game shows no rounds, so say why it's the end instead.
+    const type = state.endMode === 'target' ? 'targetReached' : 'lastRound';
+    return { type: type, score: leader.score };
   }
 
-  // Before this turn, the team that just played had `points` fewer.
-  const scoreBefore = team.score - points;
-  const wasAloneInFront = state.teams.every((other) => other === team || other.score < scoreBefore);
-  if (leader === team && gap > 0 && !wasAloneInFront) {
-    return { type: 'newLeader', team: team, points: gap };
+  // A new leader is alone in front now, but wasn't before this turn. In
+  // Players mode that can be a guesser, not just the sound-maker, so work out
+  // everyone's score before this turn. (A leader who didn't score this turn
+  // must already have been alone in front, because scores never go down.)
+  const turnPoints = getTurnPoints(state);
+  const scoresBefore = state.teams.map((other, index) => other.score - turnPoints[index]);
+  const leaderIndex = state.teams.indexOf(leader);
+  const wasAloneInFront = scoresBefore.every(
+    (scoreBefore, index) => index === leaderIndex || scoreBefore < scoresBefore[leaderIndex]
+  );
+  if (gap > 0 && !wasAloneInFront) {
+    return { type: 'newLeader', team: leader, points: gap };
   }
 
   if (gap === 0) {
     const topTeams = getTopTeams(state);
     // Three or more names would make the line too long, so just count them.
-    if (topTeams.length > 2) return { type: 'tiedMany', count: topTeams.length, score: leader.score };
+    if (topTeams.length > 2) {
+      // "3 teams are level" or, in Players mode, "3 players are level".
+      const type = state.mode === 'players' ? 'tiedManyPlayers' : 'tiedMany';
+      return { type: type, count: topTeams.length, score: leader.score };
+    }
     return { type: 'tied', teams: topTeams, score: leader.score };
   }
   if (gap <= CLOSE_GAP) {
@@ -476,7 +561,7 @@ function createNextHome(state) {
     color: team.color,
   }));
   return {
-    ...createHome(state.decks, { turnSeconds: state.nextTurnSeconds, used: state.used }),
+    ...createHome(state.decks, { mode: state.mode, turnSeconds: state.nextTurnSeconds, used: state.used }),
     teams: teams,
     endMode: state.endMode,
     targetScore: state.targetScore,

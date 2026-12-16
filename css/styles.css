@@ -58,6 +58,7 @@
   /* Tap targets */
   --tap-min: 48px;       /* smallest anything tappable may be */
   --button-height: 76px; /* main buttons: I'm ready, Got it, Next turn */
+  --name-button-height: 56px; /* Players mode: the name buttons and Skip */
 }
 
 /* ---------- Basics ---------- */
@@ -574,12 +575,22 @@ h1:focus {
   gap: var(--space-s);
 }
 
-/* The commentary line on the turn result and final screens, e.g. "Red leads by 3 points." */
+/* The points, counts and commentary sit in the middle of the screen. */
+.turn-result {
+  align-items: center;
+  text-align: center;
+}
+
+/* The commentary line on the turn result and final screens, e.g. "Red leads by 3 points."
+   One style everywhere, in the button font, so players know it's commentary. */
 .notice {
   margin: 0;
   color: var(--color-action);
-  font-size: var(--text-input);
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-size: var(--text-l);
+  font-weight: 800;
+  line-height: 1.15;
+  overflow-wrap: anywhere; /* break a long team name rather than overflow */
 }
 
 /* ---------- Final screen ---------- */
@@ -658,12 +669,51 @@ h1:focus {
   font-size: var(--text-l);
 }
 
-/* A very long name ends in "…" instead of pushing the score off screen. */
+/* A long name stays on one line; ui.js makes its text smaller until it fits.
+   It ends in "…" only if even the smallest size doesn't fit. flex: 1 lets the
+   name fill the room left of the numbers, so ui.js can measure that room. */
 .score-name {
+  flex: 1;
   min-width: 0;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+
+/* The right-hand side of a row: this turn's points (if any), then the total. */
+.score-right {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-s);
+  flex-shrink: 0; /* the name shrinks, never the numbers */
+}
+
+/* Totals sit in a column 2 digits wide, so every "+N" lines up.
+   tabular-nums makes every digit the same width. */
+.score-value {
+  min-width: 2ch;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* This turn's points, e.g. "+6", in the accent colour like "+6 points" above.
+   Smaller, and in the body font, so it reads as a note beside the total. */
+.score-gain {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: var(--text-m);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-action);
+}
+
+/* Text for screen readers only: it takes no space on screen. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* ---------- Buttons ---------- */
@@ -732,6 +782,41 @@ h1:focus {
 
 .button-row .button-action {
   flex: 2;
+}
+
+/* ---------- Players mode on the Act screen ---------- */
+
+/* ui.js adds the class "players" to the Act screen in Players mode. */
+
+/* A smaller timer, to make room for up to 5 name buttons and Skip. */
+#screen-acting.players .timer {
+  width: min(170px, 26vh);
+}
+
+#screen-acting.players .timer-number {
+  font-size: 64px;
+}
+
+/* Two buttons to a row. Skip comes last, so with an odd number of names
+   it sits on its own, half width, on the left. */
+#screen-acting.players .button-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+#screen-acting.players .button-row .button {
+  min-height: var(--name-button-height);
+}
+
+/* A name button in its player's colour. A long name stays on one line;
+   ui.js makes its text smaller until it fits. */
+.button-name {
+  background: var(--color-team);
+  color: var(--color-on-action);
+  padding: 0 var(--space-xs); /* narrow, to leave room for long names */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis; /* only if even the smallest size doesn't fit */
 }
 
 /* ---------- Short screens ---------- */

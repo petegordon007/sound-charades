@@ -9,6 +9,7 @@ import {
   openHowTo,
   openSettings,
   setTurnSeconds,
+  setMode,
   goHome,
   addTeam,
   removeTeam,
@@ -131,6 +132,12 @@ function handleSettings() {
 }
 
 // Save the choice straight away, so it's remembered next time.
+function handlePlayMode(mode) {
+  update(setMode(state, mode));
+  save('mode', state.mode);
+}
+
+// The same for the turn length.
 function handleTurnLength(seconds) {
   update(setTurnSeconds(state, seconds));
   save('turnSeconds', state.turnSeconds);
@@ -217,6 +224,17 @@ function handleGotIt() {
   }
 }
 
+// Players mode: a name button was tapped. `guesser` is that player's row.
+// When time is up the name buttons stay put, so a late tap still counts.
+function handleGuesser(guesser) {
+  playGotIt();
+  if (state.phase === 'timeUp') {
+    finishTurn(true, guesser);
+  } else {
+    update(gotIt(state, guesser));
+  }
+}
+
 function handleSkip() {
   if (state.phase === 'timeUp') {
     finishTurn(false);
@@ -226,8 +244,9 @@ function handleSkip() {
 }
 
 // `inTime` says whether the team guessed the last prompt in time.
-function finishTurn(inTime) {
-  update(endTurn(state, inTime));
+// In Players mode, `guesser` says who guessed it.
+function finishTurn(inTime, guesser) {
+  update(endTurn(state, inTime, guesser));
   letScreenSleep();
 
   // The next button appears right where Yes and No were.
@@ -264,6 +283,7 @@ const prompts = await response.json();
 messages = await loadMessages();
 setCommentary(await loadCommentary());
 state = createHome(prompts, {
+  mode: load('mode'),
   turnSeconds: load('turnSeconds'),
   used: load('usedPrompts'),
   game: load('game'),
@@ -280,6 +300,10 @@ document.getElementById('resume-button').addEventListener('click', handleResume)
 document.getElementById('play-button').addEventListener('click', handlePlay);
 document.getElementById('how-to-button').addEventListener('click', handleHowTo);
 document.getElementById('settings-button').addEventListener('click', handleSettings);
+// In HTML it's data-play-mode; in JavaScript, dataset.playMode.
+for (const button of document.querySelectorAll('[data-play-mode]')) {
+  button.addEventListener('click', () => handlePlayMode(button.dataset.playMode));
+}
 for (const button of document.querySelectorAll('[data-seconds]')) {
   button.addEventListener('click', () => handleTurnLength(Number(button.dataset.seconds)));
 }
@@ -320,5 +344,12 @@ for (const card of document.querySelectorAll('.level-card')) {
 }
 document.getElementById('got-it-button').addEventListener('click', handleGotIt);
 document.getElementById('skip-button').addEventListener('click', handleSkip);
+// The name buttons are rebuilt for each sound-maker, so listen on the row
+// around them instead. A click "bubbles up" from the button to the row, and
+// closest() finds which name button (if any) it started on.
+document.getElementById('acting-buttons').addEventListener('click', (event) => {
+  const button = event.target.closest('[data-guesser]');
+  if (button) handleGuesser(Number(button.dataset.guesser));
+});
 nextTurnButton.addEventListener('click', handleNextTurn);
 playAgainButton.addEventListener('click', handlePlayAgain);
