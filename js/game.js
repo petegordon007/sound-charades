@@ -8,7 +8,7 @@
 // From there, players can go to any of these, and back again:
 //   'howTo'   → read the rules
 //   'settings' → switch the sound on or off
-//   'setup'   → choose the teams, how long a turn lasts and how the game ends
+//   'setup'   → choose Teams or Players mode, the teams, how long a turn lasts and how the game ends
 // Then a game moves through these phases, over and over:
 //   'pass'    → hand the phone to the next team's player
 //   'pick'    → that player chooses Easy, Medium or Hard
@@ -38,6 +38,13 @@ export const TOTAL_ROUNDS = 5;
 export const MIN_TEAMS = 2;
 export const MAX_TEAMS = 6;
 
+// Players mode needs at least 3 players: with 2, one of them would have a
+// reason to hold back. The most is the same as for teams.
+export const MIN_PLAYERS = 3;
+
+// The two ways to play: in teams, or everyone for themselves.
+const MODES = ['teams', 'players'];
+
 // Each team has its own colour, in the order of the Pride flag. `name` is used when the
 // players don't type one. `color` names a CSS class (team-red …) in styles.css.
 export const DEFAULT_TEAMS = [
@@ -54,13 +61,18 @@ export const DEFAULT_TEAMS = [
 const ADD_ORDER = ['red', 'blue', 'yellow', 'green', 'orange', 'purple'];
 
 // Make the state for when the app opens: the Home screen, with the setup
-// choices ready behind it (Red and Blue, with no names typed).
-// `saved` holds what was remembered from last time: { turnSeconds, used, game }.
+// choices ready behind it (Red and Blue with no names typed, plus Yellow in
+// Players mode).
+// `saved` holds what was remembered from last time: { mode, turnSeconds, used, game }.
 // Anything that wasn't saved is null or missing, so check before using it.
 export function createHome(decks, saved) {
-  const colors = ADD_ORDER.slice(0, MIN_TEAMS);
+  // 'teams' or 'players'. A saved setting could be out of date, so check it's one we offer.
+  const mode = MODES.includes(saved.mode) ? saved.mode : 'teams';
+  // Start with as few rows as the mode allows: 2 teams, or 3 players.
+  const colors = ADD_ORDER.slice(0, getMinTeams({ mode: mode }));
   return {
     phase: 'home',
+    mode: mode,
     teams: colors.map((color) => ({ name: '', color: color })),
     endMode: 'target',          // 'target' (target score) or 'rounds' (fixed rounds)
     targetScore: TARGET_SCORE,  // only used when endMode is 'target'
@@ -93,6 +105,7 @@ export function getGameToSave(state) {
 export function resumeGame(state) {
   if (state.phase !== 'home' || !state.savedGame) return state;
   const game = {
+    mode: 'teams', // a game saved before Players mode existed has no mode
     ...state.savedGame,
     nextTurnSeconds: state.turnSeconds,
     decks: state.decks,
@@ -154,9 +167,14 @@ function sortByRainbow(teams) {
   return [...teams].sort((a, b) => rainbow.indexOf(a.color) - rainbow.indexOf(b.color));
 }
 
+// The fewest rows the setup screen allows: 2 teams, or 3 players.
+export function getMinTeams(state) {
+  return state.mode === 'players' ? MIN_PLAYERS : MIN_TEAMS;
+}
+
 // Take out the team at this position in the list.
 export function removeTeam(state, index) {
-  if (state.phase !== 'setup' || state.teams.length <= MIN_TEAMS) return state;
+  if (state.phase !== 'setup' || state.teams.length <= getMinTeams(state)) return state;
   return { ...state, teams: state.teams.filter((team, i) => i !== index) };
 }
 
@@ -165,6 +183,18 @@ export function renameTeam(state, index, name) {
   if (state.phase !== 'setup') return state;
   const teams = state.teams.map((team, i) => (i === index ? { ...team, name: name } : team));
   return { ...state, teams: teams };
+}
+
+// Choose how to play: 'teams' or 'players'.
+// Players mode needs 3 rows, so add any that are missing. Going back to Teams
+// keeps every row: someone may have typed a name in it.
+export function setMode(state, mode) {
+  if (state.phase !== 'setup' || !MODES.includes(mode)) return state;
+  let newState = { ...state, mode: mode };
+  while (newState.teams.length < getMinTeams(newState)) {
+    newState = addTeam(newState);
+  }
+  return newState;
 }
 
 // Choose how long every turn lasts.
@@ -212,6 +242,7 @@ export function startGame(state) {
 function createGame(setup, teams) {
   return {
     phase: 'pass',
+    mode: setup.mode,           // 'teams' or 'players'; stays the same for the whole game
     teams: teams.map((team) => ({ name: team.name, color: team.color, score: 0 })),
     endMode: setup.endMode,
     targetScore: setup.targetScore,
@@ -479,7 +510,7 @@ function createNextHome(state) {
     color: team.color,
   }));
   return {
-    ...createHome(state.decks, { turnSeconds: state.nextTurnSeconds, used: state.used }),
+    ...createHome(state.decks, { mode: state.mode, turnSeconds: state.nextTurnSeconds, used: state.used }),
     teams: teams,
     endMode: state.endMode,
     targetScore: state.targetScore,

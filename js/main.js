@@ -9,6 +9,7 @@ import {
   openHowTo,
   openSettings,
   setTurnSeconds,
+  setMode,
   goHome,
   addTeam,
   removeTeam,
@@ -131,6 +132,12 @@ function handleSettings() {
 }
 
 // Save the choice straight away, so it's remembered next time.
+function handlePlayMode(mode) {
+  update(setMode(state, mode));
+  save('mode', state.mode);
+}
+
+// The same for the turn length.
 function handleTurnLength(seconds) {
   update(setTurnSeconds(state, seconds));
   save('turnSeconds', state.turnSeconds);
@@ -264,6 +271,7 @@ const prompts = await response.json();
 messages = await loadMessages();
 setCommentary(await loadCommentary());
 state = createHome(prompts, {
+  mode: load('mode'),
   turnSeconds: load('turnSeconds'),
   used: load('usedPrompts'),
   game: load('game'),
@@ -280,6 +288,10 @@ document.getElementById('resume-button').addEventListener('click', handleResume)
 document.getElementById('play-button').addEventListener('click', handlePlay);
 document.getElementById('how-to-button').addEventListener('click', handleHowTo);
 document.getElementById('settings-button').addEventListener('click', handleSettings);
+// In HTML it's data-play-mode; in JavaScript, dataset.playMode.
+for (const button of document.querySelectorAll('[data-play-mode]')) {
+  button.addEventListener('click', () => handlePlayMode(button.dataset.playMode));
+}
 for (const button of document.querySelectorAll('[data-seconds]')) {
   button.addEventListener('click', () => handleTurnLength(Number(button.dataset.seconds)));
 }

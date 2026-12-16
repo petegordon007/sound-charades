@@ -113,6 +113,12 @@
         <h1 tabindex="-1">Who's playing?</h1>
       </div>
 
+      <!-- Teams mode, or everyone plays for themselves. -->
+      <div class="option-row" role="group" aria-label="How to play">
+        <button class="option-button" data-play-mode="teams">Teams</button>
+        <button class="option-button" data-play-mode="players">Players (3+)</button>
+      </div>
+
       <div class="setup-group">
         <!-- Each name box points to this hint with aria-describedby. -->
         <p id="team-hint" class="label">Tap a name to change it</p>
@@ -152,7 +158,8 @@
         <p id="game-length" class="soft setup-note" hidden></p>
       </div>
 
-      <p class="soft setup-note">Team of one? Everyone guesses. Play fair!</p>
+      <!-- The text depends on the mode. Filled in by ui.js. -->
+      <p id="fair-play-note" class="soft setup-note">Teams of one? Select Players</p>
 
       <button id="start-game-button" class="button button-action">Start game</button>
     </section>

@@ -2,8 +2,8 @@
 
 import {
   POINTS,
-  MIN_TEAMS,
   MAX_TEAMS,
+  getMinTeams,
   DEFAULT_TEAMS,
   getDefaultName,
   getGameMinutes,
@@ -34,6 +34,8 @@ const secondsButtons = document.querySelectorAll('[data-seconds]');
 const soundButtons = document.querySelectorAll('[data-sound]');
 const teamList = document.getElementById('team-list');
 const addTeamButton = document.getElementById('add-team-button');
+const playModeButtons = document.querySelectorAll('[data-play-mode]');
+const fairPlayNote = document.getElementById('fair-play-note');
 const modeButtons = document.querySelectorAll('[data-mode]');
 const targetButtons = document.querySelectorAll('[data-target]');
 const roundsButtons = document.querySelectorAll('[data-rounds]');
@@ -229,12 +231,24 @@ export function showSoundChoice(isOn) {
   }
 }
 
-// The setup screen: one row per team, the turn length, and how the game ends.
+// The setup screen: Teams or Players, one row per team, the turn length,
+// and how the game ends.
 function drawSetup(state) {
   app.className = '';
 
-  const canRemove = state.teams.length > MIN_TEAMS;
-  const rows = state.teams.map((team, index) => createTeamRow(team, index, canRemove));
+  // In Players mode, each row is a player, so the words change.
+  const isPlayers = state.mode === 'players';
+  const rowKind = isPlayers ? 'player' : 'team';
+  for (const button of playModeButtons) {
+    markChosen(button, button.dataset.playMode === state.mode);
+  }
+  addTeamButton.textContent = `+ Add ${rowKind}`;
+  fairPlayNote.textContent = isPlayers
+    ? 'Everyone scores: guess first!'
+    : 'Teams of one? Select Players'; // one-person teams belong in Players mode
+
+  const canRemove = state.teams.length > getMinTeams(state);
+  const rows = state.teams.map((team, index) => createTeamRow(team, index, canRemove, rowKind));
   teamList.replaceChildren(...rows);
   addTeamButton.hidden = state.teams.length >= MAX_TEAMS;
 
@@ -282,7 +296,8 @@ const PENCIL_ICON = `
 //       <button class="remove-team" data-index="0">×</button>
 //     </div>
 //   </div>
-function createTeamRow(team, index, canRemove) {
+// `rowKind` is 'team' or 'player', for screen readers.
+function createTeamRow(team, index, canRemove, rowKind) {
   const defaultName = getDefaultName(team.color);
 
   const row = document.createElement('div');
@@ -299,7 +314,7 @@ function createTeamRow(team, index, canRemove) {
   input.maxLength = 16; // longer names get cut off ("…") on the scoreboard of a small phone
   input.autocomplete = 'off';
   input.enterKeyHint = 'done';
-  input.setAttribute('aria-label', `Name for team ${defaultName}`);
+  input.setAttribute('aria-label', `Name for ${rowKind} ${defaultName}`);
   input.setAttribute('aria-describedby', 'team-hint');
 
   nameBox.append(input);
@@ -311,7 +326,7 @@ function createTeamRow(team, index, canRemove) {
     button.className = 'remove-team';
     button.dataset.index = index;
     button.textContent = '×';
-    button.setAttribute('aria-label', `Remove team ${defaultName}`);
+    button.setAttribute('aria-label', `Remove ${rowKind} ${defaultName}`);
     nameBox.append(button);
     nameBox.classList.add('can-remove'); // the CSS makes room for the ×
   }
