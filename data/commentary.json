@@ -24,6 +24,11 @@
     "A {count}-way tie at the top, on {score}.",
     "{count} teams share the lead on {score}."
   ],
+  "tiedManyPlayers": [
+    "{count} players are level on {score}!",
+    "A {count}-way tie at the top, on {score}.",
+    "{count} players share the lead on {score}."
+  ],
   "close": [
     "Only {points} between {team} and {other}.",
     "{other} is just {points} behind {team}.",

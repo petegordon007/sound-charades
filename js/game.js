@@ -455,7 +455,8 @@ const CLOSE_WIN = 2;       // winning by this many points, or fewer, was close
 //                  (targetReached in a target score game, which has no rounds to show)
 //   newLeader    → someone who scored this turn went into the lead
 //                  (in Players mode, the sound-maker or a guesser)
-//   tied         → two teams share the lead (tiedMany: three or more)
+//   tied         → two teams share the lead (tiedMany: three or more;
+//                  tiedManyPlayers in Players mode)
 //   close        → the leader is only a point or two ahead
 //   nearlyThere  → the leader is close to the target score
 //   bigTurn      → the team that just played scored a lot
@@ -501,7 +502,11 @@ export function getCommentary(state) {
   if (gap === 0) {
     const topTeams = getTopTeams(state);
     // Three or more names would make the line too long, so just count them.
-    if (topTeams.length > 2) return { type: 'tiedMany', count: topTeams.length, score: leader.score };
+    if (topTeams.length > 2) {
+      // "3 teams are level" or, in Players mode, "3 players are level".
+      const type = state.mode === 'players' ? 'tiedManyPlayers' : 'tiedMany';
+      return { type: type, count: topTeams.length, score: leader.score };
+    }
     return { type: 'tied', teams: topTeams, score: leader.score };
   }
   if (gap <= CLOSE_GAP) {
