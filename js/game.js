@@ -383,6 +383,7 @@ const CLOSE_WIN = 2;       // winning by this many points, or fewer, was close
 // After any other turn, when several situations apply, the first one in this
 // list wins:
 //   lastRound    → the teams still to play know the score to beat
+//                  (targetReached in a target score game, which has no rounds to show)
 //   newLeader    → the team that just played went into the lead
 //   tied         → two teams share the lead (tiedMany: three or more)
 //   close        → the leader is only a point or two ahead
@@ -408,7 +409,9 @@ export function getCommentary(state) {
   if (leader.score === 0) return null;
 
   if (isLastRound(state) && !isLastTurn(state)) {
-    return { type: 'lastRound', score: leader.score };
+    // A target score game shows no rounds, so say why it's the end instead.
+    const type = state.endMode === 'target' ? 'targetReached' : 'lastRound';
+    return { type: type, score: leader.score };
   }
 
   // Before this turn, the team that just played had `points` fewer.

@@ -4,6 +4,11 @@
     "Last round! Everyone's chasing {score}.",
     "Last round! {score} is the score to beat."
   ],
+  "targetReached": [
+    "Target reached! Last chance to beat {score}.",
+    "Target reached! Can anyone beat {score}?",
+    "Target reached! {score} is the score to beat."
+  ],
   "newLeader": [
     "{team} takes the lead!",
     "{team} jumps into first place!",
