@@ -453,7 +453,8 @@ const CLOSE_WIN = 2;       // winning by this many points, or fewer, was close
 // list wins:
 //   lastRound    → the teams still to play know the score to beat
 //                  (targetReached in a target score game, which has no rounds to show)
-//   newLeader    → the team that just played went into the lead
+//   newLeader    → someone who scored this turn went into the lead
+//                  (in Players mode, the sound-maker or a guesser)
 //   tied         → two teams share the lead (tiedMany: three or more)
 //   close        → the leader is only a point or two ahead
 //   nearlyThere  → the leader is close to the target score
@@ -483,11 +484,18 @@ export function getCommentary(state) {
     return { type: type, score: leader.score };
   }
 
-  // Before this turn, the team that just played had `points` fewer.
-  const scoreBefore = team.score - points;
-  const wasAloneInFront = state.teams.every((other) => other === team || other.score < scoreBefore);
-  if (leader === team && gap > 0 && !wasAloneInFront) {
-    return { type: 'newLeader', team: team, points: gap };
+  // A new leader is alone in front now, but wasn't before this turn. In
+  // Players mode that can be a guesser, not just the sound-maker, so work out
+  // everyone's score before this turn. (A leader who didn't score this turn
+  // must already have been alone in front, because scores never go down.)
+  const turnPoints = getTurnPoints(state);
+  const scoresBefore = state.teams.map((other, index) => other.score - turnPoints[index]);
+  const leaderIndex = state.teams.indexOf(leader);
+  const wasAloneInFront = scoresBefore.every(
+    (scoreBefore, index) => index === leaderIndex || scoreBefore < scoresBefore[leaderIndex]
+  );
+  if (gap > 0 && !wasAloneInFront) {
+    return { type: 'newLeader', team: leader, points: gap };
   }
 
   if (gap === 0) {
