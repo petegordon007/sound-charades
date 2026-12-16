@@ -12,7 +12,7 @@
 // Then a game moves through these phases, over and over:
 //   'pass'    → hand the phone to the next team's player
 //   'pick'    → that player chooses Easy, Medium or Hard
-//   'acting'  → the timer is running; Got it / Skip
+//   'acting'  → the timer is running; Got it (in Players mode: who got it) / Skip
 //   'timeUp'  → the timer ran out; did they guess the last prompt in time?
 //   'turnEnd' → show this turn's points and every team's score
 // then back to 'pass' for the next team. The last turn of the game skips
@@ -22,6 +22,10 @@
 
 // How many points a correct guess is worth at each level.
 export const POINTS = { easy: 1, medium: 2, hard: 3 };
+
+// In Players mode, the player who guesses a prompt scores this many points,
+// whatever its level. The sound-maker still scores the level's points.
+export const GUESSER_POINTS = 1;
 
 // How long a turn can last, in seconds. Players choose one on the setup screen.
 const TURN_LENGTHS = [15, 30, 60, 90];
@@ -107,6 +111,8 @@ export function resumeGame(state) {
   const game = {
     mode: 'teams', // a game saved before Players mode existed has no mode
     ...state.savedGame,
+    // A turn saved before Players mode existed has no list of guessers.
+    turn: { guessers: [], ...state.savedGame.turn },
     nextTurnSeconds: state.turnSeconds,
     decks: state.decks,
     used: state.used,
@@ -263,8 +269,9 @@ function createTurn(turnSeconds) {
   return {
     level: null,                // 'easy', 'medium' or 'hard', once picked
     prompt: null,               // the prompt on screen right now
-    score: 0,                   // points scored this turn
+    score: 0,                   // points the sound-maker scored this turn
     guessed: 0,                 // how many prompts were guessed
+    guessers: [],               // Players mode: who guessed each one, e.g. [2, 4, 2]
     skipped: 0,                 // how many prompts were skipped
     secondsLeft: turnSeconds,
   };
@@ -312,19 +319,50 @@ export function drawPrompt(state) {
   };
 }
 
-// The team guessed it: add points to this turn, then show a new prompt.
-export function gotIt(state) {
-  if (state.phase !== 'acting') return state;
-  return drawPrompt({ ...state, turn: addGuess(state.turn) });
+// The prompt was guessed: add points to this turn, then show a new prompt.
+// In Players mode, `guesser` is the row (0, 1, 2 …) of the player who guessed
+// it. Leave it out and only the sound-maker scores, as in Teams mode.
+export function gotIt(state, guesser) {
+  if (state.phase !== 'acting' || !isAllowedGuesser(state, guesser)) return state;
+  return drawPrompt({ ...state, turn: addGuess(state, guesser) });
 }
 
-// Copy a turn, with one more prompt guessed and its points added.
-function addGuess(turn) {
+// Can this player be named as the guesser? Not the sound-maker, and not a row
+// that doesn't exist. A guess with no guesser named (undefined) is always fine,
+// and Teams mode ignores the guesser, because the whole team guesses together.
+function isAllowedGuesser(state, guesser) {
+  if (guesser === undefined || state.mode !== 'players') return true;
+  return (
+    Number.isInteger(guesser) &&
+    guesser >= 0 &&
+    guesser < state.teams.length &&
+    guesser !== state.currentTeam
+  );
+}
+
+// Copy the turn, with one more prompt guessed and its points added.
+// In Players mode, also remember who guessed it.
+function addGuess(state, guesser) {
+  const turn = state.turn;
+  const isNamed = state.mode === 'players' && guesser !== undefined;
   return {
     ...turn,
     score: turn.score + POINTS[turn.level],
     guessed: turn.guessed + 1,
+    guessers: isNamed ? [...turn.guessers, guesser] : turn.guessers,
   };
+}
+
+// The points each row scores this turn, in the same order as `teams`.
+// For example [0, 6, 2, 1]: the sound-maker (row 1) scored 6, and two guessers
+// scored 2 and 1. In Teams mode only the team that played scores.
+export function getTurnPoints(state) {
+  const points = state.teams.map(() => 0); // one 0 for each row
+  points[state.currentTeam] = state.turn.score;
+  for (const guesser of state.turn.guessers) {
+    points[guesser] += GUESSER_POINTS;
+  }
+  return points;
 }
 
 // Skip this prompt: no points, just show a new one.
@@ -348,19 +386,19 @@ export function timeUp(state) {
 }
 
 // The players answered that question (`inTime` is true or false), so the
-// turn is over: add its points to the team that just played. After the last
-// turn of the game, go straight to the final screen.
-export function endTurn(state, inTime) {
-  if (state.phase !== 'timeUp') return state;
+// turn is over: add everyone's points for this turn to their scores. In
+// Players mode, `guesser` says who got the last prompt in time, as in gotIt.
+// After the last turn of the game, go straight to the final screen.
+export function endTurn(state, inTime, guesser) {
+  if (state.phase !== 'timeUp' || !isAllowedGuesser(state, guesser)) return state;
 
-  // Yes scores the last prompt. No changes nothing: it isn't a skip.
-  const turn = inTime ? addGuess(state.turn) : state.turn;
+  // Yes scores the last prompt. No (Nobody, in Players mode) changes nothing:
+  // it isn't a skip.
+  const turn = inTime ? addGuess(state, guesser) : state.turn;
 
-  // Copy the teams list, changing only the team that just played.
-  const teams = state.teams.map((team, index) => {
-    if (index !== state.currentTeam) return team;
-    return { ...team, score: team.score + turn.score };
-  });
+  // Copy the teams list, adding each row's points for this turn.
+  const points = getTurnPoints({ ...state, turn: turn });
+  const teams = state.teams.map((team, index) => ({ ...team, score: team.score + points[index] }));
 
   const newState = { ...state, teams: teams, turn: turn };
 
