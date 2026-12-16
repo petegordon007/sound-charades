@@ -574,12 +574,22 @@ h1:focus {
   gap: var(--space-s);
 }
 
-/* The commentary line on the turn result and final screens, e.g. "Red leads by 3 points." */
+/* The points, counts and commentary sit in the middle of the screen. */
+.turn-result {
+  align-items: center;
+  text-align: center;
+}
+
+/* The commentary line on the turn result and final screens, e.g. "Red leads by 3 points."
+   One style everywhere, in the button font, so players know it's commentary. */
 .notice {
   margin: 0;
   color: var(--color-action);
-  font-size: var(--text-input);
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-size: var(--text-l);
+  font-weight: 800;
+  line-height: 1.15;
+  overflow-wrap: anywhere; /* break a long team name rather than overflow */
 }
 
 /* ---------- Final screen ---------- */
