@@ -27,7 +27,7 @@
   "close": [
     "Only {points} between {team} and {other}.",
     "{other} is just {points} behind {team}.",
-    "Neck and neck! {team} leads by {points}."
+    "It's so close! {team} leads by {points}."
   ],
   "nearlyThere": [
     "{team} needs just {points} to reach {target}.",
