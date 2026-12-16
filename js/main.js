@@ -131,13 +131,12 @@ function handleSettings() {
   pauseButton(settingsBackButton); // it appears right where "Settings" was
 }
 
-// Save the choice straight away, so it's remembered next time.
+// Teams or Players. Not saved: the app always opens on Teams.
 function handlePlayMode(mode) {
   update(setMode(state, mode));
-  save('mode', state.mode);
 }
 
-// The same for the turn length.
+// Save the turn length straight away, so it's remembered next time.
 function handleTurnLength(seconds) {
   update(setTurnSeconds(state, seconds));
   save('turnSeconds', state.turnSeconds);
@@ -283,7 +282,6 @@ const prompts = await response.json();
 messages = await loadMessages();
 setCommentary(await loadCommentary());
 state = createHome(prompts, {
-  mode: load('mode'),
   turnSeconds: load('turnSeconds'),
   used: load('usedPrompts'),
   game: load('game'),

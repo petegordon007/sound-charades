@@ -65,19 +65,18 @@ export const DEFAULT_TEAMS = [
 const ADD_ORDER = ['red', 'blue', 'yellow', 'green', 'orange', 'purple'];
 
 // Make the state for when the app opens: the Home screen, with the setup
-// choices ready behind it (Red and Blue with no names typed, plus Yellow in
-// Players mode).
-// `saved` holds what was remembered from last time: { mode, turnSeconds, used, game }.
+// choices ready behind it.
+// `saved` holds what was remembered from last time: { turnSeconds, used, game }.
 // Anything that wasn't saved is null or missing, so check before using it.
+// `mode` is only passed after a game, to keep the same one. When the app
+// opens, it's always Teams: a remembered mode turned out to be confusing.
 export function createHome(decks, saved) {
-  // 'teams' or 'players'. A saved setting could be out of date, so check it's one we offer.
+  // 'teams' or 'players'. Check it's one we offer.
   const mode = MODES.includes(saved.mode) ? saved.mode : 'teams';
-  // Start with as few rows as the mode allows: 2 teams, or 3 players.
-  const colors = ADD_ORDER.slice(0, getMinTeams({ mode: mode }));
   return {
     phase: 'home',
     mode: mode,
-    teams: colors.map((color) => ({ name: '', color: color })),
+    teams: createRows(mode),
     endMode: 'target',          // 'target' (target score) or 'rounds' (fixed rounds)
     targetScore: TARGET_SCORE,  // only used when endMode is 'target'
     totalRounds: TOTAL_ROUNDS,  // only used when endMode is 'rounds'
@@ -173,6 +172,13 @@ function sortByRainbow(teams) {
   return [...teams].sort((a, b) => rainbow.indexOf(a.color) - rainbow.indexOf(b.color));
 }
 
+// Fresh rows for the setup screen, with no names typed: as few as the mode
+// allows. Teams: Red and Blue. Players: Red, Yellow and Blue.
+function createRows(mode) {
+  const colors = ADD_ORDER.slice(0, getMinTeams({ mode: mode }));
+  return sortByRainbow(colors.map((color) => ({ name: '', color: color })));
+}
+
 // The fewest rows the setup screen allows: 2 teams, or 3 players.
 export function getMinTeams(state) {
   return state.mode === 'players' ? MIN_PLAYERS : MIN_TEAMS;
@@ -192,15 +198,14 @@ export function renameTeam(state, index, name) {
 }
 
 // Choose how to play: 'teams' or 'players'.
-// Players mode needs 3 rows, so add any that are missing. Going back to Teams
-// keeps every row: someone may have typed a name in it.
+// Changing the mode starts the rows again, with no names: 2 teams or
+// 3 players. Players flick between modes to see what each offers, and rows
+// left over from the other mode looked like a bug. Tapping the mode that's
+// already chosen changes nothing, so it can't wipe the names.
 export function setMode(state, mode) {
   if (state.phase !== 'setup' || !MODES.includes(mode)) return state;
-  let newState = { ...state, mode: mode };
-  while (newState.teams.length < getMinTeams(newState)) {
-    newState = addTeam(newState);
-  }
-  return newState;
+  if (mode === state.mode) return state;
+  return { ...state, mode: mode, teams: createRows(mode) };
 }
 
 // Choose how long every turn lasts.
