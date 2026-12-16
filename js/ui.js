@@ -35,13 +35,12 @@ const soundButtons = document.querySelectorAll('[data-sound]');
 const teamList = document.getElementById('team-list');
 const addTeamButton = document.getElementById('add-team-button');
 const playModeButtons = document.querySelectorAll('[data-play-mode]');
-const fairPlayNote = document.getElementById('fair-play-note');
+const setupNote = document.getElementById('setup-note');
 const modeButtons = document.querySelectorAll('[data-mode]');
 const targetButtons = document.querySelectorAll('[data-target]');
 const roundsButtons = document.querySelectorAll('[data-rounds]');
 const targetOptions = document.getElementById('target-options');
 const roundsOptions = document.getElementById('rounds-options');
-const gameLength = document.getElementById('game-length');
 // "Round 2 of 5" appears on two screens, so it has a class instead of an id.
 const roundLabels = document.querySelectorAll('.round-label');
 const passTeamName = document.getElementById('pass-team-name');
@@ -49,6 +48,7 @@ const pickTeamName = document.getElementById('pick-team-name');
 const levelChip = document.getElementById('level-chip');
 const promptText = document.getElementById('prompt-text');
 const promptHint = document.getElementById('prompt-hint');
+const actingButtons = document.getElementById('acting-buttons');
 const skipButton = document.getElementById('skip-button');
 const gotItButton = document.getElementById('got-it-button');
 const secondsLeft = document.getElementById('seconds-left');
@@ -146,11 +146,29 @@ export function render(state) {
   timer.classList.toggle('timer-low', turn.secondsLeft <= LOW_SECONDS);
   turnScore.textContent = '+' + turn.score;
 
+  // In Players mode, a name button for each guesser takes the place of Got it.
+  if (state.phase === 'acting' || state.phase === 'timeUp') {
+    drawGuesserButtons(state);
+  }
+
   // When time runs out, the same screen asks about the last prompt.
   const isTimeUp = state.phase === 'timeUp';
-  promptHint.textContent = isTimeUp ? 'Did they get it in time?' : 'No words. No miming.';
+  const isPlayers = state.mode === 'players';
+  if (!isTimeUp) {
+    promptHint.textContent = 'No words. No miming.';
+  } else if (isPlayers) {
+    promptHint.textContent = 'Who got it in time?';
+  } else {
+    promptHint.textContent = 'Did they get it in time?';
+  }
   promptHint.classList.toggle('question', isTimeUp);
-  skipButton.textContent = isTimeUp ? 'No' : 'Skip';
+  if (!isTimeUp) {
+    skipButton.textContent = 'Skip';
+  } else if (isPlayers) {
+    skipButton.textContent = 'Nobody';
+  } else {
+    skipButton.textContent = 'No';
+  }
   gotItButton.textContent = isTimeUp ? 'Yes' : 'Got it!';
 
   // Only rebuild a scoreboard when it's on screen, not on every timer tick.
@@ -194,6 +212,57 @@ function showScreen(newScreen) {
   // heading, so screen readers read it out and the Tab key starts from there.
   window.scrollTo(0, 0);
   newScreen.querySelector('h1').focus({ preventScroll: true });
+}
+
+// The smallest a name on a name button may shrink to, in pixels. The widest
+// name (16 W's) needs 10 px to fit on a half-width button at 375 px.
+const MIN_NAME_SIZE = 10;
+
+// Which buttons are on screen now, e.g. "players|2|Sam,Alex,Jo". render()
+// runs every second, and a button rebuilt in the middle of a tap would lose
+// the tap, so the buttons are only rebuilt when this changes.
+let guesserButtonsKey = '';
+
+// In Players mode: one button per player except the sound-maker, in their
+// colour, before Skip. In Teams mode: no name buttons, just Got it.
+function drawGuesserButtons(state) {
+  const isPlayers = state.mode === 'players';
+  const names = state.teams.map((team) => team.name).join(',');
+  const key = `${state.mode}|${state.currentTeam}|${names}`;
+  if (key === guesserButtonsKey) return;
+  guesserButtonsKey = key;
+
+  screens.acting.classList.toggle('players', isPlayers);
+  gotItButton.hidden = isPlayers;
+  for (const old of actingButtons.querySelectorAll('[data-guesser]')) {
+    old.remove();
+  }
+  if (!isPlayers) return;
+
+  state.teams.forEach((team, index) => {
+    if (index === state.currentTeam) return; // you can't guess your own sound
+
+    const button = document.createElement('button');
+    button.className = 'button button-name team-' + team.color;
+    button.dataset.guesser = index; // main.js reads this to know who guessed
+    button.textContent = team.name;
+    button.setAttribute('aria-label', `${team.name} got it`);
+    // insertBefore puts it in front of Skip, so Skip stays last.
+    actingButtons.insertBefore(button, skipButton);
+    fitName(button);
+  });
+}
+
+// Make a long name smaller until it fits on its button on one line.
+// It only works while the button is on screen, because a hidden button has no width.
+function fitName(button) {
+  button.style.fontSize = ''; // start from the normal size in styles.css
+  let size = parseFloat(getComputedStyle(button).fontSize);
+  // scrollWidth is how wide the text wants to be; clientWidth is how wide the button is.
+  while (button.scrollWidth > button.clientWidth && size > MIN_NAME_SIZE) {
+    size -= 1;
+    button.style.fontSize = size + 'px';
+  }
 }
 
 // Show the secret prompt. A new one pops in, so it's clear that it changed.
@@ -243,9 +312,6 @@ function drawSetup(state) {
     markChosen(button, button.dataset.playMode === state.mode);
   }
   addTeamButton.textContent = `+ Add ${rowKind}`;
-  fairPlayNote.textContent = isPlayers
-    ? 'Everyone scores: guess first!'
-    : 'Teams of one? Select Players'; // one-person teams belong in Players mode
 
   const canRemove = state.teams.length > getMinTeams(state);
   const rows = state.teams.map((team, index) => createTeamRow(team, index, canRemove, rowKind));
@@ -256,8 +322,13 @@ function drawSetup(state) {
   const isRounds = state.endMode === 'rounds';
   targetOptions.hidden = isRounds;
   roundsOptions.hidden = !isRounds;
-  gameLength.hidden = !isRounds;
-  gameLength.textContent = `About ${getGameMinutes(state)} minutes`;
+
+  // One line at the bottom, so nothing above it moves when it changes.
+  // "Teams of one?": one-person teams belong in Players mode.
+  const modeNote = isPlayers ? 'Everyone scores: guess first!' : 'Teams of one? Select Players';
+  setupNote.textContent = isRounds
+    ? `About ${getGameMinutes(state)} minutes · ${modeNote}`
+    : modeNote;
 
   for (const button of secondsButtons) {
     markChosen(button, Number(button.dataset.seconds) === state.turnSeconds);

@@ -155,11 +155,11 @@
           <button class="option-button" data-rounds="5">5</button>
           <button class="option-button" data-rounds="7">7</button>
         </div>
-        <p id="game-length" class="soft setup-note" hidden></p>
       </div>
 
-      <!-- The text depends on the mode. Filled in by ui.js. -->
-      <p id="fair-play-note" class="soft setup-note">Teams of one? Select Players</p>
+      <!-- How long a fixed rounds game takes, and a line about the mode.
+           Filled in by ui.js. -->
+      <p id="setup-note" class="soft setup-note">Teams of one? Select Players</p>
 
       <button id="start-game-button" class="button button-action">Start game</button>
     </section>
@@ -249,7 +249,9 @@
     </section>
 
     <!-- Screen 7: make the sound (phase "acting"). When time runs out (phase
-         "timeUp"), ui.js changes the hint and the words on the two buttons. -->
+         "timeUp"), ui.js changes the hint and the words on the buttons.
+         In Players mode, ui.js puts a name button for each guesser before
+         Skip, and hides Got it. -->
     <section id="screen-acting" class="screen" hidden>
       <div class="top-row">
         <p class="soft">This turn <strong id="turn-score" class="accent">+0</strong></p>
@@ -275,7 +277,7 @@
         <p id="prompt-hint" class="soft" role="status">No words. No miming.</p>
       </div>
 
-      <div class="button-row">
+      <div id="acting-buttons" class="button-row">
         <button id="skip-button" class="button button-quiet">Skip</button>
         <button id="got-it-button" class="button button-action">Got it!</button>
       </div>

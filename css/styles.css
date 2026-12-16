@@ -58,6 +58,7 @@
   /* Tap targets */
   --tap-min: 48px;       /* smallest anything tappable may be */
   --button-height: 76px; /* main buttons: I'm ready, Got it, Next turn */
+  --name-button-height: 56px; /* Players mode: the name buttons and Skip */
 }
 
 /* ---------- Basics ---------- */
@@ -742,6 +743,41 @@ h1:focus {
 
 .button-row .button-action {
   flex: 2;
+}
+
+/* ---------- Players mode on the Act screen ---------- */
+
+/* ui.js adds the class "players" to the Act screen in Players mode. */
+
+/* A smaller timer, to make room for up to 5 name buttons and Skip. */
+#screen-acting.players .timer {
+  width: min(170px, 26vh);
+}
+
+#screen-acting.players .timer-number {
+  font-size: 64px;
+}
+
+/* Two buttons to a row. Skip comes last, so with an odd number of names
+   it sits on its own, half width, on the left. */
+#screen-acting.players .button-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+#screen-acting.players .button-row .button {
+  min-height: var(--name-button-height);
+}
+
+/* A name button in its player's colour. A long name stays on one line;
+   ui.js makes its text smaller until it fits. */
+.button-name {
+  background: var(--color-team);
+  color: var(--color-on-action);
+  padding: 0 var(--space-xs); /* narrow, to leave room for long names */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis; /* only if even the smallest size doesn't fit */
 }
 
 /* ---------- Short screens ---------- */

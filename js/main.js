@@ -224,6 +224,17 @@ function handleGotIt() {
   }
 }
 
+// Players mode: a name button was tapped. `guesser` is that player's row.
+// When time is up the name buttons stay put, so a late tap still counts.
+function handleGuesser(guesser) {
+  playGotIt();
+  if (state.phase === 'timeUp') {
+    finishTurn(true, guesser);
+  } else {
+    update(gotIt(state, guesser));
+  }
+}
+
 function handleSkip() {
   if (state.phase === 'timeUp') {
     finishTurn(false);
@@ -233,8 +244,9 @@ function handleSkip() {
 }
 
 // `inTime` says whether the team guessed the last prompt in time.
-function finishTurn(inTime) {
-  update(endTurn(state, inTime));
+// In Players mode, `guesser` says who guessed it.
+function finishTurn(inTime, guesser) {
+  update(endTurn(state, inTime, guesser));
   letScreenSleep();
 
   // The next button appears right where Yes and No were.
@@ -332,5 +344,12 @@ for (const card of document.querySelectorAll('.level-card')) {
 }
 document.getElementById('got-it-button').addEventListener('click', handleGotIt);
 document.getElementById('skip-button').addEventListener('click', handleSkip);
+// The name buttons are rebuilt for each sound-maker, so listen on the row
+// around them instead. A click "bubbles up" from the button to the row, and
+// closest() finds which name button (if any) it started on.
+document.getElementById('acting-buttons').addEventListener('click', (event) => {
+  const button = event.target.closest('[data-guesser]');
+  if (button) handleGuesser(Number(button.dataset.guesser));
+});
 nextTurnButton.addEventListener('click', handleNextTurn);
 playAgainButton.addEventListener('click', handlePlayAgain);
