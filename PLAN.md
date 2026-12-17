@@ -138,9 +138,11 @@ Built on the branch `phase-4-content`, one commit per step.
 | Medium, 2 points | Needs a few sounds, or could be mistaken for something else | popcorn |
 | Hard, 3 points | A noise-maker with a twist, where you can hear both halves; a scene made of famous sounds; or a tune everyone can hum | ghost with hiccups |
 
+**Prompts are private from now on.** This repo is public, so `data/prompts.json` is frozen. New or changed prompts, drafts, and notes about particular prompts go only in a separate private repo (not created yet). The full rule is in `CLAUDE.md`.
+
 ### Playtest questions
 
-- Which prompts work well, and which are impossible, boring, awkward or at the wrong level? Frequent skips are a clue. Replace any that fail.
+- Which prompts work well, and which are impossible, boring, awkward or at the wrong level? Frequent skips are a clue. Replace any that fail. (Write the answers in the private prompts repo, not here.)
 - Do the Home screen messages raise a smile? Which should be cut, changed or added? Do players see them often enough?
 - New teams slot into rainbow order, so one can appear in the middle of the list. Do players find that confusing? If so, highlight the new row or put the cursor in its name box.
 - Do players read the commentary out without being asked? Pete's hypothesis: the bolder commentary (Phase 8 step 2) is obvious enough that they will. Which lines fall flat?
@@ -366,7 +368,7 @@ sound-charades/
   icons/icon.svg     the icon in browser tabs
   icons/icon-180.png the same icon, for a phone's home screen
   icons/link-preview.png  the picture chat apps show with the link
-  data/prompts.json  the prompt deck
+  data/prompts.json  the prompt deck (frozen: new prompt work is private)
   data/messages.json the messages on the Home screen
   data/commentary.json  the lines about the race, on the result and winners screens
   tools/check-prompts.mjs  checks the deck for mistakes (not part of the game)
@@ -493,7 +495,7 @@ Tick each skill off when you can explain it to someone else without Claude's hel
 
 Phases 0 to 9 are done, and the game is live: 2 to 6 teams or 3 to 6 players, three levels, two ways to end the game, 278 prompts (120 easy, 88 medium, 70 hard), game commentary, and games you can resume. Setup is split into two screens.
 
-Next: finish "Getting ready for the alpha", then have a playtest. It covers everything since Phase 7, so use the Playtest questions above. Still open: the target scores, editing prompts after playtests, Versus mode, and up to 8 players or teams.
+Next: finish "Getting ready for the alpha", starting with the prompt log, then have a playtest. Before the link is shared, Pete will settle the licensing. The current thinking, not yet decided, is to keep the app open source and the prompts proprietary, in a separate private repo. It covers everything since Phase 7, so use the Playtest questions above. Still open: the target scores, editing prompts after playtests (in the private repo), Versus mode, and up to 8 players or teams.
 
 The project is on GitHub at https://github.com/petegordon007/sound-charades. Run `git push` after merging a phase into `main`, so the online copy stays up to date. Pushing to `main` also updates the live game, through GitHub Pages.
 

@@ -24,6 +24,23 @@ tools unless I ask.
     Prompts live in data/prompts.json.
     Colours, fonts and spacing are CSS variables in css/styles.css.
 
+Prompts are private
+
+The prompts are the game's main IP. This repo is public, so no new work on
+the prompts goes in it.
+
+    Treat data/prompts.json as frozen: don't add, reword, re-level or remove
+    prompts there. The prompts already in it were public before this rule.
+    Prompt work means new prompts, edits, drafts, ideas for packs, and notes
+    or playtest results about particular prompts.
+    It goes only in the separate private prompts repo. Until that repo exists,
+    ask me where to put it; never save it in this folder.
+    This covers every file here, including PLAN.md, code comments, tests and
+    sample data, and also commit messages, branch names, issues and pull
+    requests. Use prompts that are already public as examples.
+    Before every commit, check git diff --staged for prompt work. If you find
+    any, stop and tell me. Once pushed, it can't be made private again.
+
 How we work
 
     For anything bigger than a small fix, show me a plan and wait for my OK.

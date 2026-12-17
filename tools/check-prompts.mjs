@@ -1,4 +1,5 @@
 // Checks data/prompts.json against the prompt rules in PLAN.md (Phase 4).
+// That file is frozen: new prompt work is private (see CLAUDE.md).
 // The game doesn't use this file. Run it from the project folder with:
 //   node tools/check-prompts.mjs
 //
