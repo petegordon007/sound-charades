@@ -115,6 +115,9 @@ const FIREWORKS = [
   { x: 286, y: 62, size: 140, launch: 3.2 },
 ];
 
+// How long a rocket flies before it bursts, in seconds, as in styles.css.
+const FLIGHT_SECONDS = 0.55;
+
 // Room for the letters' dark outline and shadow, above and below them.
 const OUTLINE_SPACE = 12;
 
@@ -560,6 +563,13 @@ function drawFireworks(topTeams) {
   const others = DEFAULT_TEAMS.map((team) => team.color).filter((color) => color !== first);
   const colors = [first, ...others, last];
   fireworks.innerHTML = FIREWORKS.map((place, index) => createFirework(place, colors[index])).join('');
+}
+
+// When each firework bursts, in seconds after the final screen appears, so
+// main.js can play a pop for each. With "reduce motion" on there are none.
+export function getBurstTimes() {
+  if (reduceMotion.matches) return [];
+  return FIREWORKS.map((firework) => firework.launch + FLIGHT_SECONDS);
 }
 
 // One rocket and its burst, as SVG. styles.css does the moving. The burst is

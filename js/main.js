@@ -33,9 +33,19 @@ import {
 } from './game.js';
 import { startTimer } from './timer.js';
 import { save, load } from './storage.js';
-import { setSoundOn, wakeSound, playTick, playTimeUp, playGotIt, playFanfare } from './sound.js';
+import {
+  setSoundOn,
+  wakeSound,
+  playTick,
+  playTimeUp,
+  playGotIt,
+  playDrumRoll,
+  playFanfare,
+  playFireworks,
+  stopSounds,
+} from './sound.js';
 import { keepScreenOn, letScreenSleep } from './wakelock.js';
-import { render, showMessage, showSoundChoice, setCommentary } from './ui.js';
+import { render, showMessage, showSoundChoice, setCommentary, getBurstTimes } from './ui.js';
 
 // The timer ticks out loud for this many seconds at the end of a turn.
 const TICKING_SECONDS = 5;
@@ -43,6 +53,10 @@ const TICKING_SECONDS = 5;
 // How long "And the winner is…" stays on screen before the winner appears,
 // in milliseconds (1000 is one second).
 const REVEAL_DELAY = 2200;
+
+// The drum roll starts this long after that screen appears, so the "got it"
+// ding has finished, and it ends as the winner appears.
+const DRUM_ROLL_WAIT = 400;
 
 let state;       // the current game state
 let messages;    // the list of messages for the Home screen
@@ -274,10 +288,12 @@ function finishTurn(inTime, guesser) {
 // "And the winner is…" is on screen. Wait a moment, then show the winner.
 // setTimeout runs a function once, after a delay in milliseconds.
 function startReveal() {
+  setTimeout(() => playDrumRoll((REVEAL_DELAY - DRUM_ROLL_WAIT) / 1000), DRUM_ROLL_WAIT);
   setTimeout(() => {
     update(showWinner(state));
     pauseButton(playAgainButton); // in case someone is still tapping
     playFanfare();
+    playFireworks(getBurstTimes());
   }, REVEAL_DELAY);
 }
 
@@ -290,6 +306,7 @@ function handleNextTurn() {
 }
 
 function handlePlayAgain() {
+  stopSounds(); // the tune may not have finished
   update(playAgain(state));
   pauseButton(nextButton); // it appears right where "Play again" was
 }
