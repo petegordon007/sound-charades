@@ -113,6 +113,7 @@ export function resumeGame(state) {
   if (state.phase !== 'home' || !state.savedGame) return state;
   const game = {
     mode: 'teams', // a game saved before Players mode existed has no mode
+    roundScores: [], // nor does an older game have these
     ...state.savedGame,
     // A turn saved before Players mode existed has no list of guessers.
     turn: { guessers: [], ...state.savedGame.turn },
@@ -285,6 +286,9 @@ function createGame(setup, teams) {
     turnSeconds: setup.turnSeconds,     // stays the same for the whole game
     nextTurnSeconds: setup.turnSeconds, // the latest choice, for the next game
     round: 1,                   // the round being played, counting from 1
+    // Everyone's score at the end of each round, for the final commentary,
+    // e.g. [[3, 0], [5, 8]]: after round 1 it was 3 to 0, after round 2, 5 to 8.
+    roundScores: [],
     currentTeam: 0,             // index into `teams`: 0 = first team
     decks: setup.decks,
     used: setup.used,           // carries on from the last game, so prompts don't repeat
@@ -431,6 +435,11 @@ export function endTurn(state, inTime, guesser) {
 
   const newState = { ...state, teams: teams, turn: turn };
 
+  // Everyone has played this round: remember the scores.
+  if (isLastTurnOfRound(state)) {
+    newState.roundScores = [...state.roundScores, teams.map((team) => team.score)];
+  }
+
   // Check with the new scores: in a target score game, the last guess
   // can be the one that makes this the last round.
   const phase = isLastTurn(newState) ? 'reveal' : 'turnEnd';
@@ -469,15 +478,13 @@ const CLOSE_GAP = 2;       // the top two are this many points apart, or fewer
 const NEARLY_THERE = 3;    // the leader needs this many points, or fewer, to reach the target
 const BIG_TURN = 10;       // this many points, or more, in one turn
 const CLOSE_WIN = 2;       // winning by this many points, or fewer, was close
+const LONG_LEAD = 3;       // leading after every round only counts in a game of this many rounds, or more
 
 // Which situation to comment on. It returns facts only, such as
 // { type: 'newLeader', team: {…}, points: 2 }, and ui.js chooses the words.
 // `points` is a number of points, such as a lead; `score` is a team's total.
 //
-// At the end of the game (phase 'gameOver') it's one of:
-//   draw         → two or more teams share the top score
-//   closeWin     → the winner won by a point or two
-//   clearWin     → the winner won by more
+// At the end of the game (phase 'gameOver'), see getFinalCommentary below.
 // After any other turn, when several situations apply, the first one in this
 // list wins:
 //   lastRound    → the teams still to play know the score to beat
@@ -500,11 +507,7 @@ export function getCommentary(state) {
   const leader = ranked[0];
   const gap = leader.score - ranked[1].score; // how far ahead the leader is
 
-  if (state.phase === 'gameOver') {
-    if (gap === 0) return { type: 'draw' };
-    if (gap <= CLOSE_WIN) return { type: 'closeWin', points: gap };
-    return { type: 'clearWin', points: gap };
-  }
+  if (state.phase === 'gameOver') return getFinalCommentary(state, leader, gap);
 
   if (leader.score === 0) return null;
 
@@ -552,6 +555,42 @@ export function getCommentary(state) {
   }
 
   return { type: 'lead', team: leader, points: gap };
+}
+
+// The commentary at the end of the game. The first that applies wins:
+//   draw         → two or more teams share the top score
+//   closeWin     → the winner won by a point or two
+//   comeback     → the winner was last, or joint last, after an earlier round
+//   alwaysAhead  → the winner was alone in front after every round
+//   bigFinish    → the winner scored a lot in the last round
+//   clearWin     → otherwise, how much they won by
+function getFinalCommentary(state, winner, gap) {
+  if (gap === 0) return { type: 'draw' };
+  if (gap <= CLOSE_WIN) return { type: 'closeWin', points: gap };
+
+  // The next three look back at the scores after each round before the last.
+  // A game that started in an older version of the app has some missing, and
+  // a game of one round has nothing to look back at.
+  const hasAllRounds = state.roundScores.length === state.round;
+  if (hasAllRounds && state.round > 1) {
+    const index = state.teams.indexOf(winner);
+    const earlier = state.roundScores.slice(0, -1); // all but the last round
+
+    const wasLast = earlier.some((scores) => {
+      const lowest = Math.min(...scores);
+      return scores[index] === lowest && Math.max(...scores) > lowest;
+    });
+    if (wasLast) return { type: 'comeback' };
+
+    const wasAlwaysAhead = earlier.every((scores) =>
+      scores.every((score, other) => other === index || score < scores[index]));
+    if (wasAlwaysAhead && state.round >= LONG_LEAD) return { type: 'alwaysAhead', team: winner };
+
+    const lastRoundPoints = winner.score - earlier[earlier.length - 1][index];
+    if (lastRoundPoints >= BIG_TURN) return { type: 'bigFinish', points: lastRoundPoints };
+  }
+
+  return { type: 'clearWin', points: gap };
 }
 
 // The suspense is over: show who won.
