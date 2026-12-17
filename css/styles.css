@@ -701,6 +701,53 @@ h1:focus {
   opacity: 0;
 }
 
+/* Fireworks. Each shape is drawn twice: a thick dark outline, then the colour
+   on top, like the letters. They're only seen while they move. */
+.rocket,
+.burst {
+  opacity: 0;
+}
+
+.rocket path {
+  stroke: var(--color-bg);
+  stroke-width: 4;
+  stroke-linejoin: round;
+}
+
+.rocket .rocket-body {
+  fill: var(--color-team);
+}
+
+.rocket .rocket-flame {
+  fill: var(--color-team-yellow);
+}
+
+.burst path {
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke: var(--color-team);
+}
+
+.burst .burst-inner {
+  stroke-width: 5;
+  stroke: var(--color-text);
+}
+
+.burst .burst-outline {
+  stroke-width: 13;
+  stroke: var(--color-bg);
+}
+
+/* How far a rocket flies before it bursts. Shorter when the scores start
+   higher up the screen, so it never crosses them. */
+#fireworks {
+  --flight: 230px;
+}
+
+.many-scores #fireworks {
+  --flight: 110px;
+}
+
 /* The winner's name takes all the space above the points. */
 .winner-title {
   position: relative;
@@ -867,6 +914,41 @@ h1:focus {
 
   #final-scoreboard {
     animation: rise-in 0.5s 2.5s ease-out backwards;
+  }
+
+  /* The fireworks, from 1.5 to 5 seconds, in the top half of the screen. ui.js
+     gives each rocket its launch time (--launch). It flies for 0.55 seconds,
+     then its burst takes over in the same place. */
+  .rocket {
+    animation: fly-up 0.55s var(--launch) cubic-bezier(0.2, 0.6, 0.4, 1) backwards;
+  }
+
+  /* No "backwards" here: a burst must stay hidden until its rocket arrives. */
+  .burst {
+    animation: burst-fade 1.15s calc(var(--launch) + 0.55s) linear;
+  }
+
+  /* Each burst has 12 lines, and each line counts as 100 long. A dash of 32
+     with a gap of 68 slides from the middle of every line to its end. It stops
+     2 short at both ends, or the next dash would show there as a dot. */
+  .burst path {
+    stroke-dasharray: 32 68;
+    stroke-dashoffset: -66;
+    animation: burst-out 0.95s calc(var(--launch) + 0.55s) cubic-bezier(0.1, 0.7, 0.3, 1) backwards;
+  }
+
+  @keyframes fly-up {
+    0% { opacity: 0; transform: translateY(var(--flight)); }
+    15%, 90% { opacity: 1; }
+  }
+
+  @keyframes burst-fade {
+    0%, 60% { opacity: 1; transform: none; }
+    100% { opacity: 0; transform: translateY(14px); }
+  }
+
+  @keyframes burst-out {
+    from { stroke-dashoffset: -2; }
   }
 
   @keyframes pop-in {
@@ -1108,6 +1190,10 @@ h1:focus {
 @media (max-height: 600px) {
   .many-scores #final-commentary {
     display: none;
+  }
+
+  #fireworks {
+    --flight: 110px;
   }
 }
 

@@ -3,6 +3,7 @@
 import {
   POINTS,
   MAX_TEAMS,
+  DEFAULT_TEAMS,
   getMinTeams,
   getDefaultName,
   getGameMinutes,
@@ -72,6 +73,7 @@ const revealUnit = document.getElementById('reveal-unit');
 const revealDetail = document.getElementById('reveal-detail');
 const finalCommentary = document.getElementById('final-commentary');
 const finalHeading = document.getElementById('final-heading');
+const fireworks = document.getElementById('fireworks');
 const finalPoints = document.getElementById('final-points');
 const finalScoreboard = document.getElementById('final-scoreboard');
 const finalRows = document.getElementById('final-rows');
@@ -99,6 +101,19 @@ const MAX_DRAW_SIZE = 62;
 // long title has a shorter wait, so its last letter starts within MAX_WAIT.
 const LETTER_GAP = 0.06;
 const MAX_WAIT = 0.6;
+
+// The fireworks on the final screen: where each one bursts (x across, y down,
+// on a drawing 375 wide), how big it is, and when its rocket launches, in
+// seconds after the screen appears. They all stay in the top half.
+const FIREWORKS = [
+  { x: 62, y: 92, size: 130, launch: 1.5 },
+  { x: 312, y: 84, size: 130, launch: 1.8 },
+  { x: 186, y: 66, size: 110, launch: 2.15 },
+  { x: 44, y: 196, size: 110, launch: 2.5 },
+  { x: 334, y: 190, size: 110, launch: 2.65 },
+  { x: 92, y: 62, size: 140, launch: 3.1 },
+  { x: 286, y: 62, size: 140, launch: 3.2 },
+];
 
 // Room for the letters' dark outline and shadow, above and below them.
 const OUTLINE_SPACE = 12;
@@ -534,6 +549,54 @@ function drawGameOver(state) {
 
   // Last, because the letters fill whatever space is left.
   drawWinnerTitle(topTeams);
+  drawFireworks(topTeams);
+}
+
+// The first and last fireworks are in the winner's colour (in a draw, the
+// first two winners' colours). The five between use the other team colours.
+function drawFireworks(topTeams) {
+  const first = topTeams[0].color;
+  const last = topTeams[1]?.color ?? first; // ?. and ?? cope with no second team
+  const others = DEFAULT_TEAMS.map((team) => team.color).filter((color) => color !== first);
+  const colors = [first, ...others, last];
+  fireworks.innerHTML = FIREWORKS.map((place, index) => createFirework(place, colors[index])).join('');
+}
+
+// One rocket and its burst, as SVG. styles.css does the moving. The burst is
+// drawn 200 wide, then scaled to its size. pathLength="1200" makes each of
+// its 12 lines count as 100 long, whatever their real length.
+function createFirework({ x, y, size, launch }, color) {
+  const outer = getBurstLines(8, 96, 0);
+  const inner = getBurstLines(4, 62, 15);
+  return `
+    <g class="team-${color}" style="--launch: ${launch}s" transform="translate(${x} ${y})">
+      <g class="rocket">
+        <path class="rocket-flame" d="M-4 34H4L0 64Z" />
+        <path class="rocket-body" d="M0 3Q8 12 7 34H-7Q-8 12 0 3Z" />
+      </g>
+      <g transform="scale(${size / 200})">
+        <g class="burst">
+          <path class="burst-outline" pathLength="1200" d="${outer}" />
+          <path pathLength="1200" d="${outer}" />
+          <path class="burst-outline" pathLength="1200" d="${inner}" />
+          <path class="burst-inner" pathLength="1200" d="${inner}" />
+        </g>
+      </g>
+    </g>`;
+}
+
+// 12 lines pointing out from the middle, like the hours on a clock. Each goes
+// from `start` to `end` away from the middle; `turn` turns them all, in degrees.
+// Math.cos and Math.sin turn an angle into how far across and down to go.
+function getBurstLines(start, end, turn) {
+  let path = '';
+  for (let i = 0; i < 12; i++) {
+    const angle = (i * 30 + turn) * Math.PI / 180;
+    const across = Math.cos(angle);
+    const down = Math.sin(angle);
+    path += `M${across * start} ${down * start}L${across * end} ${down * end}`;
+  }
+  return path;
 }
 
 // "Red wins!", "Red & Blue draw!" or "3-way draw!" in big cartoon letters.
