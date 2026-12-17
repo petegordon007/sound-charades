@@ -782,9 +782,7 @@ h1:focus {
 }
 
 .winner-points > span {
-  display: inline-flex;
-  align-items: baseline;
-  gap: var(--space-s);
+  display: inline-block;
   padding: var(--space-xs) var(--space-l);
   background: var(--color-bg);
   border-radius: var(--radius-pill);

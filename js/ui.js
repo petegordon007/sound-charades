@@ -509,10 +509,12 @@ function drawGameOver(state) {
   const isDraw = topTeams.length > 1;
   if (!isDraw) app.className = 'team-' + topTeams[0].color;
 
-  // Highest score first. Each row is matched with its points before sorting,
-  // so a "+N" stays with the right name. (sort() changes the list it's given,
-  // but getScoreRows makes a new one, so the game's teams keep their order.)
-  const ranked = getScoreRows(state).sort((a, b) => b.team.score - a.team.score);
+  // Highest score first. (sort() changes the list it's given, but map() makes
+  // a new one, so the game's teams keep their order.) No "+N" here: at the end,
+  // only the totals matter, and the suspense screen showed the last turn.
+  const ranked = state.teams
+    .map((team) => ({ team: team, gained: 0 }))
+    .sort((a, b) => b.team.score - a.team.score);
 
   // One or two names fit in the big letters, so they don't need a row as
   // well. With three or more at the top, everyone goes in the rows.
@@ -522,13 +524,10 @@ function drawGameOver(state) {
   screens.gameOver.classList.toggle('many-scores', others.length >= MANY_SCORES);
   drawScoreboard(finalRows, others);
 
-  // e.g. "24 points +9", or "18 points each" for a draw.
+  // e.g. "24 points", or "18 points each" for a draw.
   const score = topTeams[0].score;
   const unit = score === 1 ? 'point' : 'points';
   finalPoints.textContent = isDraw ? `${score} ${unit} each` : `${score} ${unit}`;
-  if (!isDraw && ranked[0].gained > 0) {
-    finalPoints.append(createGain(ranked[0].gained, ' this turn'));
-  }
 
   // Under the points, e.g. "Won by just 2 points. What a finish!"
   drawCommentary(state, finalCommentary);
@@ -678,7 +677,15 @@ function drawScoreboard(container, rows) {
 
     // Only a team that scored this turn gets a "+N".
     if (gained > 0) {
-      right.append(createGain(gained, ' this turn, total'));
+      const gain = document.createElement('span');
+      gain.className = 'score-gain';
+      gain.textContent = '+' + gained;
+      // Screen readers only: say what the two numbers mean.
+      const meaning = document.createElement('span');
+      meaning.className = 'visually-hidden';
+      meaning.textContent = ' this turn, total';
+      gain.append(meaning);
+      right.append(gain);
     }
 
     const value = document.createElement('span');
@@ -699,18 +706,4 @@ function drawScoreboard(container, rows) {
   for (const item of rowElements) {
     item.name.style.fontSize = smallest + 'px';
   }
-}
-
-// This turn's points, e.g. "+6". `meaning` is for screen readers only: it
-// says what the number is.
-function createGain(gained, meaning) {
-  const gain = document.createElement('span');
-  gain.className = 'score-gain';
-  gain.textContent = '+' + gained;
-
-  const hiddenText = document.createElement('span');
-  hiddenText.className = 'visually-hidden';
-  hiddenText.textContent = meaning;
-  gain.append(hiddenText);
-  return gain;
 }
