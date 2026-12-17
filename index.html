@@ -356,18 +356,42 @@
 
     <!-- Screen 11: the game is over (phase "gameOver") -->
     <section id="screen-game-over" class="screen" hidden>
-      <!-- Filled in by ui.js. -->
-      <div id="confetti" class="confetti" aria-hidden="true"></div>
-
-      <div class="screen-middle">
-        <h1 tabindex="-1" id="final-heading">Red wins!</h1>
-        <p id="final-commentary" class="notice" hidden></p>
+      <!-- The scenery behind everything: rays of light (in styles.css) and a
+           rainbow in the six Pride colours, in order. Each path goes up from the
+           bottom, over in a half circle, and down again. -->
+      <div class="stage" aria-hidden="true">
+        <svg class="rainbow" viewBox="0 0 375 667">
+          <symbol id="sparkle" viewBox="0 0 100 100">
+            <path d="M50 0Q58 42 100 50Q58 58 50 100Q42 58 0 50Q42 42 50 0Z" />
+          </symbol>
+          <path class="rainbow-edge" d="M-34 1500V330A221.5 221.5 0 0 1 409 330V1500" />
+          <path class="team-red" d="M-76.5 1500V330A264 264 0 0 1 451.5 330V1500" />
+          <path class="team-orange" d="M-59.5 1500V330A247 247 0 0 1 434.5 330V1500" />
+          <path class="team-yellow" d="M-42.5 1500V330A230 230 0 0 1 417.5 330V1500" />
+          <path class="team-green" d="M-25.5 1500V330A213 213 0 0 1 400.5 330V1500" />
+          <path class="team-blue" d="M-8.5 1500V330A196 196 0 0 1 383.5 330V1500" />
+          <path class="team-purple" d="M8.5 1500V330A179 179 0 0 1 366.5 330V1500" />
+          <use href="#sparkle" x="11" y="135" width="30" height="30" />
+          <use href="#sparkle" x="81" y="73" width="22" height="22" />
+          <use href="#sparkle" x="143" y="35" width="34" height="34" />
+          <use href="#sparkle" x="250" y="64" width="24" height="24" />
+          <use href="#sparkle" x="312" y="116" width="36" height="36" />
+          <use href="#sparkle" x="50" y="222" width="20" height="20" />
+          <use href="#sparkle" x="341" y="211" width="22" height="22" />
+        </svg>
       </div>
 
-      <!-- Every team's final score, highest first. Filled in by ui.js. -->
-      <div class="scoreboard">
-        <p class="label">Final scores</p>
-        <div id="final-rows" class="scoreboard-rows"></div>
+      <!-- "Red wins!" in big cartoon letters. Filled in by ui.js. -->
+      <h1 tabindex="-1" id="final-heading" class="winner-title"></h1>
+
+      <div class="winner-details">
+        <p class="winner-points"><span id="final-points">0 points</span></p>
+        <p id="final-commentary" class="notice" hidden></p>
+        <!-- Everyone who isn't in the big letters, highest score first. Filled in by ui.js. -->
+        <div id="final-scoreboard">
+          <p class="visually-hidden">Final scores</p>
+          <div id="final-rows" class="scoreboard-rows"></div>
+        </div>
       </div>
 
       <button id="play-again-button" class="button button-action">Play again</button>

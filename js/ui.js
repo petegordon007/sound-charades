@@ -4,7 +4,6 @@ import {
   POINTS,
   MAX_TEAMS,
   getMinTeams,
-  DEFAULT_TEAMS,
   getDefaultName,
   getGameMinutes,
   getMinutesPerTeam,
@@ -71,9 +70,10 @@ const revealTeamName = document.getElementById('reveal-team-name');
 const revealPoints = document.getElementById('reveal-points');
 const revealUnit = document.getElementById('reveal-unit');
 const revealDetail = document.getElementById('reveal-detail');
-const confetti = document.getElementById('confetti');
 const finalCommentary = document.getElementById('final-commentary');
 const finalHeading = document.getElementById('final-heading');
+const finalPoints = document.getElementById('final-points');
+const finalScoreboard = document.getElementById('final-scoreboard');
 const finalRows = document.getElementById('final-rows');
 
 // The words to show for each level.
@@ -91,8 +91,15 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 // The timer turns red when this many seconds are left.
 const LOW_SECONDS = 10;
 
-// How many pieces of confetti fall on the final screen.
-const CONFETTI_PIECES = 60;
+// The biggest the letters on the final screen can be, in pixels.
+const MAX_WIN_SIZE = 124;
+const MAX_DRAW_SIZE = 62;
+
+// Room for the letters' dark outline and shadow, above and below them.
+const OUTLINE_SPACE = 12;
+
+// With this many rows or more, the final screen makes room for them.
+const MANY_SCORES = 4;
 
 // The wording for each kind of commentary, from data/commentary.json.
 // main.js loads it once, when the app opens.
@@ -491,45 +498,134 @@ function drawNextButton(state) {
   }
 }
 
-// The final screen: the winner in their team colour, or a draw.
+// The final screen: who won in big letters, their points, then everyone else.
 function drawGameOver(state) {
   const topTeams = getTopTeams(state);
   const isDraw = topTeams.length > 1;
-
-  if (isDraw) {
-    finalHeading.textContent = joinNames(topTeams) + ' draw!';
-  } else {
-    finalHeading.textContent = topTeams[0].name + ' wins!';
-    app.className = 'team-' + topTeams[0].color;
-  }
-
-  // A draw belongs to no single team, so it uses the neutral colours.
-  finalHeading.classList.toggle('team-name', !isDraw);
-
-  // Under the heading, e.g. "Won by just 2 points. What a finish!"
-  drawCommentary(state, finalCommentary);
+  if (!isDraw) app.className = 'team-' + topTeams[0].color;
 
   // Highest score first. Each row is matched with its points before sorting,
   // so a "+N" stays with the right name. (sort() changes the list it's given,
   // but getScoreRows makes a new one, so the game's teams keep their order.)
   const ranked = getScoreRows(state).sort((a, b) => b.team.score - a.team.score);
-  drawScoreboard(finalRows, ranked);
-  drawConfetti();
+
+  // One or two names fit in the big letters, so they don't need a row as
+  // well. With three or more at the top, everyone goes in the rows.
+  const named = topTeams.length <= 2 ? topTeams : [];
+  const others = ranked.filter((row) => !named.includes(row.team));
+  finalScoreboard.hidden = others.length === 0;
+  screens.gameOver.classList.toggle('many-scores', others.length >= MANY_SCORES);
+  drawScoreboard(finalRows, others);
+
+  // e.g. "24 points +9", or "18 points each" for a draw.
+  const score = topTeams[0].score;
+  const unit = score === 1 ? 'point' : 'points';
+  finalPoints.textContent = isDraw ? `${score} ${unit} each` : `${score} ${unit}`;
+  if (!isDraw && ranked[0].gained > 0) {
+    finalPoints.append(createGain(ranked[0].gained, ' this turn'));
+  }
+
+  // Under the points, e.g. "Won by just 2 points. What a finish!"
+  drawCommentary(state, finalCommentary);
+
+  // Last, because the letters fill whatever space is left.
+  drawWinnerTitle(topTeams);
 }
 
-// Confetti in all six team colours. Each piece gets its own place, start time
-// and speed; the falling itself is an animation in styles.css.
-function drawConfetti() {
-  const pieces = [];
-  for (let i = 0; i < CONFETTI_PIECES; i++) {
-    const piece = document.createElement('span');
-    piece.className = 'team-' + DEFAULT_TEAMS[i % DEFAULT_TEAMS.length].color;
-    piece.style.left = Math.random() * 100 + '%';
-    piece.style.animationDelay = Math.random() * 1.5 + 's';
-    piece.style.animationDuration = 2 + Math.random() * 2 + 's';
-    pieces.push(piece);
+// "Red wins!", "Red & Blue draw!" or "3-way draw!" in big cartoon letters.
+function drawWinnerTitle(topTeams) {
+  const isDraw = topTeams.length > 1;
+  let words; // each word is { text, style }, where style is its colour's CSS class
+
+  if (topTeams.length > 2) {
+    words = [{ text: `${topTeams.length}-way` }];
+    finalHeading.setAttribute('aria-label', `${topTeams.length}-way draw!`);
+  } else if (isDraw) {
+    words = [...getNameWords(topTeams[0]), { text: '&' }, ...getNameWords(topTeams[1])];
+    finalHeading.setAttribute('aria-label', joinNames(topTeams) + ' draw!');
+  } else {
+    words = getNameWords(topTeams[0]);
+    finalHeading.setAttribute('aria-label', topTeams[0].name + ' wins!');
   }
-  confetti.replaceChildren(...pieces);
+
+  // The last word gets its own line, except after a name with several words:
+  // there it carries on from the name, to save space.
+  const lines = [{ words: words }];
+  if (isDraw) {
+    lines.push({ words: [{ text: 'draw!' }], style: 'lettering-big' });
+  } else if (words.length > 1) {
+    words.push({ text: 'wins!' });
+  } else {
+    lines.push({ words: [{ text: 'wins!' }], style: 'lettering-small' });
+  }
+
+  // Two copies: the outlines, then the colours on top (see styles.css).
+  finalHeading.replaceChildren(
+    createLettering(lines, 'lettering-outline'),
+    createLettering(lines, 'lettering-front'),
+  );
+  fitTitle(isDraw ? MAX_DRAW_SIZE : MAX_WIN_SIZE);
+}
+
+// "Thundering Hippo" → two words, both in the team's colour.
+function getNameWords(team) {
+  return team.name.split(' ').filter((word) => word !== '')
+    .map((word) => ({ text: word, style: 'team-' + team.color }));
+}
+
+// One copy of the title. Screen readers skip it: they read the heading's
+// aria-label instead, not one letter at a time.
+function createLettering(lines, style) {
+  const lettering = document.createElement('span');
+  lettering.className = 'lettering ' + style;
+  lettering.setAttribute('aria-hidden', 'true');
+
+  for (const { words, style: lineStyle } of lines) {
+    const line = document.createElement('span');
+    if (lineStyle) line.classList.add(lineStyle);
+    for (const { text, style: wordStyle } of words) {
+      const word = document.createElement('span');
+      word.className = 'lettering-word';
+      if (wordStyle) word.classList.add(wordStyle);
+      for (const piece of splitLetters(text)) {
+        const letter = document.createElement('span');
+        letter.className = 'letter';
+        letter.textContent = piece;
+        word.append(letter);
+      }
+      line.append(word, ' '); // the space lets a long name wrap between words
+    }
+    lettering.append(line);
+  }
+  return lettering;
+}
+
+// "Red" → ['R', 'e', 'd']. Emoji, and letters that join up (as in Arabic),
+// would break if they were split, so a word with any of those stays whole.
+// \p{…} matches a kind of character: Latin letters, punctuation and numbers.
+function splitLetters(word) {
+  return /^[\p{Script=Latin}\p{P}\p{N}]+$/u.test(word) ? [...word] : [word];
+}
+
+// Find the biggest size where every word fits across the screen, and all the
+// lines fit in the space above the points.
+function fitTitle(maxSize) {
+  const lettering = finalHeading.firstElementChild;
+  const words = [...lettering.querySelectorAll('.lettering-word')];
+  const lines = [...lettering.children];
+
+  function isTooBig() {
+    const height = lines.reduce((total, line) => total + line.offsetHeight, 0);
+    return height + OUTLINE_SPACE > finalHeading.clientHeight
+      || words.some((word) => word.offsetWidth > finalHeading.clientWidth);
+  }
+
+  let size = maxSize;
+  finalHeading.style.setProperty('--title-size', size + 'px');
+  while (isTooBig() && size > MIN_NAME_SIZE) {
+    size -= 1;
+    finalHeading.style.setProperty('--title-size', size + 'px');
+  }
 }
 
 // Turn a list of teams into "Red and Blue" or "Red, Blue and Purple".
@@ -570,15 +666,7 @@ function drawScoreboard(container, rows) {
 
     // Only a team that scored this turn gets a "+N".
     if (gained > 0) {
-      const gain = document.createElement('span');
-      gain.className = 'score-gain';
-      gain.textContent = '+' + gained;
-      // Screen readers only: say what the two numbers mean.
-      const meaning = document.createElement('span');
-      meaning.className = 'visually-hidden';
-      meaning.textContent = ' this turn, total';
-      gain.append(meaning);
-      right.append(gain);
+      right.append(createGain(gained, ' this turn, total'));
     }
 
     const value = document.createElement('span');
@@ -599,4 +687,18 @@ function drawScoreboard(container, rows) {
   for (const item of rowElements) {
     item.name.style.fontSize = smallest + 'px';
   }
+}
+
+// This turn's points, e.g. "+6". `meaning` is for screen readers only: it
+// says what the number is.
+function createGain(gained, meaning) {
+  const gain = document.createElement('span');
+  gain.className = 'score-gain';
+  gain.textContent = '+' + gained;
+
+  const hiddenText = document.createElement('span');
+  hiddenText.className = 'visually-hidden';
+  hiddenText.textContent = meaning;
+  gain.append(hiddenText);
+  return gain;
 }

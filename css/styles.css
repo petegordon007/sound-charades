@@ -6,6 +6,7 @@
   --color-surface: #1D1F2B;    /* cards, Skip button */
   --color-track: #23252F;      /* empty part of the timer ring */
   --color-border: #3A3D50;     /* outlines */
+  --color-ray: #2B2F4A;        /* rays of light on the final screen */
 
   /* Colours: text */
   --color-text: #F5F5F7;       /* main text */
@@ -591,6 +592,7 @@ h1:focus {
   font-weight: 800;
   line-height: 1.15;
   overflow-wrap: anywhere; /* break a long team name rather than overflow */
+  text-wrap: balance; /* share the words out, so no word sits alone on a line */
 }
 
 /* ---------- Suspense before the winner ---------- */
@@ -633,30 +635,144 @@ h1:focus {
 
 /* ---------- Final screen ---------- */
 
-/* Covers the whole screen, but taps go straight through it. */
-.confetti {
-  position: fixed;
+/* The scenery sits behind everything else on this screen. "absolute" places it
+   against the nearest parent with a position, so the screen needs one too. */
+#screen-game-over {
+  position: relative;
+}
+
+/* Rays of light: a conic gradient goes round a point, like the hands of a
+   clock. This one is 15 degrees of ray, then 15 degrees of background. */
+.stage {
+  position: absolute;
   inset: 0;
   overflow: hidden;
-  pointer-events: none;
+  background: repeating-conic-gradient(
+    from 90deg at 50% 290px,
+    var(--color-ray) 0deg 15deg,
+    var(--color-bg) 15deg 30deg
+  );
 }
 
-.confetti span {
+/* As wide as the screen. The ends of the rainbow run off the bottom of the
+   drawing, so "overflow: visible" lets them reach the bottom of any phone. */
+.rainbow {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  fill: var(--color-text); /* the sparkles */
+}
+
+.rainbow > path {
+  fill: none;
+  stroke: var(--color-team);
+  stroke-width: 17.6; /* a little over 17, so no gaps show between stripes */
+}
+
+/* A pale edge on both sides: one wide stripe behind all six. */
+.rainbow > .rainbow-edge {
+  stroke: var(--color-text);
+  stroke-width: 114;
+}
+
+/* The winner's name takes all the space above the points. */
+.winner-title {
+  position: relative;
+  flex: 1;
+  min-height: 110px;
+}
+
+/* ui.js sets --title-size to the biggest size that fits. There are two copies
+   of the letters, one on top of the other: thick dark outlines at the back,
+   colours at the front. With one copy, a letter's outline would cover part of
+   the letter before it. */
+.lettering {
   position: absolute;
-  top: -20px; /* start just above the screen */
-  width: 10px;
-  height: 16px;
-  border-radius: 3px;
-  background: var(--color-team);
-  animation-name: confetti-fall;
-  animation-timing-function: linear;
-  animation-fill-mode: both; /* stay off screen before and after falling */
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+  font-size: var(--title-size);
+  line-height: 0.92;
+  transform: rotate(-3deg);
 }
 
-@keyframes confetti-fall {
-  to {
-    transform: translateY(calc(100vh + 40px)) rotate(720deg);
-  }
+.lettering-outline {
+  color: var(--color-bg);
+  -webkit-text-stroke: calc(0.04em + 8px) var(--color-bg);
+  text-shadow: 0 6px 0 var(--color-bg);
+  stroke-linejoin: round;
+}
+
+.lettering-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+/* In the front copy, a name is in its team's colour; other words are white. */
+.lettering-front .lettering-word[class*="team-"] {
+  color: var(--color-team);
+}
+
+/* "wins!" on its own line under a one-word name: half the size, never tiny. */
+.lettering-small {
+  font-size: max(0.5em, 40px);
+}
+
+/* "draw!" is a little bigger than the names above it. */
+.lettering-big {
+  font-size: 1.25em;
+}
+
+/* Each letter leans and sits a little differently, in a pattern of six. */
+.letter {
+  --lean: -5deg;
+  --lift: 0;
+  display: inline-block;
+  transform: translateY(var(--lift)) rotate(var(--lean));
+}
+
+.letter:nth-child(6n + 2) { --lean: 4deg; --lift: -0.04em; }
+.letter:nth-child(6n + 3) { --lean: -3deg; --lift: 0.02em; }
+.letter:nth-child(6n + 4) { --lean: 5deg; --lift: -0.02em; }
+.letter:nth-child(6n + 5) { --lean: -4deg; --lift: 0.04em; }
+.letter:nth-child(6n + 6) { --lean: 3deg; --lift: -0.01em; }
+
+.winner-details {
+  position: relative; /* in front of the scenery */
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  text-align: center;
+}
+
+/* The winner's score, on a dark pill so the rays don't run behind it. */
+.winner-points {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--text-l);
+}
+
+.winner-points > span {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-s);
+  padding: var(--space-xs) var(--space-l);
+  background: var(--color-bg);
+  border-radius: var(--radius-pill);
+}
+
+/* With lots of scores to show, the rainbow moves up to make room. */
+.many-scores .rainbow {
+  transform: translateY(-44px);
+}
+
+/* Other screens hide what scrolls behind the main button with a page-coloured
+   edge. Here it would leave a dark box across the rays. */
+#screen-game-over > .button:last-child {
+  box-shadow: none;
 }
 
 /* ---------- Scoreboard ---------- */
@@ -700,6 +816,7 @@ h1:focus {
   flex: 1;
   min-width: 0;
   overflow: hidden;
+  text-align: left;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
@@ -884,10 +1001,9 @@ h1:focus {
 }
 
 /* Short screens, such as a small phone once the browser's toolbars take their
-   space. The final screen has the most to show, so leave out its least
-   important line: the commentary. */
+   space. With lots of scores, the final screen has no room for the commentary. */
 @media (max-height: 600px) {
-  #final-commentary {
+  .many-scores #final-commentary {
     display: none;
   }
 }
@@ -896,10 +1012,6 @@ h1:focus {
 
 /* For people who turn on "reduce motion" on their phone or computer. */
 @media (prefers-reduced-motion: reduce) {
-  .confetti {
-    display: none;
-  }
-
   .wave-drumming span {
     animation: none;
   }
