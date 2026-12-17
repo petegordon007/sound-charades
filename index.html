@@ -60,8 +60,15 @@
     <section id="screen-how-to" class="screen" hidden>
       <h1 tabindex="-1">How to play</h1>
 
-      <!-- <ol> is an ordered list: the browser adds the numbers. -->
-      <ol class="rules">
+      <!-- Which mode's rules to show. A new mode needs a button and a list here. -->
+      <div class="option-row" role="group" aria-label="Show the rules for">
+        <button class="option-button" data-rules-mode="teams">Teams</button>
+        <button class="option-button" data-rules-mode="players">Players (3+)</button>
+      </div>
+
+      <!-- Only one of these lists shows at a time.
+           <ol> is an ordered list: the browser adds the numbers. -->
+      <ol class="rules" data-rules="teams">
         <li><strong>Take the phone.</strong> On your turn, only you see the secret prompt.</li>
         <li><strong>Pick a level.</strong> Easy scores 1 point, Medium 2 and Hard 3.</li>
         <li><strong>Make the sound.</strong> No words, no letters, no miming.</li>
@@ -71,6 +78,21 @@
         </li>
         <li><strong>Beat the clock.</strong> Tap Got it! to score, or Skip for a new prompt.</li>
         <li><strong>Pass it on.</strong> Every team gets the same number of turns. Most points wins!</li>
+      </ol>
+
+      <ol class="rules" data-rules="players" hidden>
+        <li><strong>Take the phone.</strong> On your turn, only you see the secret prompt.</li>
+        <li><strong>Pick a level.</strong> Easy scores 1 point, Medium 2 and Hard 3.</li>
+        <li><strong>Make the sound.</strong> No words, no letters, no miming.</li>
+        <li>
+          <strong>Everyone else races to guess the main idea,</strong> in their own words.
+          For “dragon with a cough”, “a dragon that’s ill” counts, but “dragon” alone doesn’t.
+        </li>
+        <li>
+          <strong>Tap whoever guessed first.</strong>
+          You score the level’s points and they score 1. Or Skip for a new prompt.
+        </li>
+        <li><strong>Pass it on.</strong> Every player gets the same number of turns. Most points wins!</li>
       </ol>
 
       <button id="how-to-back-button" class="button button-action">Back</button>
@@ -215,6 +237,7 @@
         <p class="soft">Everyone else, look away</p>
       </div>
 
+      <button id="pass-how-to-button" class="button button-quiet button-small">How to play</button>
       <button id="ready-button" class="button button-action">I'm ready</button>
     </section>
 
