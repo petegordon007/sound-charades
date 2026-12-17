@@ -663,16 +663,42 @@ h1:focus {
   fill: var(--color-text); /* the sparkles */
 }
 
-.rainbow > path {
+.rainbow path {
   fill: none;
+}
+
+.rainbow symbol path {
+  fill: inherit;
+}
+
+.stripes path {
   stroke: var(--color-team);
   stroke-width: 17.6; /* a little over 17, so no gaps show between stripes */
 }
 
 /* A pale edge on both sides: one wide stripe behind all six. */
-.rainbow > .rainbow-edge {
+.stripes .rainbow-edge {
   stroke: var(--color-text);
   stroke-width: 114;
+}
+
+/* A cartoon highlight on the left. */
+.stripes .rainbow-shine {
+  stroke: var(--color-text);
+  stroke-width: 6;
+  stroke-linecap: round;
+  opacity: 0.75;
+}
+
+/* The mask: wide enough to show every stripe. */
+.rainbow-draw {
+  stroke: white;
+  stroke-width: 130;
+}
+
+/* Only seen while they fly (see "Movement on the final screen"). */
+.tip-star {
+  opacity: 0;
 }
 
 /* The winner's name takes all the space above the points. */
@@ -773,6 +799,85 @@ h1:focus {
    edge. Here it would leave a dark box across the rays. */
 #screen-game-over > .button:last-child {
   box-shadow: none;
+}
+
+/* ---------- Movement on the final screen ---------- */
+
+/* Everything arrives in the order players ask about it: who won, with how many
+   points, then everyone's scores. It plays each time the screen appears.
+   An animation's "from" is where it starts; it ends at the normal styles above.
+   "backwards" holds the "from" look while an animation waits for its turn.
+   People who turn on "reduce motion" skip all of it: everything is just there. */
+@media (prefers-reduced-motion: no-preference) {
+  /* The rainbow, from 0 to 1 second. Its path is 3036 long, and a dash that
+     long slides into view: the same trick as the timer ring. Most of both legs
+     is below the screen, so the animation skips those parts. */
+  .rainbow-draw {
+    stroke-dasharray: 3036;
+    animation: shoot-across 1s cubic-bezier(0.45, 0.05, 0.4, 1) backwards;
+  }
+
+  @keyframes shoot-across {
+    from { stroke-dashoffset: 2266; }
+    to { stroke-dashoffset: 770; }
+  }
+
+  /* The stars follow the same path, at the same speed. */
+  .tip-star {
+    offset-path: path('M-34 1500V330A221.5 221.5 0 0 1 409 330V1500');
+    animation: fly-along 1s var(--delay) cubic-bezier(0.45, 0.05, 0.4, 1) backwards;
+  }
+
+  @keyframes fly-along {
+    from { offset-distance: 770px; opacity: 1; }
+    90% { opacity: 1; }
+    to { offset-distance: 2266px; opacity: 0; }
+  }
+
+  /* Each sparkle pops out as the rainbow passes it. */
+  .sparkle {
+    transform-box: fill-box; /* spin around its own middle, not the drawing's */
+    transform-origin: center;
+    animation: twinkle 0.7s var(--delay) cubic-bezier(0.3, 1.8, 0.5, 1) backwards;
+  }
+
+  @keyframes twinkle {
+    from { transform: scale(0) rotate(-90deg); }
+  }
+
+  /* The name, one letter at a time. ui.js numbers the letters (--order) and
+     sets the wait between them (--letter-gap). */
+  .letter {
+    animation: bounce-in 0.65s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+    animation-delay: calc(0.95s + var(--order) * var(--letter-gap));
+  }
+
+  @keyframes bounce-in {
+    0% { opacity: 0; transform: translateY(90px) scale(0.2); }
+    55% { opacity: 1; transform: translateY(-26px) scale(1.15, 1.25) rotate(var(--lean)); }
+    78% { transform: translateY(6px) scale(1.1, 0.88) rotate(var(--lean)); }
+  }
+
+  /* Then the points, the commentary and the scores. */
+  .winner-points {
+    animation: pop-in 0.4s 1.7s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+  }
+
+  #final-commentary {
+    animation: pop-in 0.5s 2s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+  }
+
+  #final-scoreboard {
+    animation: rise-in 0.5s 2.5s ease-out backwards;
+  }
+
+  @keyframes pop-in {
+    from { opacity: 0; transform: scale(0.3); }
+  }
+
+  @keyframes rise-in {
+    from { opacity: 0; transform: translateY(40px); }
+  }
 }
 
 /* ---------- Scoreboard ---------- */

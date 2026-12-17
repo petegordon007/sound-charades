@@ -95,6 +95,11 @@ const LOW_SECONDS = 10;
 const MAX_WIN_SIZE = 124;
 const MAX_DRAW_SIZE = 62;
 
+// How long the letters wait for each other as they bounce in, in seconds. A
+// long title has a shorter wait, so its last letter starts within MAX_WAIT.
+const LETTER_GAP = 0.06;
+const MAX_WAIT = 0.6;
+
 // Room for the letters' dark outline and shadow, above and below them.
 const OUTLINE_SPACE = 12;
 
@@ -564,6 +569,9 @@ function drawWinnerTitle(topTeams) {
     createLettering(lines, 'lettering-outline'),
     createLettering(lines, 'lettering-front'),
   );
+  const letterCount = finalHeading.querySelectorAll('.lettering-front .letter').length;
+  const gap = Math.min(LETTER_GAP, MAX_WAIT / letterCount);
+  finalHeading.style.setProperty('--letter-gap', gap + 's');
   fitTitle(isDraw ? MAX_DRAW_SIZE : MAX_WIN_SIZE);
 }
 
@@ -580,6 +588,8 @@ function createLettering(lines, style) {
   lettering.className = 'lettering ' + style;
   lettering.setAttribute('aria-hidden', 'true');
 
+  let order = 0; // counts the letters, so they bounce in from first to last
+
   for (const { words, style: lineStyle } of lines) {
     const line = document.createElement('span');
     if (lineStyle) line.classList.add(lineStyle);
@@ -591,6 +601,8 @@ function createLettering(lines, style) {
         const letter = document.createElement('span');
         letter.className = 'letter';
         letter.textContent = piece;
+        letter.style.setProperty('--order', order);
+        order += 1;
         word.append(letter);
       }
       line.append(word, ' '); // the space lets a long name wrap between words
