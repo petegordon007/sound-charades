@@ -149,6 +149,7 @@ Built on the branch `phase-4-content`, one commit per step.
 - Do players read out the new lines on the winners screen? With 2 teams, do the comeback lines come up too often?
 - Can everyone hear the drum roll and the firework pops over a noisy room?
 - Does anyone miss the last turn's "+N" on the winners screen, especially guessers in Players mode?
+- Do players open How to play, and does someone read it out? Do they bother reading the rules for a mode they aren't playing that day?
 - Does it matter to players that they see their full name on the name buttons? Pete's hypothesis: yes, so long names shrink to fit instead of being cut off.
 
 ### Phase 5 steps (finished)
@@ -262,9 +263,23 @@ Built on the branch `phase-8-players-mode`, one commit per step. Each step leave
    - After a review with the Frontend Design plugin (version D of four mockups): the "+N" is smaller (16 px, body font) with a wider gap, so "+8 13" can't read as one number. Totals sit in a 2-digit column with same-width digits, so every "+N" lines up. Every name uses the size the longest one needed, so the list reads as one block (19–20 px with six long names; short names keep 26 px). Screen readers hear "Red, +6 this turn, total 10".
    - The review also found a name cut by half a pixel: the browser rounds `scrollWidth`, so `fitName` now measures the text exactly (with a Range). This covers the name buttons too.
    - Built in three parts, one commit each: A, the "+N" and shrinking names; B, the new leader check; C, the players tie line.
-7. **Update the rules.** (Done.) Rule 1 in "The game", and the Players mode buttons in rule 5. (The fair play message was changed in step 3.) The How to play screen waits until after Versus mode, because how Versus mode works will change its text (Pete, Dec 16, 2026).
+7. **Update the rules.** (Done.) Rule 1 in "The game", and the Players mode buttons in rule 5. (The fair play message was changed in step 3.) (The How to play screen was going to wait for Versus mode; see "Getting ready for the alpha" for why that changed.)
 
 **After Phase 8: setup split into two screens** (Dec 16, 2026). On Pete's Pixel 9 the one setup screen scrolled: about 90 px with 2 teams and 260 px with 6. The team list was the main cause, so moving the message alone wasn't enough. From mockups, Pete chose two screens: **Game settings** (seconds per turn, how the game ends, **Next**), then **Who's playing?** (Teams | Players, the names, **Start game**). Game length depends on the number of teams, so Game settings shows "About 5 minutes per team" and Who's playing? shows the total, "About 30 minutes" (fixed rounds only). The mode lines ("We are all unique! Try Player mode for teams of one." and "Everyone scores: guess first!") were dropped: on two lines they made 6 teams scroll at 375 × 667. Now nothing on setup scrolls, at 375 × 667 or on the Pixel 9. Playtest: does anyone miss the nudge towards Players mode?
+
+### Getting ready for the alpha
+
+Next comes a closed playtest with friends, who then get the link to play with other people. So the rules have to work without Pete in the room.
+
+1. **How to play for each mode.** (Built on the branch `how-to-play`.) The rules no longer wait for Versus mode.
+   - A **Teams | Players** switch shows one mode's rules at a time. It starts on the mode being played, or from Home, the mode last chosen (Teams when the app opens). Switching it never changes the game. Versus mode will need one more button and one more list.
+   - A **How to play** button sits above **I'm ready** on the Pass screen. Pete chose this over a small link at the top, because almost every game has someone who hasn't played before.
+   - **Back** returns to the same turn. The saved game isn't touched while the rules are open.
+   - On very short screens (375 × 553) the rules scroll, and **Back** stays in view.
+2. **Prompt log**, in a Google Sheet: which prompts are guessed or skipped, and how long they take. No names.
+3. **A quiet "Tell Pete" link** in Settings. No "Did you like this game?" question.
+
+**Later: the rules as a story.** The rules could become a short script that someone reads aloud to a new group, as in *Forbidden Island*. Decide after seeing whether players read the rules out.
 
 **Later: Versus mode** for exactly 2 players, alongside Teams and Players. It looks like Players mode, because it's about two people, but scores like Teams mode: a single **Got it** button, and only the sound-maker scores (1, 2 or 3 points). Its known limit: the guesser could still hold back, so it relies on playing fair. Not part of Phase 8. Once it is designed, update the How to play screen for all three modes (Teams, Players and Versus) in one go.
 
@@ -306,6 +321,7 @@ Three of the game's screens (Pass, Act and Winner) decide whether it feels fun, 
 
 | Screen | What's on it | Design note |
 | --- | --- | --- |
+| How to play | The rules for one mode at a time, chosen with Teams or Players; Back | New players get going without a host |
 | Home | Title, Play, How to play, Settings | Sets the playful tone |
 | Game settings | Seconds per turn; game length: target score or fixed rounds; "About 5 minutes per team" (fixed rounds) or "First to 15 points wins" (target score) | Sensible defaults; Next |
 | Who's playing? | Teams or Players; 2 to 6 teams (or 3 to 6 players) with names; "About 30 minutes" (fixed rounds) or "First to 15 points wins" (target score); the line always has text, so nothing jumps | Fits 6 teams with no scrolling; Start game |
@@ -475,9 +491,9 @@ Tick each skill off when you can explain it to someone else without Claude's hel
 
 ## Where we left off
 
-Phases 0 to 8 are done, and the game is live: 2 to 6 teams or 3 to 6 players, three levels, two ways to end the game, 278 prompts (120 easy, 88 medium, 70 hard), game commentary, and games you can resume. Setup is split into two screens. **Phase 9 (the winners screen) is built** on the branch `phase-9-winners-screen`.
+Phases 0 to 9 are done, and the game is live: 2 to 6 teams or 3 to 6 players, three levels, two ways to end the game, 278 prompts (120 easy, 88 medium, 70 hard), game commentary, and games you can resume. Setup is split into two screens.
 
-Next: merge Phase 9 into `main` and push it, then have a playtest. It covers everything since Phase 7, so use the Playtest questions above. Still open: the target scores, editing prompts after playtests, Versus mode (then the How to play screen for all three modes), and up to 8 players or teams.
+Next: finish "Getting ready for the alpha", then have a playtest. It covers everything since Phase 7, so use the Playtest questions above. Still open: the target scores, editing prompts after playtests, Versus mode, and up to 8 players or teams.
 
 The project is on GitHub at https://github.com/petegordon007/sound-charades. Run `git push` after merging a phase into `main`, so the online copy stays up to date. Pushing to `main` also updates the live game, through GitHub Pages.
 

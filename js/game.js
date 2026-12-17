@@ -6,7 +6,7 @@
 // The app opens on:
 //   'home'    → the title, Play, How to play and Settings
 // From there, players can go to any of these, and back again:
-//   'howTo'   → read the rules
+//   'howTo'   → read the rules (also reached from 'pass', during a game)
 //   'settings' → switch the sound on or off
 //   'setup'   → Game settings: how long a turn lasts and how the game ends
 //   'teams'   → Who's playing?: Teams or Players mode, and the names
@@ -136,10 +136,26 @@ export function openSetup(state) {
   return { ...state, phase: 'setup' };
 }
 
-// How to play on the Home screen: read the rules.
+// How to play, on the Home screen or between turns: read the rules.
+// `rulesMode` is the mode whose rules are showing, starting with the one being
+// played. `rulesFrom` remembers which screen to go back to.
 export function openHowTo(state) {
-  if (state.phase !== 'home') return state;
-  return { ...state, phase: 'howTo' };
+  if (!['home', 'pass'].includes(state.phase)) return state;
+  return { ...state, phase: 'howTo', rulesMode: state.mode, rulesFrom: state.phase };
+}
+
+// Teams or Players on the How to play screen. This only changes which rules
+// are showing, never the game itself.
+export function setRulesMode(state, mode) {
+  if (state.phase !== 'howTo' || !MODES.includes(mode)) return state;
+  return { ...state, rulesMode: mode };
+}
+
+// Back on How to play: return to where the players came from.
+export function closeHowTo(state) {
+  if (state.phase !== 'howTo') return state;
+  const { rulesMode, rulesFrom, ...rest } = state; // `rest` gets everything else
+  return { ...rest, phase: rulesFrom };
 }
 
 // Settings on the Home screen.
@@ -166,7 +182,7 @@ export function goHome(state) {
   if (state.phase === 'pass') {
     return { ...createNextHome(state), savedGame: getGameToSave(state) };
   }
-  if (!['setup', 'howTo', 'settings'].includes(state.phase)) return state;
+  if (!['setup', 'settings'].includes(state.phase)) return state;
   return { ...state, phase: 'home' };
 }
 

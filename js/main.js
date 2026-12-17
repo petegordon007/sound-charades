@@ -9,6 +9,8 @@ import {
   openTeams,
   backToSettings,
   openHowTo,
+  setRulesMode,
+  closeHowTo,
   openSettings,
   setTurnSeconds,
   setMode,
@@ -67,6 +69,7 @@ const settingsBackButton = document.getElementById('settings-back-button');
 const addTeamButton = document.getElementById('add-team-button');
 const nextButton = document.getElementById('next-button');
 const startGameButton = document.getElementById('start-game-button');
+const readyButton = document.getElementById('ready-button');
 const nextTurnButton = document.getElementById('next-turn-button');
 const playAgainButton = document.getElementById('play-again-button');
 
@@ -143,7 +146,16 @@ function handlePlay() {
 
 function handleHowTo() {
   update(openHowTo(state));
-  pauseButton(howToBackButton); // it appears right where "How to play" was
+  pauseButton(howToBackButton); // on Home, it appears right where "How to play" was
+}
+
+function handleRulesMode(mode) {
+  update(setRulesMode(state, mode));
+}
+
+function handleHowToBack() {
+  update(closeHowTo(state));
+  pauseButton(readyButton); // between turns, it appears right where Back was
 }
 
 function handleSettings() {
@@ -332,6 +344,10 @@ document.addEventListener('click', wakeSound, { capture: true });
 document.getElementById('resume-button').addEventListener('click', handleResume);
 document.getElementById('play-button').addEventListener('click', handlePlay);
 document.getElementById('how-to-button').addEventListener('click', handleHowTo);
+document.getElementById('pass-how-to-button').addEventListener('click', handleHowTo);
+for (const button of document.querySelectorAll('[data-rules-mode]')) {
+  button.addEventListener('click', () => handleRulesMode(button.dataset.rulesMode));
+}
 document.getElementById('settings-button').addEventListener('click', handleSettings);
 // In HTML it's data-play-mode; in JavaScript, dataset.playMode.
 for (const button of document.querySelectorAll('[data-play-mode]')) {
@@ -344,7 +360,7 @@ for (const button of document.querySelectorAll('[data-sound]')) {
   button.addEventListener('click', () => handleSound(button.dataset.sound === 'on'));
 }
 settingsBackButton.addEventListener('click', handleBack);
-howToBackButton.addEventListener('click', handleBack);
+howToBackButton.addEventListener('click', handleHowToBack);
 document.getElementById('setup-back-button').addEventListener('click', handleBack);
 document.getElementById('teams-back-button').addEventListener('click', handleBackToSettings);
 document.getElementById('pass-home-button').addEventListener('click', handleBack);
@@ -372,7 +388,7 @@ for (const button of document.querySelectorAll('[data-rounds]')) {
 nextButton.addEventListener('click', handleNext);
 startGameButton.addEventListener('click', handleStartGame);
 
-document.getElementById('ready-button').addEventListener('click', handleReady);
+readyButton.addEventListener('click', handleReady);
 // Each card says which level it is in its data-level attribute.
 for (const card of document.querySelectorAll('.level-card')) {
   card.addEventListener('click', () => handlePickLevel(card.dataset.level));

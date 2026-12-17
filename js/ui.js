@@ -34,6 +34,8 @@ const screens = {
 const homeMessage = document.getElementById('home-message');
 const resumeButton = document.getElementById('resume-button');
 const playButton = document.getElementById('play-button');
+const rulesModeButtons = document.querySelectorAll('[data-rules-mode]');
+const rulesLists = document.querySelectorAll('[data-rules]');
 const secondsButtons = document.querySelectorAll('[data-seconds]');
 const soundButtons = document.querySelectorAll('[data-sound]');
 const teamList = document.getElementById('team-list');
@@ -137,8 +139,12 @@ export function render(state) {
   showScreen(screens[state.phase]);
 
   // Before a game starts there is no current team or turn, so stop here.
-  // How to play never changes, and showSoundChoice() looks after Settings.
-  if (state.phase === 'howTo' || state.phase === 'settings') return;
+  // showSoundChoice() looks after Settings.
+  if (state.phase === 'settings') return;
+  if (state.phase === 'howTo') {
+    drawRules(state);
+    return;
+  }
   if (state.phase === 'home') {
     drawHome(state);
     return;
@@ -224,6 +230,16 @@ export function render(state) {
   }
   if (state.phase === 'gameOver') {
     drawGameOver(state);
+  }
+}
+
+// How to play: show the rules for one mode, and hide the others.
+function drawRules(state) {
+  for (const button of rulesModeButtons) {
+    markChosen(button, button.dataset.rulesMode === state.rulesMode);
+  }
+  for (const list of rulesLists) {
+    list.hidden = list.dataset.rules !== state.rulesMode;
   }
 }
 
