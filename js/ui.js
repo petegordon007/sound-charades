@@ -28,6 +28,7 @@ const screens = {
   acting: document.getElementById('screen-acting'),
   timeUp: document.getElementById('screen-acting'), // same screen, new question
   turnEnd: document.getElementById('screen-turn-end'),
+  reveal: document.getElementById('screen-reveal'),
   gameOver: document.getElementById('screen-game-over'),
 };
 const homeMessage = document.getElementById('home-message');
@@ -66,11 +67,11 @@ const resultDetail = document.getElementById('result-detail');
 const commentaryText = document.getElementById('commentary');
 const scoreboardRows = document.getElementById('scoreboard-rows');
 const nextTurnButton = document.getElementById('next-turn-button');
+const revealTeamName = document.getElementById('reveal-team-name');
+const revealPoints = document.getElementById('reveal-points');
+const revealUnit = document.getElementById('reveal-unit');
+const revealDetail = document.getElementById('reveal-detail');
 const confetti = document.getElementById('confetti');
-const finalTeamName = document.getElementById('final-team-name');
-const finalPoints = document.getElementById('final-points');
-const finalUnit = document.getElementById('final-unit');
-const finalDetail = document.getElementById('final-detail');
 const finalCommentary = document.getElementById('final-commentary');
 const finalHeading = document.getElementById('final-heading');
 const finalRows = document.getElementById('final-rows');
@@ -187,20 +188,20 @@ export function render(state) {
     drawNextButton(state);
     drawScoreboard(scoreboardRows, getScoreRows(state));
   }
+  if (state.phase === 'reveal') {
+    // The suspense: the last turn's result, above "And the winner is…"
+    drawTurnResult(team, turn, [revealTeamName, revealPoints, revealUnit, revealDetail]);
+  }
   if (state.phase === 'gameOver') {
-    // Final screen: the last turn's result, then the winner and every score
-    drawTurnResult(team, turn, [finalTeamName, finalPoints, finalUnit, finalDetail]);
     drawGameOver(state);
   }
 }
 
 // A turn's result, e.g. "Time's up · Blue", "+6 points", "3 guessed · 1 skipped".
-// Both the turn-end screen and the final screen show it, each with its own
+// Both the turn-end screen and the suspense screen show it, each with its own
 // four elements. [a, b] = list puts the first item in a, the second in b, …
 function drawTurnResult(team, turn, [nameText, pointsText, unitText, detailText]) {
   nameText.textContent = team.name;
-  // The final screen is in the winner's colour, so the team that just
-  // played needs its own colour here.
   nameText.className = 'team-name team-' + team.color;
   pointsText.textContent = '+' + turn.score;
   unitText.textContent = turn.score === 1 ? 'point' : 'points';

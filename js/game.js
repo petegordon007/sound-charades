@@ -18,9 +18,10 @@
 //   'timeUp'  → the timer ran out; did they guess the last prompt in time?
 //   'turnEnd' → show this turn's points and every team's score
 // then back to 'pass' for the next team. The last turn of the game skips
-// 'turnEnd' and goes straight from 'timeUp' to:
-//   'gameOver' → that turn's points, then who won or drew, and every score;
-//                Play again goes back to 'setup'
+// 'turnEnd' and goes from 'timeUp' to:
+//   'reveal'  → that turn's points and "And the winner is…", for a moment of
+//               suspense; it moves on by itself
+//   'gameOver' → who won or drew, and every score; Play again goes back to 'setup'
 
 // How many points a correct guess is worth at each level.
 export const POINTS = { easy: 1, medium: 2, hard: 3 };
@@ -91,7 +92,8 @@ export function createHome(decks, saved) {
 }
 
 // The phases when a game is being played.
-const PLAYING_PHASES = ['pass', 'pick', 'acting', 'timeUp', 'turnEnd'];
+// 'reveal' counts too, so a refresh during the suspense doesn't lose the result.
+const PLAYING_PHASES = ['pass', 'pick', 'acting', 'timeUp', 'turnEnd', 'reveal'];
 
 // Is this a game that has started and isn't over yet?
 export function isUnfinished(game) {
@@ -122,6 +124,8 @@ export function resumeGame(state) {
   // Between turns, or when the app was asking about the last guess, nothing
   // was lost: go straight back there. Otherwise, start the same team's turn again.
   if (game.phase === 'turnEnd' || game.phase === 'timeUp') return game;
+  // The game had finished and the winner was about to appear: show them now.
+  if (game.phase === 'reveal') return showWinner(game);
   return { ...game, phase: 'pass', turn: createTurn(game.turnSeconds) };
 }
 
@@ -413,7 +417,7 @@ export function timeUp(state) {
 // The players answered that question (`inTime` is true or false), so the
 // turn is over: add everyone's points for this turn to their scores. In
 // Players mode, `guesser` says who got the last prompt in time, as in gotIt.
-// After the last turn of the game, go straight to the final screen.
+// After the last turn of the game, go to the suspense before the winner.
 export function endTurn(state, inTime, guesser) {
   if (state.phase !== 'timeUp' || !isAllowedGuesser(state, guesser)) return state;
 
@@ -429,7 +433,7 @@ export function endTurn(state, inTime, guesser) {
 
   // Check with the new scores: in a target score game, the last guess
   // can be the one that makes this the last round.
-  const phase = isLastTurn(newState) ? 'gameOver' : 'turnEnd';
+  const phase = isLastTurn(newState) ? 'reveal' : 'turnEnd';
   return { ...newState, phase: phase };
 }
 
@@ -550,13 +554,19 @@ export function getCommentary(state) {
   return { type: 'lead', team: leader, points: gap };
 }
 
+// The suspense is over: show who won.
+export function showWinner(state) {
+  if (state.phase !== 'reveal') return state;
+  return { ...state, phase: 'gameOver' };
+}
+
 // After a turn: finish the game, or hand over to the next team
 // and get a fresh turn ready.
 export function nextTurn(state) {
   if (state.phase !== 'turnEnd') return state;
   // endTurn now skips 'turnEnd' after the last turn. This line is for a game
   // saved there by an older version of the app, so it can still finish.
-  if (isLastTurn(state)) return { ...state, phase: 'gameOver' };
+  if (isLastTurn(state)) return { ...state, phase: 'reveal' };
 
   // % gives the remainder, so with 3 teams: 0 → 1 → 2 → 0 …
   const nextTeam = (state.currentTeam + 1) % state.teams.length;

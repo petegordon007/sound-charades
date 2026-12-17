@@ -329,17 +329,35 @@
       <button id="next-turn-button" class="button button-action">Next turn</button>
     </section>
 
-    <!-- Screen 10: the game is over (phase "gameOver") -->
+    <!-- Screen 10: a moment of suspense after the last turn (phase "reveal").
+         It has no buttons: main.js moves on to the winner by itself. -->
+    <section id="screen-reveal" class="screen" hidden>
+      <!-- The last turn's result, like the turn result screen. Filled in by ui.js. -->
+      <div class="result turn-result">
+        <p class="label">Time's up · <span id="reveal-team-name" class="team-name">Red</span></p>
+        <p class="reveal-points"><span id="reveal-points" class="accent">+0</span> <span id="reveal-unit">points</span></p>
+        <p id="reveal-detail" class="soft">0 guessed · 0 skipped</p>
+      </div>
+
+      <div class="wave wave-team wave-drumming" aria-hidden="true">
+        <span class="team-red" style="height: 30px"></span>
+        <span class="team-orange" style="height: 64px"></span>
+        <span class="team-yellow" style="height: 104px"></span>
+        <span class="team-green" style="height: 140px"></span>
+        <span class="team-blue" style="height: 88px"></span>
+        <span class="team-purple" style="height: 120px"></span>
+        <span class="team-red" style="height: 52px"></span>
+        <span class="team-orange" style="height: 76px"></span>
+        <span class="team-yellow" style="height: 24px"></span>
+      </div>
+
+      <h1 tabindex="-1">And the winner is…</h1>
+    </section>
+
+    <!-- Screen 11: the game is over (phase "gameOver") -->
     <section id="screen-game-over" class="screen" hidden>
       <!-- Filled in by ui.js. -->
       <div id="confetti" class="confetti" aria-hidden="true"></div>
-
-      <!-- The last turn's result, like the turn result screen. Filled in by ui.js. -->
-      <div class="result final-result">
-        <p class="label">Time's up · <span id="final-team-name" class="team-name">Red</span></p>
-        <p class="final-points"><span id="final-points" class="accent">+0</span> <span id="final-unit">points</span></p>
-        <p id="final-detail" class="soft">0 guessed · 0 skipped</p>
-      </div>
 
       <div class="screen-middle">
         <h1 tabindex="-1" id="final-heading">Red wins!</h1>

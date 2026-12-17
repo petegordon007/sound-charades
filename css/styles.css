@@ -593,21 +593,45 @@ h1:focus {
   overflow-wrap: anywhere; /* break a long team name rather than overflow */
 }
 
-/* ---------- Final screen ---------- */
+/* ---------- Suspense before the winner ---------- */
 
-/* The last turn's result, smaller than the winner below it. */
-.final-result {
+/* Spread the three parts evenly down the screen, all centred. "balance" keeps
+   "is…" from sitting on a line by itself. */
+#screen-reveal {
+  justify-content: space-evenly;
   align-items: center;
   text-align: center;
-  gap: var(--space-xs);
+  text-wrap: balance;
 }
 
-.final-points {
+/* Looks like the points heading on the turn result screen. */
+.reveal-points {
   margin: 0;
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: var(--text-l);
+  font-size: var(--text-xl);
+  line-height: 1;
 }
+
+/* The bars shrink and grow quickly, like a drum roll. "alternate" plays the
+   animation forwards, then backwards, over and over. */
+.wave-drumming span {
+  animation: drum 0.22s ease-in-out infinite alternate;
+}
+
+/* Every second bar starts half a beat later, so they don't all move together.
+   A negative delay means it's already under way when the screen appears. */
+.wave-drumming span:nth-child(even) {
+  animation-delay: -0.11s;
+}
+
+@keyframes drum {
+  from {
+    transform: scaleY(0.45);
+  }
+}
+
+/* ---------- Final screen ---------- */
 
 /* Covers the whole screen, but taps go straight through it. */
 .confetti {
@@ -860,11 +884,10 @@ h1:focus {
 }
 
 /* Short screens, such as a small phone once the browser's toolbars take their
-   space. The final screen has the most to show, so leave out its two least
-   important lines: the commentary and the guessed and skipped counts. */
+   space. The final screen has the most to show, so leave out its least
+   important line: the commentary. */
 @media (max-height: 600px) {
-  #final-commentary,
-  #final-detail {
+  #final-commentary {
     display: none;
   }
 }
@@ -875,6 +898,10 @@ h1:focus {
 @media (prefers-reduced-motion: reduce) {
   .confetti {
     display: none;
+  }
+
+  .wave-drumming span {
+    animation: none;
   }
 
   .timer-progress {
