@@ -3,8 +3,8 @@
 import {
   POINTS,
   MAX_TEAMS,
-  getMinTeams,
   DEFAULT_TEAMS,
+  getMinTeams,
   getDefaultName,
   getGameMinutes,
   getMinutesPerTeam,
@@ -28,6 +28,7 @@ const screens = {
   acting: document.getElementById('screen-acting'),
   timeUp: document.getElementById('screen-acting'), // same screen, new question
   turnEnd: document.getElementById('screen-turn-end'),
+  reveal: document.getElementById('screen-reveal'),
   gameOver: document.getElementById('screen-game-over'),
 };
 const homeMessage = document.getElementById('home-message');
@@ -66,13 +67,15 @@ const resultDetail = document.getElementById('result-detail');
 const commentaryText = document.getElementById('commentary');
 const scoreboardRows = document.getElementById('scoreboard-rows');
 const nextTurnButton = document.getElementById('next-turn-button');
-const confetti = document.getElementById('confetti');
-const finalTeamName = document.getElementById('final-team-name');
-const finalPoints = document.getElementById('final-points');
-const finalUnit = document.getElementById('final-unit');
-const finalDetail = document.getElementById('final-detail');
+const revealTeamName = document.getElementById('reveal-team-name');
+const revealPoints = document.getElementById('reveal-points');
+const revealUnit = document.getElementById('reveal-unit');
+const revealDetail = document.getElementById('reveal-detail');
 const finalCommentary = document.getElementById('final-commentary');
 const finalHeading = document.getElementById('final-heading');
+const fireworks = document.getElementById('fireworks');
+const finalPoints = document.getElementById('final-points');
+const finalScoreboard = document.getElementById('final-scoreboard');
 const finalRows = document.getElementById('final-rows');
 
 // The words to show for each level.
@@ -90,8 +93,36 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 // The timer turns red when this many seconds are left.
 const LOW_SECONDS = 10;
 
-// How many pieces of confetti fall on the final screen.
-const CONFETTI_PIECES = 60;
+// The biggest the letters on the final screen can be, in pixels.
+const MAX_WIN_SIZE = 124;
+const MAX_DRAW_SIZE = 62;
+
+// How long the letters wait for each other as they bounce in, in seconds. A
+// long title has a shorter wait, so its last letter starts within MAX_WAIT.
+const LETTER_GAP = 0.06;
+const MAX_WAIT = 0.6;
+
+// The fireworks on the final screen: where each one bursts (x across, y down,
+// on a drawing 375 wide), how big it is, and when its rocket launches, in
+// seconds after the screen appears. They all stay in the top half.
+const FIREWORKS = [
+  { x: 62, y: 92, size: 130, launch: 1.5 },
+  { x: 312, y: 84, size: 130, launch: 1.8 },
+  { x: 186, y: 66, size: 110, launch: 2.15 },
+  { x: 44, y: 196, size: 110, launch: 2.5 },
+  { x: 334, y: 190, size: 110, launch: 2.65 },
+  { x: 92, y: 62, size: 140, launch: 3.1 },
+  { x: 286, y: 62, size: 140, launch: 3.2 },
+];
+
+// How long a rocket flies before it bursts, in seconds, as in styles.css.
+const FLIGHT_SECONDS = 0.55;
+
+// Room for the letters' dark outline and shadow, above and below them.
+const OUTLINE_SPACE = 12;
+
+// With this many rows or more, the final screen makes room for them.
+const MANY_SCORES = 4;
 
 // The wording for each kind of commentary, from data/commentary.json.
 // main.js loads it once, when the app opens.
@@ -187,20 +218,20 @@ export function render(state) {
     drawNextButton(state);
     drawScoreboard(scoreboardRows, getScoreRows(state));
   }
+  if (state.phase === 'reveal') {
+    // The suspense: the last turn's result, above "And the winner is…"
+    drawTurnResult(team, turn, [revealTeamName, revealPoints, revealUnit, revealDetail]);
+  }
   if (state.phase === 'gameOver') {
-    // Final screen: the last turn's result, then the winner and every score
-    drawTurnResult(team, turn, [finalTeamName, finalPoints, finalUnit, finalDetail]);
     drawGameOver(state);
   }
 }
 
 // A turn's result, e.g. "Time's up · Blue", "+6 points", "3 guessed · 1 skipped".
-// Both the turn-end screen and the final screen show it, each with its own
+// Both the turn-end screen and the suspense screen show it, each with its own
 // four elements. [a, b] = list puts the first item in a, the second in b, …
 function drawTurnResult(team, turn, [nameText, pointsText, unitText, detailText]) {
   nameText.textContent = team.name;
-  // The final screen is in the winner's colour, so the team that just
-  // played needs its own colour here.
   nameText.className = 'team-name team-' + team.color;
   pointsText.textContent = '+' + turn.score;
   unitText.textContent = turn.score === 1 ? 'point' : 'points';
@@ -490,45 +521,195 @@ function drawNextButton(state) {
   }
 }
 
-// The final screen: the winner in their team colour, or a draw.
+// The final screen: who won in big letters, their points, then everyone else.
 function drawGameOver(state) {
   const topTeams = getTopTeams(state);
   const isDraw = topTeams.length > 1;
+  if (!isDraw) app.className = 'team-' + topTeams[0].color;
 
-  if (isDraw) {
-    finalHeading.textContent = joinNames(topTeams) + ' draw!';
-  } else {
-    finalHeading.textContent = topTeams[0].name + ' wins!';
-    app.className = 'team-' + topTeams[0].color;
-  }
+  // Highest score first. (sort() changes the list it's given, but map() makes
+  // a new one, so the game's teams keep their order.) No "+N" here: at the end,
+  // only the totals matter, and the suspense screen showed the last turn.
+  const ranked = state.teams
+    .map((team) => ({ team: team, gained: 0 }))
+    .sort((a, b) => b.team.score - a.team.score);
 
-  // A draw belongs to no single team, so it uses the neutral colours.
-  finalHeading.classList.toggle('team-name', !isDraw);
+  // One or two names fit in the big letters, so they don't need a row as
+  // well. With three or more at the top, everyone goes in the rows.
+  const named = topTeams.length <= 2 ? topTeams : [];
+  const others = ranked.filter((row) => !named.includes(row.team));
+  finalScoreboard.hidden = others.length === 0;
+  screens.gameOver.classList.toggle('many-scores', others.length >= MANY_SCORES);
+  drawScoreboard(finalRows, others);
 
-  // Under the heading, e.g. "Won by just 2 points. What a finish!"
+  // e.g. "24 points", or "18 points each" for a draw.
+  const score = topTeams[0].score;
+  const unit = score === 1 ? 'point' : 'points';
+  finalPoints.textContent = isDraw ? `${score} ${unit} each` : `${score} ${unit}`;
+
+  // Under the points, e.g. "Won by just 2 points. What a finish!"
   drawCommentary(state, finalCommentary);
 
-  // Highest score first. Each row is matched with its points before sorting,
-  // so a "+N" stays with the right name. (sort() changes the list it's given,
-  // but getScoreRows makes a new one, so the game's teams keep their order.)
-  const ranked = getScoreRows(state).sort((a, b) => b.team.score - a.team.score);
-  drawScoreboard(finalRows, ranked);
-  drawConfetti();
+  // Last, because the letters fill whatever space is left.
+  drawWinnerTitle(topTeams);
+  drawFireworks(topTeams);
 }
 
-// Confetti in all six team colours. Each piece gets its own place, start time
-// and speed; the falling itself is an animation in styles.css.
-function drawConfetti() {
-  const pieces = [];
-  for (let i = 0; i < CONFETTI_PIECES; i++) {
-    const piece = document.createElement('span');
-    piece.className = 'team-' + DEFAULT_TEAMS[i % DEFAULT_TEAMS.length].color;
-    piece.style.left = Math.random() * 100 + '%';
-    piece.style.animationDelay = Math.random() * 1.5 + 's';
-    piece.style.animationDuration = 2 + Math.random() * 2 + 's';
-    pieces.push(piece);
+// The first and last fireworks are in the winner's colour (in a draw, the
+// first two winners' colours). The five between use the other team colours.
+function drawFireworks(topTeams) {
+  const first = topTeams[0].color;
+  const last = topTeams[1]?.color ?? first; // ?. and ?? cope with no second team
+  const others = DEFAULT_TEAMS.map((team) => team.color).filter((color) => color !== first);
+  const colors = [first, ...others, last];
+  fireworks.innerHTML = FIREWORKS.map((place, index) => createFirework(place, colors[index])).join('');
+}
+
+// When each firework bursts, in seconds after the final screen appears, so
+// main.js can play a pop for each. With "reduce motion" on there are none.
+export function getBurstTimes() {
+  if (reduceMotion.matches) return [];
+  return FIREWORKS.map((firework) => firework.launch + FLIGHT_SECONDS);
+}
+
+// One rocket and its burst, as SVG. styles.css does the moving. The burst is
+// drawn 200 wide, then scaled to its size. pathLength="1200" makes each of
+// its 12 lines count as 100 long, whatever their real length.
+function createFirework({ x, y, size, launch }, color) {
+  const outer = getBurstLines(8, 96, 0);
+  const inner = getBurstLines(4, 62, 15);
+  return `
+    <g class="team-${color}" style="--launch: ${launch}s" transform="translate(${x} ${y})">
+      <g class="rocket">
+        <path class="rocket-flame" d="M-4 34H4L0 64Z" />
+        <path class="rocket-body" d="M0 3Q8 12 7 34H-7Q-8 12 0 3Z" />
+      </g>
+      <g transform="scale(${size / 200})">
+        <g class="burst">
+          <path class="burst-outline" pathLength="1200" d="${outer}" />
+          <path pathLength="1200" d="${outer}" />
+          <path class="burst-outline" pathLength="1200" d="${inner}" />
+          <path class="burst-inner" pathLength="1200" d="${inner}" />
+        </g>
+      </g>
+    </g>`;
+}
+
+// 12 lines pointing out from the middle, like the hours on a clock. Each goes
+// from `start` to `end` away from the middle; `turn` turns them all, in degrees.
+// Math.cos and Math.sin turn an angle into how far across and down to go.
+function getBurstLines(start, end, turn) {
+  let path = '';
+  for (let i = 0; i < 12; i++) {
+    const angle = (i * 30 + turn) * Math.PI / 180;
+    const across = Math.cos(angle);
+    const down = Math.sin(angle);
+    path += `M${across * start} ${down * start}L${across * end} ${down * end}`;
   }
-  confetti.replaceChildren(...pieces);
+  return path;
+}
+
+// "Red wins!", "Red & Blue draw!" or "3-way draw!" in big cartoon letters.
+function drawWinnerTitle(topTeams) {
+  const isDraw = topTeams.length > 1;
+  let words; // each word is { text, style }, where style is its colour's CSS class
+
+  if (topTeams.length > 2) {
+    words = [{ text: `${topTeams.length}-way` }];
+    finalHeading.setAttribute('aria-label', `${topTeams.length}-way draw!`);
+  } else if (isDraw) {
+    words = [...getNameWords(topTeams[0]), { text: '&' }, ...getNameWords(topTeams[1])];
+    finalHeading.setAttribute('aria-label', joinNames(topTeams) + ' draw!');
+  } else {
+    words = getNameWords(topTeams[0]);
+    finalHeading.setAttribute('aria-label', topTeams[0].name + ' wins!');
+  }
+
+  // The last word gets its own line, except after a name with several words:
+  // there it carries on from the name, to save space.
+  const lines = [{ words: words }];
+  if (isDraw) {
+    lines.push({ words: [{ text: 'draw!' }], style: 'lettering-big' });
+  } else if (words.length > 1) {
+    words.push({ text: 'wins!' });
+  } else {
+    lines.push({ words: [{ text: 'wins!' }], style: 'lettering-small' });
+  }
+
+  // Two copies: the outlines, then the colours on top (see styles.css).
+  finalHeading.replaceChildren(
+    createLettering(lines, 'lettering-outline'),
+    createLettering(lines, 'lettering-front'),
+  );
+  const letterCount = finalHeading.querySelectorAll('.lettering-front .letter').length;
+  const gap = Math.min(LETTER_GAP, MAX_WAIT / letterCount);
+  finalHeading.style.setProperty('--letter-gap', gap + 's');
+  fitTitle(isDraw ? MAX_DRAW_SIZE : MAX_WIN_SIZE);
+}
+
+// "Thundering Hippo" → two words, both in the team's colour.
+function getNameWords(team) {
+  return team.name.split(' ').filter((word) => word !== '')
+    .map((word) => ({ text: word, style: 'team-' + team.color }));
+}
+
+// One copy of the title. Screen readers skip it: they read the heading's
+// aria-label instead, not one letter at a time.
+function createLettering(lines, style) {
+  const lettering = document.createElement('span');
+  lettering.className = 'lettering ' + style;
+  lettering.setAttribute('aria-hidden', 'true');
+
+  let order = 0; // counts the letters, so they bounce in from first to last
+
+  for (const { words, style: lineStyle } of lines) {
+    const line = document.createElement('span');
+    if (lineStyle) line.classList.add(lineStyle);
+    for (const { text, style: wordStyle } of words) {
+      const word = document.createElement('span');
+      word.className = 'lettering-word';
+      if (wordStyle) word.classList.add(wordStyle);
+      for (const piece of splitLetters(text)) {
+        const letter = document.createElement('span');
+        letter.className = 'letter';
+        letter.textContent = piece;
+        letter.style.setProperty('--order', order);
+        order += 1;
+        word.append(letter);
+      }
+      line.append(word, ' '); // the space lets a long name wrap between words
+    }
+    lettering.append(line);
+  }
+  return lettering;
+}
+
+// "Red" → ['R', 'e', 'd']. Emoji, and letters that join up (as in Arabic),
+// would break if they were split, so a word with any of those stays whole.
+// \p{…} matches a kind of character: Latin letters, punctuation and numbers.
+function splitLetters(word) {
+  return /^[\p{Script=Latin}\p{P}\p{N}]+$/u.test(word) ? [...word] : [word];
+}
+
+// Find the biggest size where every word fits across the screen, and all the
+// lines fit in the space above the points.
+function fitTitle(maxSize) {
+  const lettering = finalHeading.firstElementChild;
+  const words = [...lettering.querySelectorAll('.lettering-word')];
+  const lines = [...lettering.children];
+
+  function isTooBig() {
+    const height = lines.reduce((total, line) => total + line.offsetHeight, 0);
+    return height + OUTLINE_SPACE > finalHeading.clientHeight
+      || words.some((word) => word.offsetWidth > finalHeading.clientWidth);
+  }
+
+  let size = maxSize;
+  finalHeading.style.setProperty('--title-size', size + 'px');
+  while (isTooBig() && size > MIN_NAME_SIZE) {
+    size -= 1;
+    finalHeading.style.setProperty('--title-size', size + 'px');
+  }
 }
 
 // Turn a list of teams into "Red and Blue" or "Red, Blue and Purple".

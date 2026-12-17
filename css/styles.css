@@ -6,6 +6,7 @@
   --color-surface: #1D1F2B;    /* cards, Skip button */
   --color-track: #23252F;      /* empty part of the timer ring */
   --color-border: #3A3D50;     /* outlines */
+  --color-ray: #2B2F4A;        /* rays of light on the final screen */
 
   /* Colours: text */
   --color-text: #F5F5F7;       /* main text */
@@ -591,47 +592,371 @@ h1:focus {
   font-weight: 800;
   line-height: 1.15;
   overflow-wrap: anywhere; /* break a long team name rather than overflow */
+  text-wrap: balance; /* share the words out, so no word sits alone on a line */
+}
+
+/* ---------- Suspense before the winner ---------- */
+
+/* Spread the three parts evenly down the screen, all centred. "balance" keeps
+   "is…" from sitting on a line by itself. */
+#screen-reveal {
+  justify-content: space-evenly;
+  align-items: center;
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* Looks like the points heading on the turn result screen. */
+.reveal-points {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--text-xl);
+  line-height: 1;
+}
+
+/* The bars shrink and grow quickly, like a drum roll. "alternate" plays the
+   animation forwards, then backwards, over and over. */
+.wave-drumming span {
+  animation: drum 0.22s ease-in-out infinite alternate;
+}
+
+/* Every second bar starts half a beat later, so they don't all move together.
+   A negative delay means it's already under way when the screen appears. */
+.wave-drumming span:nth-child(even) {
+  animation-delay: -0.11s;
+}
+
+@keyframes drum {
+  from {
+    transform: scaleY(0.45);
+  }
 }
 
 /* ---------- Final screen ---------- */
 
-/* The last turn's result, smaller than the winner below it. */
-.final-result {
-  align-items: center;
-  text-align: center;
-  gap: var(--space-xs);
+/* The scenery sits behind everything else on this screen. "absolute" places it
+   against the nearest parent with a position, so the screen needs one too. */
+#screen-game-over {
+  position: relative;
 }
 
-.final-points {
+/* Rays of light: a conic gradient goes round a point, like the hands of a
+   clock. This one is 15 degrees of ray, then 15 degrees of background. */
+.stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: repeating-conic-gradient(
+    from 90deg at 50% 290px,
+    var(--color-ray) 0deg 15deg,
+    var(--color-bg) 15deg 30deg
+  );
+}
+
+/* As wide as the screen. The ends of the rainbow run off the bottom of the
+   drawing, so "overflow: visible" lets them reach the bottom of any phone. */
+.rainbow {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  fill: var(--color-text); /* the sparkles */
+}
+
+.rainbow path {
+  fill: none;
+}
+
+.rainbow symbol path {
+  fill: inherit;
+}
+
+.stripes path {
+  stroke: var(--color-team);
+  stroke-width: 17.6; /* a little over 17, so no gaps show between stripes */
+}
+
+/* A pale edge on both sides: one wide stripe behind all six. */
+.stripes .rainbow-edge {
+  stroke: var(--color-text);
+  stroke-width: 114;
+}
+
+/* A cartoon highlight on the left. */
+.stripes .rainbow-shine {
+  stroke: var(--color-text);
+  stroke-width: 6;
+  stroke-linecap: round;
+  opacity: 0.75;
+}
+
+/* The mask: wide enough to show every stripe. */
+.rainbow-draw {
+  stroke: white;
+  stroke-width: 130;
+}
+
+/* Only seen while they fly (see "Movement on the final screen"). */
+.tip-star {
+  opacity: 0;
+}
+
+/* Fireworks. Each shape is drawn twice: a thick dark outline, then the colour
+   on top, like the letters. They're only seen while they move. */
+.rocket,
+.burst {
+  opacity: 0;
+}
+
+.rocket path {
+  stroke: var(--color-bg);
+  stroke-width: 4;
+  stroke-linejoin: round;
+}
+
+.rocket .rocket-body {
+  fill: var(--color-team);
+}
+
+.rocket .rocket-flame {
+  fill: var(--color-team-yellow);
+}
+
+.burst path {
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke: var(--color-team);
+}
+
+.burst .burst-inner {
+  stroke-width: 5;
+  stroke: var(--color-text);
+}
+
+.burst .burst-outline {
+  stroke-width: 13;
+  stroke: var(--color-bg);
+}
+
+/* How far a rocket flies before it bursts. Shorter when the scores start
+   higher up the screen, so it never crosses them. */
+#fireworks {
+  --flight: 230px;
+}
+
+.many-scores #fireworks {
+  --flight: 110px;
+}
+
+/* The winner's name takes all the space above the points. */
+.winner-title {
+  position: relative;
+  flex: 1;
+  min-height: 110px;
+}
+
+/* ui.js sets --title-size to the biggest size that fits. There are two copies
+   of the letters, one on top of the other: thick dark outlines at the back,
+   colours at the front. With one copy, a letter's outline would cover part of
+   the letter before it. */
+.lettering {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+  font-size: var(--title-size);
+  line-height: 0.92;
+  transform: rotate(-3deg);
+}
+
+.lettering-outline {
+  color: var(--color-bg);
+  -webkit-text-stroke: calc(0.04em + 8px) var(--color-bg);
+  text-shadow: 0 6px 0 var(--color-bg);
+  stroke-linejoin: round;
+}
+
+.lettering-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+/* In the front copy, a name is in its team's colour; other words are white. */
+.lettering-front .lettering-word[class*="team-"] {
+  color: var(--color-team);
+}
+
+/* "wins!" on its own line under a one-word name: half the size, never tiny. */
+.lettering-small {
+  font-size: max(0.5em, 40px);
+}
+
+/* "draw!" is a little bigger than the names above it. */
+.lettering-big {
+  font-size: 1.25em;
+}
+
+/* Each letter leans and sits a little differently, in a pattern of six. */
+.letter {
+  --lean: -5deg;
+  --lift: 0;
+  display: inline-block;
+  transform: translateY(var(--lift)) rotate(var(--lean));
+}
+
+.letter:nth-child(6n + 2) { --lean: 4deg; --lift: -0.04em; }
+.letter:nth-child(6n + 3) { --lean: -3deg; --lift: 0.02em; }
+.letter:nth-child(6n + 4) { --lean: 5deg; --lift: -0.02em; }
+.letter:nth-child(6n + 5) { --lean: -4deg; --lift: 0.04em; }
+.letter:nth-child(6n + 6) { --lean: 3deg; --lift: -0.01em; }
+
+.winner-details {
+  position: relative; /* in front of the scenery */
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  text-align: center;
+}
+
+/* The winner's score, on a dark pill so the rays don't run behind it. */
+.winner-points {
   margin: 0;
   font-family: var(--font-display);
   font-weight: 800;
   font-size: var(--text-l);
 }
 
-/* Covers the whole screen, but taps go straight through it. */
-.confetti {
-  position: fixed;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
+.winner-points > span {
+  display: inline-block;
+  padding: var(--space-xs) var(--space-l);
+  background: var(--color-bg);
+  border-radius: var(--radius-pill);
 }
 
-.confetti span {
-  position: absolute;
-  top: -20px; /* start just above the screen */
-  width: 10px;
-  height: 16px;
-  border-radius: 3px;
-  background: var(--color-team);
-  animation-name: confetti-fall;
-  animation-timing-function: linear;
-  animation-fill-mode: both; /* stay off screen before and after falling */
+/* With lots of scores to show, the rainbow moves up to make room. */
+.many-scores .rainbow {
+  transform: translateY(-44px);
 }
 
-@keyframes confetti-fall {
-  to {
-    transform: translateY(calc(100vh + 40px)) rotate(720deg);
+/* Other screens hide what scrolls behind the main button with a page-coloured
+   edge. Here it would leave a dark box across the rays. */
+#screen-game-over > .button:last-child {
+  box-shadow: none;
+}
+
+/* ---------- Movement on the final screen ---------- */
+
+/* Everything arrives in the order players ask about it: who won, with how many
+   points, then everyone's scores. It plays each time the screen appears.
+   An animation's "from" is where it starts; it ends at the normal styles above.
+   "backwards" holds the "from" look while an animation waits for its turn.
+   People who turn on "reduce motion" skip all of it: everything is just there. */
+@media (prefers-reduced-motion: no-preference) {
+  /* The rainbow, from 0 to 1 second. Its path is 3036 long, and a dash that
+     long slides into view: the same trick as the timer ring. Most of both legs
+     is below the screen, so the animation skips those parts. */
+  .rainbow-draw {
+    stroke-dasharray: 3036;
+    animation: shoot-across 1s cubic-bezier(0.45, 0.05, 0.4, 1) backwards;
+  }
+
+  @keyframes shoot-across {
+    from { stroke-dashoffset: 2266; }
+    to { stroke-dashoffset: 770; }
+  }
+
+  /* The stars follow the same path, at the same speed. */
+  .tip-star {
+    offset-path: path('M-34 1500V330A221.5 221.5 0 0 1 409 330V1500');
+    animation: fly-along 1s var(--delay) cubic-bezier(0.45, 0.05, 0.4, 1) backwards;
+  }
+
+  @keyframes fly-along {
+    from { offset-distance: 770px; opacity: 1; }
+    90% { opacity: 1; }
+    to { offset-distance: 2266px; opacity: 0; }
+  }
+
+  /* Each sparkle pops out as the rainbow passes it. */
+  .sparkle {
+    transform-box: fill-box; /* spin around its own middle, not the drawing's */
+    transform-origin: center;
+    animation: twinkle 0.7s var(--delay) cubic-bezier(0.3, 1.8, 0.5, 1) backwards;
+  }
+
+  @keyframes twinkle {
+    from { transform: scale(0) rotate(-90deg); }
+  }
+
+  /* The name, one letter at a time. ui.js numbers the letters (--order) and
+     sets the wait between them (--letter-gap). */
+  .letter {
+    animation: bounce-in 0.65s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+    animation-delay: calc(0.95s + var(--order) * var(--letter-gap));
+  }
+
+  @keyframes bounce-in {
+    0% { opacity: 0; transform: translateY(90px) scale(0.2); }
+    55% { opacity: 1; transform: translateY(-26px) scale(1.15, 1.25) rotate(var(--lean)); }
+    78% { transform: translateY(6px) scale(1.1, 0.88) rotate(var(--lean)); }
+  }
+
+  /* Then the points, the commentary and the scores. */
+  .winner-points {
+    animation: pop-in 0.4s 1.7s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+  }
+
+  #final-commentary {
+    animation: pop-in 0.5s 2s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+  }
+
+  #final-scoreboard {
+    animation: rise-in 0.5s 2.5s ease-out backwards;
+  }
+
+  /* The fireworks, from 1.5 to 5 seconds, in the top half of the screen. ui.js
+     gives each rocket its launch time (--launch). It flies for 0.55 seconds,
+     then its burst takes over in the same place. */
+  .rocket {
+    animation: fly-up 0.55s var(--launch) cubic-bezier(0.2, 0.6, 0.4, 1) backwards;
+  }
+
+  /* No "backwards" here: a burst must stay hidden until its rocket arrives. */
+  .burst {
+    animation: burst-fade 1.15s calc(var(--launch) + 0.55s) linear;
+  }
+
+  /* Each burst has 12 lines, and each line counts as 100 long. A dash of 32
+     with a gap of 68 slides from the middle of every line to its end. It stops
+     2 short at both ends, or the next dash would show there as a dot. */
+  .burst path {
+    stroke-dasharray: 32 68;
+    stroke-dashoffset: -66;
+    animation: burst-out 0.95s calc(var(--launch) + 0.55s) cubic-bezier(0.1, 0.7, 0.3, 1) backwards;
+  }
+
+  @keyframes fly-up {
+    0% { opacity: 0; transform: translateY(var(--flight)); }
+    15%, 90% { opacity: 1; }
+  }
+
+  @keyframes burst-fade {
+    0%, 60% { opacity: 1; transform: none; }
+    100% { opacity: 0; transform: translateY(14px); }
+  }
+
+  @keyframes burst-out {
+    from { stroke-dashoffset: -2; }
+  }
+
+  @keyframes pop-in {
+    from { opacity: 0; transform: scale(0.3); }
+  }
+
+  @keyframes rise-in {
+    from { opacity: 0; transform: translateY(40px); }
   }
 }
 
@@ -676,6 +1001,7 @@ h1:focus {
   flex: 1;
   min-width: 0;
   overflow: hidden;
+  text-align: left;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
@@ -860,12 +1186,14 @@ h1:focus {
 }
 
 /* Short screens, such as a small phone once the browser's toolbars take their
-   space. The final screen has the most to show, so leave out its two least
-   important lines: the commentary and the guessed and skipped counts. */
+   space. With lots of scores, the final screen has no room for the commentary. */
 @media (max-height: 600px) {
-  #final-commentary,
-  #final-detail {
+  .many-scores #final-commentary {
     display: none;
+  }
+
+  #fireworks {
+    --flight: 110px;
   }
 }
 
@@ -873,8 +1201,8 @@ h1:focus {
 
 /* For people who turn on "reduce motion" on their phone or computer. */
 @media (prefers-reduced-motion: reduce) {
-  .confetti {
-    display: none;
+  .wave-drumming span {
+    animation: none;
   }
 
   .timer-progress {

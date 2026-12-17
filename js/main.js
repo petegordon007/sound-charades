@@ -27,21 +27,36 @@ import {
   setSecondsLeft,
   timeUp,
   endTurn,
+  showWinner,
   nextTurn,
   playAgain,
 } from './game.js';
 import { startTimer } from './timer.js';
 import { save, load } from './storage.js';
-import { setSoundOn, wakeSound, playTick, playTimeUp, playGotIt, playFanfare } from './sound.js';
+import {
+  setSoundOn,
+  wakeSound,
+  playTick,
+  playTimeUp,
+  playGotIt,
+  playDrumRoll,
+  playFanfare,
+  playFireworks,
+  stopSounds,
+} from './sound.js';
 import { keepScreenOn, letScreenSleep } from './wakelock.js';
-import { render, showMessage, showSoundChoice, setCommentary } from './ui.js';
+import { render, showMessage, showSoundChoice, setCommentary, getBurstTimes } from './ui.js';
 
 // The timer ticks out loud for this many seconds at the end of a turn.
 const TICKING_SECONDS = 5;
 
-// After a last-second Yes, wait this long (in milliseconds) so the "got it"
-// ding ends before the winner's fanfare starts.
-const FANFARE_DELAY = 500;
+// How long "And the winner is…" stays on screen before the winner appears,
+// in milliseconds (1000 is one second).
+const REVEAL_DELAY = 2200;
+
+// The drum roll starts this long after that screen appears, so the "got it"
+// ding has finished, and it ends as the winner appears.
+const DRUM_ROLL_WAIT = 400;
 
 let state;       // the current game state
 let messages;    // the list of messages for the Home screen
@@ -118,6 +133,8 @@ function pauseButton(button) {
 
 function handleResume() {
   update(resumeGame(state));
+  // After a refresh during the suspense, this goes straight to the winner.
+  if (state.phase === 'gameOver') pauseButton(playAgainButton);
 }
 
 function handlePlay() {
@@ -261,30 +278,35 @@ function finishTurn(inTime, guesser) {
   update(endTurn(state, inTime, guesser));
   letScreenSleep();
 
-  // The next button appears right where Yes and No were.
-  if (state.phase === 'gameOver') {
-    pauseButton(playAgainButton);
-    // After Yes, let the "got it" ding finish before the fanfare starts.
-    // setTimeout runs a function once, after a delay in milliseconds.
-    setTimeout(playFanfare, inTime ? FANFARE_DELAY : 0);
+  if (state.phase === 'reveal') {
+    startReveal();
   } else {
-    pauseButton(nextTurnButton);
+    pauseButton(nextTurnButton); // it appears right where Yes and No were
   }
+}
+
+// "And the winner is…" is on screen. Wait a moment, then show the winner.
+// setTimeout runs a function once, after a delay in milliseconds.
+function startReveal() {
+  setTimeout(() => playDrumRoll((REVEAL_DELAY - DRUM_ROLL_WAIT) / 1000), DRUM_ROLL_WAIT);
+  setTimeout(() => {
+    update(showWinner(state));
+    pauseButton(playAgainButton); // in case someone is still tapping
+    playFanfare();
+    playFireworks(getBurstTimes());
+  }, REVEAL_DELAY);
 }
 
 function handleNextTurn() {
   update(nextTurn(state));
 
   // Only a game saved by an older version of the app can get here: it was
-  // saved on the last turn's result screen. "Play again" appears where
-  // "See final scores" was.
-  if (state.phase === 'gameOver') {
-    pauseButton(playAgainButton);
-    playFanfare();
-  }
+  // saved on the last turn's result screen.
+  if (state.phase === 'reveal') startReveal();
 }
 
 function handlePlayAgain() {
+  stopSounds(); // the tune may not have finished
   update(playAgain(state));
   pauseButton(nextButton); // it appears right where "Play again" was
 }

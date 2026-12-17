@@ -52,12 +52,28 @@
   "draw": [
     "Too close to call!",
     "Nothing to split them!",
-    "Honours even!"
+    "Honours even!",
+    "Neck and neck to the very last sound!"
   ],
   "closeWin": [
     "Won by just {points}. What a finish!",
     "Only {points} in it!",
     "A photo finish: won by {points}!"
+  ],
+  "comeback": [
+    "From last place to first. What a comeback!",
+    "Last to first: what a turnaround!",
+    "Never count them out. What a comeback!"
+  ],
+  "alwaysAhead": [
+    "{team} led from the first round. Unstoppable!",
+    "In front from start to finish!",
+    "Out in front all game. Uncatchable!"
+  ],
+  "bigFinish": [
+    "Saved the best for last: {points} in the final round!",
+    "{points} in the last round. What a finish!",
+    "A storming finish: {points} in the last round!"
   ],
   "clearWin": [
     "A clear win, {points} ahead!",

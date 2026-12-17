@@ -81,7 +81,7 @@ Habits that speed up learning:
 
 ## Roadmap
 
-Seven phases take you from an empty folder to a game you can share, and two more improve it after playtests; each one ends with something you can play or show.
+Seven phases take you from an empty folder to a game you can share, and three more improve it after playtests; each one ends with something you can play or show.
 
 | Phase | What you build | What you learn | Done when |
 | --- | --- | --- | --- |
@@ -94,6 +94,7 @@ Seven phases take you from an empty folder to a game you can share, and two more
 | 6. Ship | Live on GitHub Pages, fixes from a playtest | Deploying, using feedback | You've sent the link to players |
 | 7. Playtest fixes | Clearer team names, one end screen, game commentary | Designing from feedback, small UX changes | Players rename teams and read out the commentary unprompted |
 | 8. Players mode | A mode where every player scores for themselves: tap who guessed it | Designing a rule change, bigger state changes | A game of 3 to 6 players is fun for everyone |
+| 9. Winners screen | Suspense, a rainbow, fireworks, new commentary and sounds at the end of a game | Mockups, CSS animation, SVG, making sounds in code | Players cheer at the end, and can still read the scores easily |
 
 Phases 0 to 3 are the heart of the project; aim for one or two short sessions each.
 
@@ -144,6 +145,10 @@ Built on the branch `phase-4-content`, one commit per step.
 - New teams slot into rainbow order, so one can appear in the middle of the list. Do players find that confusing? If so, highlight the new row or put the cursor in its name box.
 - Do players read the commentary out without being asked? Pete's hypothesis: the bolder commentary (Phase 8 step 2) is obvious enough that they will. Which lines fall flat?
 - In Players mode, does everyone try to guess? Is picking the guesser quick enough in the middle of a turn? (After Phase 8.)
+- Is the suspense before the winner exciting, or too long? (After Phase 9. It's `REVEAL_DELAY` in `js/main.js`.)
+- Do players read out the new lines on the winners screen? With 2 teams, do the comeback lines come up too often?
+- Can everyone hear the drum roll and the firework pops over a noisy room?
+- Does anyone miss the last turn's "+N" on the winners screen, especially guessers in Players mode?
 - Does it matter to players that they see their full name on the name buttons? Pete's hypothesis: yes, so long names shrink to fit instead of being cut off.
 
 ### Phase 5 steps (finished)
@@ -265,11 +270,39 @@ Built on the branch `phase-8-players-mode`, one commit per step. Each step leave
 
 **Later: up to 8 players or teams.** Pete expects to allow 8 in both modes. It needs two more colours after the six Pride colours, and every screen checked again at 375 × 667.
 
-**Later: a more celebratory final screen.** Pete wants the end of the game to feel like a bigger moment. Ideas to explore with mockups: a bigger winner, the winner's colour across the screen, more confetti, a podium for the top three. It must still fit 6 teams at 375 × 667, and keep the commentary in its one shared style. Not part of Phase 8: design it after Players mode, because Players mode adds a green "+N" to the final scores.
+### Phase 9 steps
+
+Built on the branch `phase-9-winners-screen`, one commit per step. Designed from moving mockups on Dec 17, 2026.
+
+**The feel:** Peggle 2: fun, cartoony, bright and joyful. We borrow the mood only; the art and sounds are our own.
+
+**The rule behind it:** show things in the order players ask for them. Who won? What were the scores? Was I close, or how much did I win by? Movement stays out of the way of anything they're trying to read. Pete chose the dark background over a bright sky because it's less distracting, and swapped the confetti for fireworks because it felt like "peering round the confetti to read the scores".
+
+1. **Suspense.** (Done.) After the last turn, "And the winner is…" shows for 2.2 seconds with that turn's result, then the winner appears by itself. In `js/game.js` this is a new `reveal` phase between `timeUp` and `gameOver`. It's saved like the others, so a refresh during it goes on to the winner.
+2. **The winners screen.** (Done.) A rainbow in the six Pride colours, rays of light, the winner in big outlined letters, their points, the commentary, then everyone else's scores.
+   - `fitTitle` in `js/ui.js` finds the biggest letters that fit. Names wrap between words and are never cut. Words with emoji or joined-up letters (such as Arabic) aren't split into separate letters.
+   - The letters are drawn twice, outlines behind and colours in front, so no outline covers the letter next to it.
+   - Two teams that draw are both named in the big letters. With three or more it says "3-way draw!" and everyone is in the table.
+   - On short screens (under 600 px tall) the commentary is hidden only when there are 4 or more rows. A 6-way draw at 375 × 553 scrolls by 28 px.
+   - **No "+N" here.** At the end only the totals matter, and the suspense screen has just shown the last turn's points. It stays on the turn result screen.
+3. **Movement.** (Done.) All in CSS, under "Movement on the final screen": the rainbow shoots across (0 to 1 second), the letters bounce in, then the points (1.7), the commentary (2) and the scores (2.5).
+4. **Fireworks.** (Done.) Seven rockets burst in the top half, from 1.5 to 5 seconds, then everything is still. The list `FIREWORKS` in `js/ui.js` says where and when. The first and last are in the winner's colour. They fly a shorter way when the table is tall, so they don't cross it.
+5. **Commentary about how the winner won.** (Done.) The game remembers everyone's score after each round (`roundScores`). `getFinalCommentary` in `js/game.js` uses the first that applies:
+   1. a draw
+   2. won by 1 or 2 points
+   3. a comeback: last, or joint last, after an earlier round
+   4. always ahead: alone in front after every round, in a game of 3 rounds or more
+   5. a big finish: 10 points or more in the last round
+   6. otherwise, how much they won by
+
+   A game saved before this step skips 3 to 5.
+6. **Sounds.** (Done.) A drum roll during the suspense, a fanfare that runs up with the rainbow and lands with the name, and a soft pop for each firework. Drums and pops are made from random noise. **Play again** cuts them all off. Pete chose this fanfare over *Ode to Joy*, because Peggle 2 already famously uses that tune.
+
+With "reduce motion" on, everything appears at once, with no fireworks or pops; the suspense, drum roll and fanfare stay.
 
 ## UI design plan
 
-The game needs seven screens, and three of them (Pass, Act and Scoreboard) decide whether it feels fun, so design those first.
+Three of the game's screens (Pass, Act and Winner) decide whether it feels fun, so design those first.
 
 | Screen | What's on it | Design note |
 | --- | --- | --- |
@@ -280,7 +313,8 @@ The game needs seven screens, and three of them (Pass, Act and Scoreboard) decid
 | Pick level | Three big cards: Easy 1, Medium 2, Hard 3 | Neutral cards; a taller sound wave means harder |
 | Act | Prompt in huge text, countdown ring, Got it, Skip (Players mode: a name button for each guesser instead of Got it) | Readable at arm's length; buttons reachable with one thumb |
 | Turn result | Points this turn, Next turn (Next round after the last team's turn, See final scores after the last turn of the game) | Quick celebration, then move on |
-| Scoreboard and winner | Team scores, winner or draw banner, Play again | Big moment: confetti or a sound |
+| Suspense | The last turn's result, "And the winner is…" | No buttons; moves on by itself after about 2 seconds |
+| Winner | The winner or draw in big letters under a rainbow, their points, commentary, everyone else's scores, Play again | Who won, then the scores; fireworks stay in the top half |
 
 **Style direction**
 
@@ -318,10 +352,11 @@ sound-charades/
   icons/link-preview.png  the picture chat apps show with the link
   data/prompts.json  the prompt deck
   data/messages.json the messages on the Home screen
+  data/commentary.json  the lines about the race, on the result and winners screens
   tools/check-prompts.mjs  checks the deck for mistakes (not part of the game)
 ```
 
-The game moves through a fixed cycle of phases: `home → setup → teams → pass → pick → acting → timeUp → turnEnd → pass … → gameOver`. `setup` is the Game settings screen and `teams` is Who's playing?; Back on Who's playing returns to `setup`. Home also leads to `howTo` (the rules) and `settings`, and back. **Play again** goes from `gameOver` straight to `setup`. One state object holds everything:
+The game moves through a fixed cycle of phases: `home → setup → teams → pass → pick → acting → timeUp → turnEnd → pass … → reveal → gameOver`. The last turn goes from `timeUp` to `reveal` (the suspense), which moves on to `gameOver` by itself. `setup` is the Game settings screen and `teams` is Who's playing?; Back on Who's playing returns to `setup`. Home also leads to `howTo` (the rules) and `settings`, and back. **Play again** goes from `gameOver` straight to `setup`. One state object holds everything:
 
 ```json
 {
@@ -440,7 +475,9 @@ Tick each skill off when you can explain it to someone else without Claude's hel
 
 ## Where we left off
 
-Phases 0 to 5 are done: a whole game runs from start to finish, with 2 to 6 teams, three levels, two ways to end the game, and 278 prompts (120 easy, 88 medium, 70 hard). Phase 5 added a Home screen, settings, sounds, animations, and games you can resume. **Phase 6 (Ship) is done:** the game is live and has had two playtests. The second playtest gave four pieces of feedback, planned as Phase 7 (clearer team names, one end screen, game commentary) and Phase 8 (Players mode, so one-person teams want to guess). Phase 7 steps 1 (team names that look editable) and 2 (one end screen) are done, and so is step 3, game commentary, on the turn result and final screens. **Phase 7 is merged into `main` and live.** Next: playtest it. Do players rename their teams, and read the commentary out without being asked? Then fix what the playtest shows. **Phase 8 (Players mode) has started** on the branch `phase-8-players-mode`: the design step is done (see Phase 8 steps), step 2 (a bolder turn result screen, with one commentary style everywhere) step 3 (the Teams | Players choice on Team setup), step 4 (who guessed it, in `js/game.js`) and step 5 (the name buttons on the Act screen) are done. Next: step 6, the green "+N" on the result and final screens, and the players version of the commentary. The next playtest comes after Phase 8. Still open: the target scores, editing prompts after playtests, and a more celebratory final screen.
+Phases 0 to 8 are done, and the game is live: 2 to 6 teams or 3 to 6 players, three levels, two ways to end the game, 278 prompts (120 easy, 88 medium, 70 hard), game commentary, and games you can resume. Setup is split into two screens. **Phase 9 (the winners screen) is built** on the branch `phase-9-winners-screen`.
+
+Next: merge Phase 9 into `main` and push it, then have a playtest. It covers everything since Phase 7, so use the Playtest questions above. Still open: the target scores, editing prompts after playtests, Versus mode (then the How to play screen for all three modes), and up to 8 players or teams.
 
 The project is on GitHub at https://github.com/petegordon007/sound-charades. Run `git push` after merging a phase into `main`, so the online copy stays up to date. Pushing to `main` also updates the live game, through GitHub Pages.
 

@@ -329,27 +329,85 @@
       <button id="next-turn-button" class="button button-action">Next turn</button>
     </section>
 
-    <!-- Screen 10: the game is over (phase "gameOver") -->
-    <section id="screen-game-over" class="screen" hidden>
-      <!-- Filled in by ui.js. -->
-      <div id="confetti" class="confetti" aria-hidden="true"></div>
-
+    <!-- Screen 10: a moment of suspense after the last turn (phase "reveal").
+         It has no buttons: main.js moves on to the winner by itself. -->
+    <section id="screen-reveal" class="screen" hidden>
       <!-- The last turn's result, like the turn result screen. Filled in by ui.js. -->
-      <div class="result final-result">
-        <p class="label">Time's up · <span id="final-team-name" class="team-name">Red</span></p>
-        <p class="final-points"><span id="final-points" class="accent">+0</span> <span id="final-unit">points</span></p>
-        <p id="final-detail" class="soft">0 guessed · 0 skipped</p>
+      <div class="result turn-result">
+        <p class="label">Time's up · <span id="reveal-team-name" class="team-name">Red</span></p>
+        <p class="reveal-points"><span id="reveal-points" class="accent">+0</span> <span id="reveal-unit">points</span></p>
+        <p id="reveal-detail" class="soft">0 guessed · 0 skipped</p>
       </div>
 
-      <div class="screen-middle">
-        <h1 tabindex="-1" id="final-heading">Red wins!</h1>
+      <div class="wave wave-team wave-drumming" aria-hidden="true">
+        <span class="team-red" style="height: 30px"></span>
+        <span class="team-orange" style="height: 64px"></span>
+        <span class="team-yellow" style="height: 104px"></span>
+        <span class="team-green" style="height: 140px"></span>
+        <span class="team-blue" style="height: 88px"></span>
+        <span class="team-purple" style="height: 120px"></span>
+        <span class="team-red" style="height: 52px"></span>
+        <span class="team-orange" style="height: 76px"></span>
+        <span class="team-yellow" style="height: 24px"></span>
+      </div>
+
+      <h1 tabindex="-1">And the winner is…</h1>
+    </section>
+
+    <!-- Screen 11: the game is over (phase "gameOver") -->
+    <section id="screen-game-over" class="screen" hidden>
+      <!-- The scenery behind everything: rays of light (in styles.css) and a
+           rainbow in the six Pride colours, in order. Each path goes up from the
+           bottom, over in a half circle, and down again. -->
+      <div class="stage" aria-hidden="true">
+        <svg class="rainbow" viewBox="0 0 375 667">
+          <symbol id="sparkle" viewBox="0 0 100 100">
+            <path d="M50 0Q58 42 100 50Q58 58 50 100Q42 58 0 50Q42 42 50 0Z" />
+          </symbol>
+          <!-- The stripes only show where this mask is white. styles.css draws
+               the white line from left to right, so the rainbow shoots across. -->
+          <mask id="rainbow-mask" maskUnits="userSpaceOnUse" x="-100" y="0" width="575" height="1500">
+            <path class="rainbow-draw" d="M-34 1500V330A221.5 221.5 0 0 1 409 330V1500" />
+          </mask>
+          <g class="stripes" mask="url(#rainbow-mask)">
+            <path class="rainbow-edge" d="M-34 1500V330A221.5 221.5 0 0 1 409 330V1500" />
+            <path class="team-red" d="M-76.5 1500V330A264 264 0 0 1 451.5 330V1500" />
+            <path class="team-orange" d="M-59.5 1500V330A247 247 0 0 1 434.5 330V1500" />
+            <path class="team-yellow" d="M-42.5 1500V330A230 230 0 0 1 417.5 330V1500" />
+            <path class="team-green" d="M-25.5 1500V330A213 213 0 0 1 400.5 330V1500" />
+            <path class="team-blue" d="M-8.5 1500V330A196 196 0 0 1 383.5 330V1500" />
+            <path class="team-purple" d="M8.5 1500V330A179 179 0 0 1 366.5 330V1500" />
+            <path class="rainbow-shine" d="M31 162A216 216 0 0 1 102 86" />
+          </g>
+          <use class="sparkle" href="#sparkle" x="11" y="135" width="30" height="30" style="--delay: 0.33s" />
+          <use class="sparkle" href="#sparkle" x="81" y="73" width="22" height="22" style="--delay: 0.42s" />
+          <use class="sparkle" href="#sparkle" x="143" y="35" width="34" height="34" style="--delay: 0.51s" />
+          <use class="sparkle" href="#sparkle" x="250" y="64" width="24" height="24" style="--delay: 0.65s" />
+          <use class="sparkle" href="#sparkle" x="312" y="116" width="36" height="36" style="--delay: 0.74s" />
+          <use class="sparkle" href="#sparkle" x="50" y="222" width="20" height="20" style="--delay: 0.38s" />
+          <use class="sparkle" href="#sparkle" x="341" y="211" width="22" height="22" style="--delay: 0.77s" />
+          <!-- Stars that fly at the tip of the rainbow while it's drawn. Each is
+               centred on 0,0, because styles.css moves that point along the path. -->
+          <use class="tip-star" href="#sparkle" x="-60" y="-60" width="120" height="120" style="--delay: 0s" />
+          <use class="tip-star" href="#sparkle" x="-32" y="-32" width="64" height="64" style="--delay: 0.05s" />
+          <use class="tip-star" href="#sparkle" x="-22" y="-22" width="44" height="44" style="--delay: 0.1s" />
+          <use class="tip-star" href="#sparkle" x="-15" y="-15" width="30" height="30" style="--delay: 0.15s" />
+          <!-- Seven rockets that burst into fireworks. Filled in by ui.js. -->
+          <g id="fireworks"></g>
+        </svg>
+      </div>
+
+      <!-- "Red wins!" in big cartoon letters. Filled in by ui.js. -->
+      <h1 tabindex="-1" id="final-heading" class="winner-title"></h1>
+
+      <div class="winner-details">
+        <p class="winner-points"><span id="final-points">0 points</span></p>
         <p id="final-commentary" class="notice" hidden></p>
-      </div>
-
-      <!-- Every team's final score, highest first. Filled in by ui.js. -->
-      <div class="scoreboard">
-        <p class="label">Final scores</p>
-        <div id="final-rows" class="scoreboard-rows"></div>
+        <!-- Everyone who isn't in the big letters, highest score first. Filled in by ui.js. -->
+        <div id="final-scoreboard">
+          <p class="visually-hidden">Final scores</p>
+          <div id="final-rows" class="scoreboard-rows"></div>
+        </div>
       </div>
 
       <button id="play-again-button" class="button button-action">Play again</button>
