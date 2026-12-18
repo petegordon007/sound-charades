@@ -8,9 +8,9 @@
 // From there, players can go to any of these, and back again:
 //   'howTo'   → read the rules (also reached from 'pass', during a game)
 //   'settings' → switch the sound on or off
-//   'setup'   → Which game?: Teams or Players, how the game ends, how long a turn lasts
-//   'teams'   → Who's playing?: Teams or Players mode, and the names
-//               (only reached from 'setup', with Next; Back returns there)
+//   'teams'   → Who's playing?: Teams or Players, and the names (Play goes here)
+//   'setup'   → Which game?: how the game ends, how long a turn lasts
+//               (only reached from 'teams', with Let's go!; Back returns there)
 // Then a game moves through these phases, over and over:
 //   'pass'    → hand the phone to the next team's player
 //   'pick'    → that player chooses Easy, Medium or Hard
@@ -21,7 +21,7 @@
 // 'turnEnd' and goes from 'timeUp' to:
 //   'reveal'  → that turn's points and "And the winner is…", for a moment of
 //               suspense; it moves on by itself
-//   'gameOver' → who won or drew, and every score; Play again goes back to 'setup'
+//   'gameOver' → who won or drew, and every score; Play again goes back to 'teams'
 
 // How many points a correct guess is worth at each level.
 export const POINTS = { easy: 1, medium: 2, hard: 3 };
@@ -148,10 +148,11 @@ export function resumeGame(state) {
   return { ...game, phase: 'pass', turn: createTurn(game.turnSeconds) };
 }
 
-// Play on the Home screen: choose which game.
-export function openSetup(state) {
+// Play on the Home screen: choose who's playing. Playtests showed that
+// groups sort out who's playing first, then choose the game.
+export function openTeams(state) {
   if (state.phase !== 'home') return state;
-  return { ...state, phase: 'setup' };
+  return { ...state, phase: 'teams' };
 }
 
 // How to play, on the Home screen, the setup screens or between turns: read
@@ -182,29 +183,29 @@ export function openSettings(state) {
   return { ...state, phase: 'settings' };
 }
 
-// Next on Which game?: choose who's playing.
-export function openTeams(state) {
-  if (state.phase !== 'setup') return state;
-  return { ...state, phase: 'teams' };
-}
-
-// Back on Who's playing: return to Which game?. The names are kept.
-export function backToSettings(state) {
+// Let's go! on Who's playing?: choose which game.
+export function openSetup(state) {
   if (state.phase !== 'teams') return state;
   return { ...state, phase: 'setup' };
 }
 
+// Back on Which game?: return to Who's playing?. The game choices are kept.
+export function backToTeams(state) {
+  if (state.phase !== 'setup') return state;
+  return { ...state, phase: 'teams' };
+}
+
 // Has the game started? Before the first turn, the Pass screen's Back goes
-// to Who's playing?; after it, Pause game goes Home.
+// to Which game?; after it, Pause game goes Home.
 export function isFirstTurn(state) {
   return state.phase === 'pass' && state.round === 1 && state.currentTeam === 0;
 }
 
-// Back on the Pass screen, before the first turn: change who's playing.
+// Back on the Pass screen, before the first turn: change the game.
 // The game hasn't started, so it isn't kept to resume.
-export function backToTeams(state) {
+export function backToSetup(state) {
   if (!isFirstTurn(state)) return state;
-  return { ...createNextHome(state), phase: 'teams' };
+  return { ...createNextHome(state), phase: 'setup' };
 }
 
 // Back to the Home screen. Any teams already set up are kept.
@@ -213,7 +214,7 @@ export function goHome(state) {
   if (state.phase === 'pass') {
     return { ...createNextHome(state), savedGame: getGameToSave(state) };
   }
-  if (!['setup', 'settings'].includes(state.phase)) return state;
+  if (!['teams', 'settings'].includes(state.phase)) return state;
   return { ...state, phase: 'home' };
 }
 
@@ -270,7 +271,7 @@ export function renameTeam(state, index, name) {
 // already chosen changes nothing, so it can't wipe the names.
 // Players mode has no One turn, so it goes back to a target score.
 export function setMode(state, mode) {
-  if (state.phase !== 'setup' || !MODES.includes(mode)) return state;
+  if (state.phase !== 'teams' || !MODES.includes(mode)) return state;
   if (mode === state.mode) return state;
   const endMode = mode === 'players' && state.endMode === 'once' ? 'target' : state.endMode;
   return { ...state, mode: mode, teams: createRows(mode), endMode: endMode };
@@ -322,23 +323,22 @@ function getTurnsPerTeam(state) {
   return Math.ceil(state.targetScore / pointsPerTurn);
 }
 
-// Roughly how long each team plays. Which game? shows this, because the
-// teams aren't chosen yet.
-export function getMinutesPerTeam(state) {
+// Roughly how long each team plays.
+function getMinutesPerTeam(state) {
   const seconds = getTurnsPerTeam(state) * (state.turnSeconds + HANDOVER_SECONDS);
   return Math.ceil(seconds / 60);
 }
 
 // Roughly how long the whole game takes: each team's time, one after another.
-// It's built from the rounded time per team, so the two setup screens agree:
-// "About 2 minutes per team" with 2 teams is "about 4 min".
+// It's built from the rounded time per team, so it adds up the way players
+// expect: 2 teams at about 2 minutes each is about 4 minutes.
 export function getGameMinutes(state) {
   return state.teams.length * getMinutesPerTeam(state);
 }
 
 // Setup is finished. Teams with no name typed get their colour's name.
 export function startGame(state) {
-  if (state.phase !== 'teams') return state;
+  if (state.phase !== 'setup') return state;
   const teams = state.teams.map((team) => ({
     name: team.name.trim() || getDefaultName(team.color),
     color: team.color,
@@ -698,7 +698,8 @@ export function nextTurn(state) {
 }
 
 // Go back to Who's playing?, keeping the same game and the same names: the
-// moment people join, leave or team up. Back on that screen changes the game.
+// moment people join, leave or team up. Which game? comes next, with the
+// last game's choices, to change them or start straight away.
 export function playAgain(state) {
   if (state.phase !== 'gameOver') return state;
   return { ...createNextHome(state), phase: 'teams' }; // skip Home, to start quickly

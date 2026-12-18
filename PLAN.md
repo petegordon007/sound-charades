@@ -81,7 +81,7 @@ Habits that speed up learning:
 
 ## Roadmap
 
-Seven phases take you from an empty folder to a game you can share, and four more improve it after playtests; each one ends with something you can play or show.
+Seven phases take you from an empty folder to a game you can share, and five more improve it after playtests; each one ends with something you can play or show.
 
 | Phase | What you build | What you learn | Done when |
 | --- | --- | --- | --- |
@@ -97,6 +97,7 @@ Seven phases take you from an empty folder to a game you can share, and four mor
 | 9. Winners screen | Suspense, a rainbow, fireworks, new commentary and sounds at the end of a game | Mockups, CSS animation, SVG, making sounds in code | Players cheer at the end, and can still read the scores easily |
 | 10. Setup journey | Which game? › Who's playing? › Pass, with time estimates and one top row | Mapping a user journey, designing on a canvas | A new group starts playing without help, and a group playing again starts in two taps |
 | 11. One turn | A third way to end a Teams game: every player makes one sound | Adding a rule without changing the others | A group plays a One turn game without asking how many rounds it is |
+| 12. Players first | Who's playing? (with Teams or Players) before Which game?, from playtest feedback | Changing a design when a playtest disagrees with you | Groups get through setup without going back |
 
 Phases 0 to 3 are the heart of the project; aim for one or two short sessions each.
 
@@ -323,7 +324,7 @@ With "reduce motion" on, everything appears at once, with no fireworks or pops; 
 
 Built on the branch `phase-10-setup-journey`. Designed on a Claude Design canvas on Dec 18, 2026, for three kinds of player: first-timers, the same group playing again, and a host who knows the game introducing it to a new group. Picture a busy parent with a group of kids in the cinema queue.
 
-**The order is Pete's hypothesis**, from years of family games: people open the app because they already want this game, so they work out the game first. Who's playing? is the moment of commitment, when a kid teams up with an adult or someone drops out.
+**The order was Pete's hypothesis** (overturned by playtest feedback in Phase 12), from years of family games: people open the app because they already want this game, so they work out the game first. Who's playing? is the moment of commitment, when a kid teams up with an adult or someone drops out.
 
 1. **Which game?** (was Game settings). Three choices, top to bottom: **How do you want to play?** (Teams | Players (3+), with a line saying what the mode means), **How does the game end?** (Target score | Fixed rounds, the numbers, then "First to 15 points wins." or "Everyone gets 5 turns."), and **How long is a turn?** A one-tap design for the ending was dropped, because more endings are planned.
 2. **Who's playing?** has only the names now.
@@ -349,6 +350,16 @@ Built on the branch `phase-11-one-turn`. Designed on the Claude Design canvas on
 6. **Fixed rounds in Teams mode** now says "Each team gets 5 turns."; Players mode still says "Everyone gets 5 turns."
 
 **Playtest:** do groups pick One turn when everyone wants a go? Do they set Players per team correctly, or leave it at 3? Do players try to work out the time estimates from the numbers on screen? The 15 seconds of handover per turn isn't shown, so "About 2 minutes per team" for 3 turns of 15 seconds can look wrong. If it needs explaining, count playing time only.
+
+### Phase 12 steps
+
+Built on the branch `phase-12-players-first`. Playtest feedback, on the Claude Design canvas on Dec 18, 2026: groups sort out who's playing before they choose the game. So Phase 10's order is reversed.
+
+1. **The order is now Home › Who's playing? › Which game? › Pass.** Back goes one screen back: Who's playing? to Home, Which game? to Who's playing?, and Pass (before the first turn) to Which game?. Play again still goes to Who's playing?, with the same names and game.
+2. **Who's playing?** starts with **How do you want to play?** (Teams | Players (3+)). Changing it starts the names again, as before. The line explaining each mode was dropped, and the gaps on this screen are 16 px instead of 24, so 6 teams still fit at 375 × 667. How to play explains each mode. Its Let's go! has no time estimate, because the game isn't chosen yet.
+3. **Which game?** now knows the mode and the number of teams. One turn shows for Teams only, and Let's go! gives the whole game's time ("About 6 minutes", or "6 players · 3 rounds · about 8 min" for One turn). Its choices sit under the heading, like Who's playing?.
+
+**Playtest:** do groups get through Who's playing? › Which game? without going back? Does anyone miss the line explaining Teams and Players?
 
 ## UI design plan
 
@@ -526,7 +537,7 @@ Tick each skill off when you can explain it to someone else without Claude's hel
 
 ## Where we left off
 
-Phases 0 to 11 are done, and the game is live: 2 to 6 teams or 3 to 6 players, three levels, three ways to end the game (One turn is for Teams only), 278 prompts (120 easy, 88 medium, 70 hard), game commentary, games you can pause and resume, and a setup journey of Which game? › Who's playing? › Pass.
+Phases 0 to 12 are done, and the game is live: 2 to 6 teams or 3 to 6 players, three levels, three ways to end the game (One turn is for Teams only), 278 prompts (120 easy, 88 medium, 70 hard), game commentary, games you can pause and resume, and a setup journey of Who's playing? › Which game? › Pass.
 
 Next: finish "Getting ready for the alpha", starting with the prompt log, then have a playtest. Before the link is shared, Pete will settle the licensing. The current thinking, not yet decided, is to keep the app open source and the prompts proprietary, in a separate private repo. It covers everything since Phase 7, so use the Playtest questions above. Still open: the target scores, editing prompts after playtests (in the private repo), Versus mode, and up to 8 players or teams.
 

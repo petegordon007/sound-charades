@@ -125,9 +125,61 @@
       </div>
     </section>
 
-    <!-- Screen 4: Which game? Teams or Players, how the game ends and how long
-         a turn lasts (phase "setup") -->
-    <section id="screen-setup" class="screen screen-top-row" hidden>
+    <!-- Screen 4: Who's playing? Teams or Players, and the names (phase "teams") -->
+    <section id="screen-teams" class="screen screen-top-row screen-start" hidden>
+      <div class="pick-heading">
+        <div class="top-row">
+          <button id="teams-back-button" class="back-button">
+            <span aria-hidden="true">‹</span> Back
+          </button>
+          <!-- The six colours of the Pride flag: everyone is welcome. -->
+          <div class="wave wave-team rainbow-wave" aria-hidden="true">
+            <span class="team-red" style="height: 40%"></span>
+            <span class="team-orange" style="height: 70%"></span>
+            <span class="team-yellow" style="height: 100%"></span>
+            <span class="team-green" style="height: 80%"></span>
+            <span class="team-blue" style="height: 90%"></span>
+            <span class="team-purple" style="height: 50%"></span>
+          </div>
+          <button id="teams-how-to-button" class="back-button how-to-link">
+            <svg class="how-to-icon" viewBox="0 0 24 24" aria-hidden="true"
+                 fill="none" stroke="currentColor" stroke-width="2.5"
+                 stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7" />
+              <path d="M12 17h.01" />
+            </svg>
+            How to play
+          </button>
+        </div>
+        <h1 tabindex="-1">Who's playing?</h1>
+      </div>
+
+      <!-- Teams mode, or everyone plays for themselves. Changing it starts
+           the names again. How to play explains each mode. -->
+      <div class="setup-group">
+        <p id="play-mode-label" class="label">How do you want to play?</p>
+        <div class="option-row" role="group" aria-labelledby="play-mode-label">
+          <button class="option-button" data-play-mode="teams">Teams</button>
+          <button class="option-button" data-play-mode="players">Players (3+)</button>
+        </div>
+      </div>
+
+      <div class="setup-group">
+        <!-- Each name box points to this hint with aria-describedby. -->
+        <p id="team-hint" class="label">Tap a name to change it</p>
+        <!-- One name box per team. Filled in by ui.js. -->
+        <div id="team-list" class="team-list"></div>
+        <button id="add-team-button" class="button button-quiet button-small">+ Add team</button>
+      </div>
+
+      <!-- The game isn't chosen yet, so there's no time to show. -->
+      <button id="next-button" class="button button-action">Let's go!</button>
+    </section>
+
+    <!-- Screen 5: Which game? How the game ends and how long a turn lasts
+         (phase "setup") -->
+    <section id="screen-setup" class="screen screen-top-row screen-start" hidden>
       <div class="pick-heading">
         <div class="top-row">
           <button id="setup-back-button" class="back-button">
@@ -154,17 +206,6 @@
           </button>
         </div>
         <h1 tabindex="-1">Which game?</h1>
-      </div>
-
-      <!-- Teams mode, or everyone plays for themselves. -->
-      <div class="setup-group">
-        <p id="play-mode-label" class="label">How do you want to play?</p>
-        <div class="option-row" role="group" aria-labelledby="play-mode-label">
-          <button class="option-button" data-play-mode="teams">Teams</button>
-          <button class="option-button" data-play-mode="players">Players (3+)</button>
-        </div>
-        <!-- What the chosen mode means. Filled in by ui.js. -->
-        <p id="play-mode-note" class="soft option-note"></p>
       </div>
 
       <div class="setup-group">
@@ -210,51 +251,6 @@
         </div>
       </div>
 
-      <!-- The second line is how long each team plays. Filled in by ui.js. -->
-      <button id="next-button" class="button button-action button-with-note">
-        <span>Let's go!</span>
-        <span id="next-estimate" class="button-note"></span>
-      </button>
-    </section>
-
-    <!-- Screen 5: Who's playing? The names (phase "teams") -->
-    <section id="screen-teams" class="screen screen-top-row screen-start" hidden>
-      <div class="pick-heading">
-        <div class="top-row">
-          <button id="teams-back-button" class="back-button">
-            <span aria-hidden="true">‹</span> Back
-          </button>
-          <!-- The six colours of the Pride flag: everyone is welcome. -->
-          <div class="wave wave-team rainbow-wave" aria-hidden="true">
-            <span class="team-red" style="height: 40%"></span>
-            <span class="team-orange" style="height: 70%"></span>
-            <span class="team-yellow" style="height: 100%"></span>
-            <span class="team-green" style="height: 80%"></span>
-            <span class="team-blue" style="height: 90%"></span>
-            <span class="team-purple" style="height: 50%"></span>
-          </div>
-          <button id="teams-how-to-button" class="back-button how-to-link">
-            <svg class="how-to-icon" viewBox="0 0 24 24" aria-hidden="true"
-                 fill="none" stroke="currentColor" stroke-width="2.5"
-                 stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="10" />
-              <path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7" />
-              <path d="M12 17h.01" />
-            </svg>
-            How to play
-          </button>
-        </div>
-        <h1 tabindex="-1">Who's playing?</h1>
-      </div>
-
-      <div class="setup-group">
-        <!-- Each name box points to this hint with aria-describedby. -->
-        <p id="team-hint" class="label">Tap a name to change it</p>
-        <!-- One name box per team. Filled in by ui.js. -->
-        <div id="team-list" class="team-list"></div>
-        <button id="add-team-button" class="button button-quiet button-small">+ Add team</button>
-      </div>
-
       <!-- The second line is how long the whole game takes. Filled in by ui.js. -->
       <button id="start-game-button" class="button button-action button-with-note">
         <span>Let's go!</span>
@@ -265,7 +261,7 @@
     <!-- Screen 6: hand the phone to the next team (phase "pass") -->
     <section id="screen-pass" class="screen screen-top-row" hidden>
       <div class="top-row">
-        <!-- Before the first turn: Back, to Who's playing?. After it: Pause game,
+        <!-- Before the first turn: Back, to Which game?. After it: Pause game,
              to Home, where Resume game carries on. ui.js sets the words. -->
         <button id="pass-back-button" class="back-button">
           <span aria-hidden="true">‹</span> <span id="pass-back-label">Back</span>
