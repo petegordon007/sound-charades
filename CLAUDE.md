@@ -33,8 +33,9 @@ the prompts goes in it.
     prompts there. The prompts already in it were public before this rule.
     Prompt work means new prompts, edits, drafts, ideas for packs, and notes
     or playtest results about particular prompts.
-    It goes only in the separate private prompts repo. Until that repo exists,
-    ask me where to put it; never save it in this folder.
+    It goes only in the separate private prompts repo: the folder
+    ../sound-charades-prompts beside this one (GitHub:
+    petegordon007/sound-charades-prompts). Never save it in this folder.
     This covers every file here, including PLAN.md, code comments, tests and
     sample data, and also commit messages, branch names, issues and pull
     requests. Use prompts that are already public as examples.
