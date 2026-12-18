@@ -7,7 +7,7 @@ import {
   resumeGame,
   openSetup,
   openTeams,
-  backToSettings,
+  backToSetup,
   openHowTo,
   setRulesMode,
   closeHowTo,
@@ -134,8 +134,9 @@ function handleResume() {
   if (state.phase === 'gameOver') pauseButton('playAgain');
 }
 
+// Play on Home: on to Who's playing?.
 function handlePlay() {
-  update(openSetup(state));
+  update(openTeams(state));
 }
 
 function handleHowTo() {
@@ -181,12 +182,12 @@ function handleBack() {
   update(goHome(state));
 }
 
-// Back on the Pass screen. Before the first turn it returns to Who's playing?,
+// Back on the Pass screen. Before the first turn it returns to Which game?,
 // and the game that hadn't started is forgotten, so Home doesn't offer to
 // resume it. After that it's Pause game: Home, ready to resume.
 function handlePassBack() {
   if (isFirstTurn(state)) {
-    update(backToTeams(state));
+    update(backToSetup(state));
     save('game', null);
   } else {
     update(goHome(state));
@@ -216,14 +217,15 @@ function handleAddTeam() {
   update(addTeam(state));
 }
 
-// Next on Which game?: on to Who's playing.
+// Let's go! on Who's playing?: on to Which game?.
 function handleNext() {
-  update(openTeams(state));
+  update(openSetup(state));
   pauseButton('startGame'); // it appears right where the last Let's go! was
 }
 
-function handleBackToSettings() {
-  update(backToSettings(state));
+// Back on Which game?: return to Who's playing?.
+function handleBackToTeams() {
+  update(backToTeams(state));
 }
 
 function handleStartGame() {
@@ -323,7 +325,7 @@ function handleNextTurn() {
 function handlePlayAgain() {
   stopSounds(); // the tune may not have finished
   update(playAgain(state));
-  pauseButton('startGame'); // it appears right where "Play again" was
+  pauseButton('next'); // it appears right where "Play again" was
 }
 
 // Load the prompts, show the first screen, then start listening for taps.
@@ -366,8 +368,8 @@ for (const button of document.querySelectorAll('[data-sound]')) {
 }
 document.getElementById('settings-back-button').addEventListener('click', handleBack);
 document.getElementById('how-to-back-button').addEventListener('click', handleHowToBack);
-document.getElementById('setup-back-button').addEventListener('click', handleBack);
-document.getElementById('teams-back-button').addEventListener('click', handleBackToSettings);
+document.getElementById('setup-back-button').addEventListener('click', handleBackToTeams);
+document.getElementById('teams-back-button').addEventListener('click', handleBack);
 document.getElementById('pass-back-button').addEventListener('click', handlePassBack);
 
 // The team rows come and go, so listen on the list that holds them. Taps and

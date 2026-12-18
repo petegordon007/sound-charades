@@ -7,7 +7,6 @@ import {
   getMinTeams,
   getDefaultName,
   getGameMinutes,
-  getMinutesPerTeam,
   getTotalRounds,
   MIN_PLAYERS_PER_TEAM,
   MAX_PLAYERS_PER_TEAM,
@@ -45,9 +44,7 @@ const soundButtons = document.querySelectorAll('[data-sound]');
 const teamList = document.getElementById('team-list');
 const addTeamButton = document.getElementById('add-team-button');
 const playModeButtons = document.querySelectorAll('[data-play-mode]');
-const playModeNote = document.getElementById('play-mode-note');
 const endNote = document.getElementById('end-note');
-const nextEstimate = document.getElementById('next-estimate');
 const startEstimate = document.getElementById('start-estimate');
 const passBackLabel = document.getElementById('pass-back-label');
 const modeButtons = document.querySelectorAll('[data-mode]');
@@ -95,6 +92,7 @@ const finalRows = document.getElementById('final-rows');
 // Buttons that can appear right where the last screen's button was. main.js
 // pauses one by name, so a double tap can't press both (see pauseButton).
 const pausableButtons = {
+  next: document.getElementById('next-button'),
   startGame: document.getElementById('start-game-button'),
   ready: document.getElementById('ready-button'),
   nextTurn: nextTurnButton,
@@ -412,16 +410,9 @@ export function showSoundChoice(isOn) {
   }
 }
 
-// Which game?: Teams or Players, how the game ends and the turn length.
+// Which game?: how the game ends and the turn length.
 function drawGameSettings(state) {
   app.className = '';
-
-  for (const button of playModeButtons) {
-    markChosen(button, button.dataset.playMode === state.mode);
-  }
-  playModeNote.textContent = state.mode === 'players'
-    ? 'Everyone for themselves. Guessers score too.'
-    : 'Take turns making sounds for your team.';
 
   // One turn is for Teams mode only.
   onceButton.hidden = state.mode !== 'teams';
@@ -446,9 +437,17 @@ function drawGameSettings(state) {
     endNote.textContent = `First to ${state.targetScore} points wins.`;
   }
 
-  // The teams aren't chosen yet, so give the time for each one.
-  const rowKind = state.mode === 'players' ? 'player' : 'team';
-  nextEstimate.textContent = `${getMinutesText(getMinutesPerTeam(state))} per ${rowKind}`;
+  // The whole game's length, on the button that starts it. Who's playing?
+  // came first, so the number of teams is known.
+  // One turn also says how many people play, and for how many rounds,
+  // e.g. "6 players · 3 rounds · about 8 min".
+  if (state.endMode === 'once') {
+    const people = state.teams.length * state.playersPerTeam;
+    const rounds = getTotalRounds(state);
+    startEstimate.textContent = `${people} players · ${rounds} rounds · about ${getGameMinutes(state)} min`;
+  } else {
+    startEstimate.textContent = getMinutesText(getGameMinutes(state));
+  }
 
   for (const button of secondsButtons) {
     markChosen(button, Number(button.dataset.seconds) === state.turnSeconds);
@@ -464,9 +463,13 @@ function drawGameSettings(state) {
   }
 }
 
-// Who's playing: one row per team (or player).
+// Who's playing?: Teams or Players, then one row per team (or player).
 function drawWhoIsPlaying(state) {
   app.className = '';
+
+  for (const button of playModeButtons) {
+    markChosen(button, button.dataset.playMode === state.mode);
+  }
 
   // In Players mode, each row is a player, so the words change.
   const isPlayers = state.mode === 'players';
@@ -477,21 +480,9 @@ function drawWhoIsPlaying(state) {
   const rows = state.teams.map((team, index) => createTeamRow(team, index, canRemove, rowKind));
   teamList.replaceChildren(...rows);
   addTeamButton.hidden = state.teams.length >= MAX_TEAMS;
-
-  // The whole game's length, on the button that starts it. It changes as
-  // teams are added or removed.
-  // One turn also says how many people play, and for how many rounds,
-  // e.g. "6 players · 3 rounds · about 8 min".
-  if (state.endMode === 'once') {
-    const people = state.teams.length * state.playersPerTeam;
-    const rounds = getTotalRounds(state);
-    startEstimate.textContent = `${people} players · ${rounds} rounds · about ${getGameMinutes(state)} min`;
-  } else {
-    startEstimate.textContent = getMinutesText(getGameMinutes(state));
-  }
 }
 
-// "About 1 minute" or "About 5 minutes", for the go buttons on both setup screens.
+// "About 1 minute" or "About 5 minutes", for the go button on Which game?.
 function getMinutesText(minutes) {
   return minutes === 1 ? 'About 1 minute' : `About ${minutes} minutes`;
 }

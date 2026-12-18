@@ -137,7 +137,8 @@ h1:focus {
 }
 
 /* Everything from the top, with no gaps spread between: How to play,
-   Settings, and Who's playing?, where the names stay under the heading.
+   Settings, Who's playing? and Which game?, where the choices stay under
+   the heading.
    A main button, if there is one, still sits at the bottom. */
 .screen-start {
   justify-content: flex-start;
@@ -145,6 +146,12 @@ h1:focus {
 
 .screen-start > .button:last-child {
   margin-top: auto;
+}
+
+/* Who's playing? holds Teams | Players and up to 6 names. Smaller gaps
+   between its parts let all of that fit on a 375 × 667 screen. */
+#screen-teams {
+  gap: var(--space-m);
 }
 
 .screen-middle {
