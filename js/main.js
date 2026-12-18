@@ -47,7 +47,15 @@ import {
   stopSounds,
 } from './sound.js';
 import { keepScreenOn, letScreenSleep } from './wakelock.js';
-import { render, showMessage, showSoundChoice, setCommentary, getBurstTimes } from './ui.js';
+import {
+  render,
+  showMessage,
+  showSoundChoice,
+  setCommentary,
+  getBurstTimes,
+  pauseButton,
+  focusAddTeam,
+} from './ui.js';
 
 // The timer ticks out loud for this many seconds at the end of a turn.
 const TICKING_SECONDS = 5;
@@ -62,16 +70,6 @@ const DRUM_ROLL_WAIT = 400;
 
 let state;       // the current game state
 let messages;    // the list of messages for the Home screen
-
-const teamList = document.getElementById('team-list');
-const howToBackButton = document.getElementById('how-to-back-button');
-const settingsBackButton = document.getElementById('settings-back-button');
-const addTeamButton = document.getElementById('add-team-button');
-const nextButton = document.getElementById('next-button');
-const startGameButton = document.getElementById('start-game-button');
-const readyButton = document.getElementById('ready-button');
-const nextTurnButton = document.getElementById('next-turn-button');
-const playAgainButton = document.getElementById('play-again-button');
 
 // Save the new state, then redraw. Every change goes through here,
 // except typing a team name (see handleTeamTyping).
@@ -127,17 +125,10 @@ async function loadCommentary() {
   }
 }
 
-// Switch a button off for a second. Used when a new screen puts a button
-// right where the last one was, so a double tap can't press both.
-function pauseButton(button) {
-  button.disabled = true;
-  setTimeout(() => { button.disabled = false; }, 1000);
-}
-
 function handleResume() {
   update(resumeGame(state));
   // After a refresh during the suspense, this goes straight to the winner.
-  if (state.phase === 'gameOver') pauseButton(playAgainButton);
+  if (state.phase === 'gameOver') pauseButton('playAgain');
 }
 
 function handlePlay() {
@@ -146,7 +137,7 @@ function handlePlay() {
 
 function handleHowTo() {
   update(openHowTo(state));
-  pauseButton(howToBackButton); // on Home, it appears right where "How to play" was
+  pauseButton('howToBack'); // on Home, it appears right where "How to play" was
 }
 
 function handleRulesMode(mode) {
@@ -155,12 +146,12 @@ function handleRulesMode(mode) {
 
 function handleHowToBack() {
   update(closeHowTo(state));
-  pauseButton(readyButton); // between turns, it appears right where Back was
+  pauseButton('ready'); // between turns, it appears right where Back was
 }
 
 function handleSettings() {
   update(openSettings(state));
-  pauseButton(settingsBackButton); // it appears right where "Settings" was
+  pauseButton('settingsBack'); // it appears right where "Settings" was
 }
 
 // Teams or Players. Not saved: the app always opens on Teams.
@@ -206,8 +197,7 @@ function handleTeamListTap(event) {
   const removeButton = event.target.closest('.remove-team');
   if (!removeButton) return; // tapped something else in the list
   update(removeTeam(state, Number(removeButton.dataset.index)));
-  // The × that was pressed is gone, so give keyboard users somewhere to be.
-  addTeamButton.focus();
+  focusAddTeam();
 }
 
 function handleAddTeam() {
@@ -217,7 +207,7 @@ function handleAddTeam() {
 // Next on Game settings: on to Who's playing.
 function handleNext() {
   update(openTeams(state));
-  pauseButton(startGameButton); // it appears right where Next was
+  pauseButton('startGame'); // it appears right where Next was
 }
 
 function handleBackToSettings() {
@@ -293,7 +283,7 @@ function finishTurn(inTime, guesser) {
   if (state.phase === 'reveal') {
     startReveal();
   } else {
-    pauseButton(nextTurnButton); // it appears right where Yes and No were
+    pauseButton('nextTurn'); // it appears right where Yes and No were
   }
 }
 
@@ -303,7 +293,7 @@ function startReveal() {
   setTimeout(() => playDrumRoll((REVEAL_DELAY - DRUM_ROLL_WAIT) / 1000), DRUM_ROLL_WAIT);
   setTimeout(() => {
     update(showWinner(state));
-    pauseButton(playAgainButton); // in case someone is still tapping
+    pauseButton('playAgain'); // in case someone is still tapping
     playFanfare();
     playFireworks(getBurstTimes());
   }, REVEAL_DELAY);
@@ -320,7 +310,7 @@ function handleNextTurn() {
 function handlePlayAgain() {
   stopSounds(); // the tune may not have finished
   update(playAgain(state));
-  pauseButton(nextButton); // it appears right where "Play again" was
+  pauseButton('next'); // it appears right where "Play again" was
 }
 
 // Load the prompts, show the first screen, then start listening for taps.
@@ -359,18 +349,19 @@ for (const button of document.querySelectorAll('[data-seconds]')) {
 for (const button of document.querySelectorAll('[data-sound]')) {
   button.addEventListener('click', () => handleSound(button.dataset.sound === 'on'));
 }
-settingsBackButton.addEventListener('click', handleBack);
-howToBackButton.addEventListener('click', handleHowToBack);
+document.getElementById('settings-back-button').addEventListener('click', handleBack);
+document.getElementById('how-to-back-button').addEventListener('click', handleHowToBack);
 document.getElementById('setup-back-button').addEventListener('click', handleBack);
 document.getElementById('teams-back-button').addEventListener('click', handleBackToSettings);
 document.getElementById('pass-home-button').addEventListener('click', handleBack);
 
 // The team rows come and go, so listen on the list that holds them. Taps and
 // typing inside a row "bubble up" to the list. This is called event delegation.
+const teamList = document.getElementById('team-list');
 teamList.addEventListener('input', handleTeamTyping);
 teamList.addEventListener('keydown', handleTeamKey);
 teamList.addEventListener('click', handleTeamListTap);
-addTeamButton.addEventListener('click', handleAddTeam);
+document.getElementById('add-team-button').addEventListener('click', handleAddTeam);
 for (const button of document.querySelectorAll('[data-mode]')) {
   button.addEventListener('click', () => update(setEndMode(state, button.dataset.mode)));
 }
@@ -385,10 +376,10 @@ for (const button of document.querySelectorAll('[data-rounds]')) {
     update(setTotalRounds(state, Number(button.dataset.rounds)));
   });
 }
-nextButton.addEventListener('click', handleNext);
-startGameButton.addEventListener('click', handleStartGame);
+document.getElementById('next-button').addEventListener('click', handleNext);
+document.getElementById('start-game-button').addEventListener('click', handleStartGame);
 
-readyButton.addEventListener('click', handleReady);
+document.getElementById('ready-button').addEventListener('click', handleReady);
 // Each card says which level it is in its data-level attribute.
 for (const card of document.querySelectorAll('.level-card')) {
   card.addEventListener('click', () => handlePickLevel(card.dataset.level));
@@ -402,5 +393,5 @@ document.getElementById('acting-buttons').addEventListener('click', (event) => {
   const button = event.target.closest('[data-guesser]');
   if (button) handleGuesser(Number(button.dataset.guesser));
 });
-nextTurnButton.addEventListener('click', handleNextTurn);
-playAgainButton.addEventListener('click', handlePlayAgain);
+document.getElementById('next-turn-button').addEventListener('click', handleNextTurn);
+document.getElementById('play-again-button').addEventListener('click', handlePlayAgain);

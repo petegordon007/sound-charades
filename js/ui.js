@@ -80,6 +80,18 @@ const finalPoints = document.getElementById('final-points');
 const finalScoreboard = document.getElementById('final-scoreboard');
 const finalRows = document.getElementById('final-rows');
 
+// Buttons that can appear right where the last screen's button was. main.js
+// pauses one by name, so a double tap can't press both (see pauseButton).
+const pausableButtons = {
+  howToBack: document.getElementById('how-to-back-button'),
+  settingsBack: document.getElementById('settings-back-button'),
+  next: document.getElementById('next-button'),
+  startGame: document.getElementById('start-game-button'),
+  ready: document.getElementById('ready-button'),
+  nextTurn: nextTurnButton,
+  playAgain: document.getElementById('play-again-button'),
+};
+
 // The words to show for each level.
 const LEVEL_NAMES = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };
 
@@ -361,6 +373,20 @@ function drawHome(state) {
 // of the game state: main.js picks a new one each time Home appears.
 export function showMessage(text) {
   homeMessage.textContent = text;
+}
+
+// Switch a button off for a second. main.js calls this when a new screen puts
+// a button right where the last one was. `name` is a key of pausableButtons.
+export function pauseButton(name) {
+  const button = pausableButtons[name];
+  button.disabled = true;
+  setTimeout(() => { button.disabled = false; }, 1000);
+}
+
+// After a team's × is tapped, that × is gone, so give keyboard users
+// somewhere to be.
+export function focusAddTeam() {
+  addTeamButton.focus();
 }
 
 // The settings screen: sound on or off. Like the Home message, it isn't part
