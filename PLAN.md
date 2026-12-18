@@ -95,6 +95,7 @@ Seven phases take you from an empty folder to a game you can share, and three mo
 | 7. Playtest fixes | Clearer team names, one end screen, game commentary | Designing from feedback, small UX changes | Players rename teams and read out the commentary unprompted |
 | 8. Players mode | A mode where every player scores for themselves: tap who guessed it | Designing a rule change, bigger state changes | A game of 3 to 6 players is fun for everyone |
 | 9. Winners screen | Suspense, a rainbow, fireworks, new commentary and sounds at the end of a game | Mockups, CSS animation, SVG, making sounds in code | Players cheer at the end, and can still read the scores easily |
+| 10. Setup journey | Which game? › Who's playing? › Pass, with time estimates and one top row | Mapping a user journey, designing on a canvas | A new group starts playing without help, and a group playing again starts in two taps |
 
 Phases 0 to 3 are the heart of the project; aim for one or two short sessions each.
 
@@ -317,6 +318,24 @@ Built on the branch `phase-9-winners-screen`, one commit per step. Designed from
 
 With "reduce motion" on, everything appears at once, with no fireworks or pops; the suspense, drum roll and fanfare stay.
 
+### Phase 10 steps
+
+Built on the branch `phase-10-setup-journey`. Designed on a Claude Design canvas on Dec 18, 2026, for three kinds of player: first-timers, the same group playing again, and a host who knows the game introducing it to a new group. Picture a busy parent with a group of kids in the cinema queue.
+
+**The order is Pete's hypothesis**, from years of family games: people open the app because they already want this game, so they work out the game first. Who's playing? is the moment of commitment, when a kid teams up with an adult or someone drops out.
+
+1. **Which game?** (was Game settings). Three choices, top to bottom: **How do you want to play?** (Teams | Players (3+), with a line saying what the mode means), **How does the game end?** (Target score | Fixed rounds, the numbers, then "First to 15 points wins." or "Everyone gets 5 turns."), and **How long is a turn?** A one-tap design for the ending was dropped, because more endings are planned.
+2. **Who's playing?** has only the names now.
+3. **Time estimates** on both go buttons, for both endings: "About 3 minutes per team" (or per player) on Which game?, "About 5 minutes" for the whole game on Who's playing?. Target score uses about 0.15 points a second (9 in a 60-second turn, from playtests), plus 15 seconds to hand the phone over: `POINTS_PER_SECOND` and `HANDOVER_SECONDS` in `js/game.js`.
+4. **Let's go!** on all three go buttons (Which game?, Who's playing?, Pass). Each button that appears where the last one was is paused for a second.
+5. **One top row:** ‹ Back on the left, How to play on the right, on Which game?, Who's playing? and Pass. How to play opens the rules for the chosen mode and goes back to where it came from. How to play and Settings now have ‹ Back at the top too. This replaces the How to play button above I'm ready (Phase 9's How to play steps).
+6. **Back or Pause game on Pass.** Before the first turn, ‹ Back goes to Who's playing? and forgets the game that hadn't started. After that it says **‹ Pause game** and goes Home, where **Resume game** carries on: for kids called away mid-game.
+7. **Play again** goes to Who's playing?, with the same game and names: the moment people join or leave. ‹ Back changes the game.
+
+Screens that start with a top row have less space above it (16 px), so Which game? fits at 375 × 667. Nothing on setup scrolls, even with 6 teams.
+
+**Playtest:** do groups follow Which game? › Who's playing? without hesitating? Does anyone go back from Who's playing? to change the game? Do players notice or read out the time estimates, and are they about right? Does anyone use Pause game?
+
 ## UI design plan
 
 Three of the game's screens (Pass, Act and Winner) decide whether it feels fun, so design those first.
@@ -325,9 +344,9 @@ Three of the game's screens (Pass, Act and Winner) decide whether it feels fun, 
 | --- | --- | --- |
 | How to play | The rules for one mode at a time, chosen with Teams or Players; Back | New players get going without a host |
 | Home | Title, Play, How to play, Settings | Sets the playful tone |
-| Game settings | Seconds per turn; game length: target score or fixed rounds; "About 5 minutes per team" (fixed rounds) or "First to 15 points wins" (target score) | Sensible defaults; Next |
-| Who's playing? | Teams or Players; 2 to 6 teams (or 3 to 6 players) with names; "About 30 minutes" (fixed rounds) or "First to 15 points wins" (target score); the line always has text, so nothing jumps | Fits 6 teams with no scrolling; Start game |
-| Pass | "Pass the phone to Red", big I'm ready button | Hides the prompt until the right player holds the phone |
+| Which game? | Teams or Players, with a line on what it means; how the game ends: target score or fixed rounds, with a line such as "First to 15 points wins."; how long a turn is | Sensible defaults; Let's go! with "About 3 minutes per team" |
+| Who's playing? | 2 to 6 teams (or 3 to 6 players) with names | Fits 6 teams with no scrolling; Let's go! with "About 15 minutes" for the whole game |
+| Pass | ‹ Back (first turn) or ‹ Pause game, How to play, "Pass the phone to Red", big Let's go! button | Hides the prompt until the right player holds the phone |
 | Pick level | Three big cards: Easy 1, Medium 2, Hard 3 | Neutral cards; a taller sound wave means harder |
 | Act | Prompt in huge text, countdown ring, Got it, Skip (Players mode: a name button for each guesser instead of Got it) | Readable at arm's length; buttons reachable with one thumb |
 | Turn result | Points this turn, Next turn (Next round after the last team's turn, See final scores after the last turn of the game) | Quick celebration, then move on |
@@ -493,10 +512,10 @@ Tick each skill off when you can explain it to someone else without Claude's hel
 
 ## Where we left off
 
-Phases 0 to 9 are done, and the game is live: 2 to 6 teams or 3 to 6 players, three levels, two ways to end the game, 278 prompts (120 easy, 88 medium, 70 hard), game commentary, and games you can resume. Setup is split into two screens.
+Phases 0 to 10 are done, and the game is live: 2 to 6 teams or 3 to 6 players, three levels, two ways to end the game, 278 prompts (120 easy, 88 medium, 70 hard), game commentary, games you can pause and resume, and a setup journey of Which game? › Who's playing? › Pass.
 
 Next: finish "Getting ready for the alpha", starting with the prompt log, then have a playtest. Before the link is shared, Pete will settle the licensing. The current thinking, not yet decided, is to keep the app open source and the prompts proprietary, in a separate private repo. It covers everything since Phase 7, so use the Playtest questions above. Still open: the target scores, editing prompts after playtests (in the private repo), Versus mode, and up to 8 players or teams.
 
 The project is on GitHub at https://github.com/petegordon007/sound-charades. Run `git push` after merging a phase into `main`, so the online copy stays up to date. Pushing to `main` also updates the live game, through GitHub Pages.
 
-Testing tip: to test quickly, choose 15-second turns on Team setup. For a short game, temporarily change `TARGET_SCORE` to `3` in `js/game.js`, and change it back before committing.
+Testing tip: to test quickly, choose 15-second turns on Which game?. For a short game, temporarily change `TARGET_SCORE` to `3` in `js/game.js`, and change it back before committing.

@@ -128,6 +128,24 @@ h1:focus {
   display: none;
 }
 
+/* Screens that start with a row of small buttons (‹ Back, How to play).
+   That row is already 48 px tall, so less space above it; this also lets
+   Which game? fit on a 375 × 667 screen. */
+.screen-top-row {
+  padding-top: var(--space-m);
+}
+
+/* Everything from the top, with no gaps spread between: How to play,
+   Settings, and Who's playing?, where the names stay under the heading.
+   A main button, if there is one, still sits at the bottom. */
+.screen-start {
+  justify-content: flex-start;
+}
+
+.screen-start > .button:last-child {
+  margin-top: auto;
+}
+
 .screen-middle {
   display: flex;
   flex-direction: column;
@@ -396,6 +414,25 @@ h1:focus {
 
 .setup-note {
   text-align: center;
+}
+
+/* How to play, at the right of the top row: an icon and the words. */
+.how-to-link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: 0;
+}
+
+.how-to-icon {
+  width: var(--icon-s);
+  height: var(--icon-s);
+}
+
+/* A short line under a choice, saying what it means. */
+.option-note {
+  text-align: center;
+  font-size: var(--text-s);
 }
 
 /* ---------- Sound-wave decoration ---------- */
@@ -1083,6 +1120,22 @@ h1:focus {
   border: 2px solid var(--color-border);
   color: var(--color-text);
   font-weight: 600;
+}
+
+/* A main button with a small second line, e.g. Let's go! / About 5 minutes. */
+.button-with-note {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  line-height: 1.1;
+}
+
+.button-note {
+  font-family: var(--font-body);
+  font-size: var(--text-s);
+  font-weight: 500;
 }
 
 /* A less important button, such as + Add team. */

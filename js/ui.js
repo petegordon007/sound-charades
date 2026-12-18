@@ -13,6 +13,7 @@ import {
   getTopTeams,
   getCommentary,
   getTurnPoints,
+  isFirstTurn,
 } from './game.js';
 
 // Find the parts of the page we update, once, when the file loads.
@@ -41,8 +42,11 @@ const soundButtons = document.querySelectorAll('[data-sound]');
 const teamList = document.getElementById('team-list');
 const addTeamButton = document.getElementById('add-team-button');
 const playModeButtons = document.querySelectorAll('[data-play-mode]');
-const setupNote = document.getElementById('setup-note');
-const settingsNote = document.getElementById('settings-note');
+const playModeNote = document.getElementById('play-mode-note');
+const endNote = document.getElementById('end-note');
+const nextEstimate = document.getElementById('next-estimate');
+const startEstimate = document.getElementById('start-estimate');
+const passBackLabel = document.getElementById('pass-back-label');
 const modeButtons = document.querySelectorAll('[data-mode]');
 const targetButtons = document.querySelectorAll('[data-target]');
 const roundsButtons = document.querySelectorAll('[data-rounds]');
@@ -83,9 +87,6 @@ const finalRows = document.getElementById('final-rows');
 // Buttons that can appear right where the last screen's button was. main.js
 // pauses one by name, so a double tap can't press both (see pauseButton).
 const pausableButtons = {
-  howToBack: document.getElementById('how-to-back-button'),
-  settingsBack: document.getElementById('settings-back-button'),
-  next: document.getElementById('next-button'),
   startGame: document.getElementById('start-game-button'),
   ready: document.getElementById('ready-button'),
   nextTurn: nextTurnButton,
@@ -182,8 +183,10 @@ export function render(state) {
     label.textContent = `Round ${state.round} of ${state.totalRounds}`;
   }
 
-  // Pass screen
+  // Pass screen. Before the first turn, Back changes who's playing; after it,
+  // the game can be paused and resumed from Home.
   passTeamName.textContent = team.name;
+  passBackLabel.textContent = isFirstTurn(state) ? 'Back' : 'Pause game';
 
   // Pick level screen
   pickTeamName.textContent = team.name;
@@ -397,20 +400,29 @@ export function showSoundChoice(isOn) {
   }
 }
 
-// Game settings: the turn length and how the game ends.
+// Which game?: Teams or Players, how the game ends and the turn length.
 function drawGameSettings(state) {
   app.className = '';
+
+  for (const button of playModeButtons) {
+    markChosen(button, button.dataset.playMode === state.mode);
+  }
+  playModeNote.textContent = state.mode === 'players'
+    ? 'Everyone for themselves. Guessers score too.'
+    : 'Take turns making sounds for your team.';
 
   // Show only the numbers that belong to the chosen way to end the game.
   const isRounds = state.endMode === 'rounds';
   targetOptions.hidden = isRounds;
   roundsOptions.hidden = !isRounds;
 
-  // The teams aren't chosen yet, so a fixed rounds game gives the time for
-  // each team. The line always has text, so nothing jumps when it changes.
-  settingsNote.textContent = isRounds
-    ? `About ${getMinutesPerTeam(state)} minutes per team`
-    : getTargetLine(state);
+  endNote.textContent = isRounds
+    ? `Everyone gets ${state.totalRounds} turns.`
+    : `First to ${state.targetScore} points wins.`;
+
+  // The teams aren't chosen yet, so give the time for each one.
+  const rowKind = state.mode === 'players' ? 'player' : 'team';
+  nextEstimate.textContent = `${getMinutesText(getMinutesPerTeam(state))} per ${rowKind}`;
 
   for (const button of secondsButtons) {
     markChosen(button, Number(button.dataset.seconds) === state.turnSeconds);
@@ -426,16 +438,13 @@ function drawGameSettings(state) {
   }
 }
 
-// Who's playing: Teams or Players, and one row per team.
+// Who's playing: one row per team (or player).
 function drawWhoIsPlaying(state) {
   app.className = '';
 
   // In Players mode, each row is a player, so the words change.
   const isPlayers = state.mode === 'players';
   const rowKind = isPlayers ? 'player' : 'team';
-  for (const button of playModeButtons) {
-    markChosen(button, button.dataset.playMode === state.mode);
-  }
   addTeamButton.textContent = `+ Add ${rowKind}`;
 
   const canRemove = state.teams.length > getMinTeams(state);
@@ -443,16 +452,14 @@ function drawWhoIsPlaying(state) {
   teamList.replaceChildren(...rows);
   addTeamButton.hidden = state.teams.length >= MAX_TEAMS;
 
-  // One short line, so that six teams still fit on a small phone without
-  // scrolling. Only a fixed rounds game has a known length.
-  setupNote.textContent = state.endMode === 'rounds'
-    ? `About ${getGameMinutes(state)} minutes`
-    : getTargetLine(state);
+  // The whole game's length, on the button that starts it. It changes as
+  // teams are added or removed.
+  startEstimate.textContent = getMinutesText(getGameMinutes(state));
 }
 
-// The line under the settings in a target score game, on both setup screens.
-function getTargetLine(state) {
-  return `First to ${state.targetScore} points wins`;
+// "About 1 minute" or "About 5 minutes", for the go buttons on both setup screens.
+function getMinutesText(minutes) {
+  return minutes === 1 ? 'About 1 minute' : `About ${minutes} minutes`;
 }
 
 // aria-pressed tells screen readers which one is chosen; the CSS uses it too.
