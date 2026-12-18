@@ -238,6 +238,10 @@ export function render(state) {
     skipButton.textContent = 'No';
   }
   gotItButton.textContent = isTimeUp ? 'Yes' : 'Got it!';
+  // Yes and No are an even choice, so Yes looks just like No: same size,
+  // shape and colour. Got it! is the bright main button while acting.
+  gotItButton.classList.toggle('button-action', !isTimeUp);
+  gotItButton.classList.toggle('button-quiet', isTimeUp);
 
   // Only rebuild a scoreboard when it's on screen, not on every timer tick.
   if (state.phase === 'turnEnd') {
