@@ -81,7 +81,7 @@ Habits that speed up learning:
 
 ## Roadmap
 
-Seven phases take you from an empty folder to a game you can share, and three more improve it after playtests; each one ends with something you can play or show.
+Seven phases take you from an empty folder to a game you can share, and four more improve it after playtests; each one ends with something you can play or show.
 
 | Phase | What you build | What you learn | Done when |
 | --- | --- | --- | --- |
@@ -96,6 +96,7 @@ Seven phases take you from an empty folder to a game you can share, and three mo
 | 8. Players mode | A mode where every player scores for themselves: tap who guessed it | Designing a rule change, bigger state changes | A game of 3 to 6 players is fun for everyone |
 | 9. Winners screen | Suspense, a rainbow, fireworks, new commentary and sounds at the end of a game | Mockups, CSS animation, SVG, making sounds in code | Players cheer at the end, and can still read the scores easily |
 | 10. Setup journey | Which game? › Who's playing? › Pass, with time estimates and one top row | Mapping a user journey, designing on a canvas | A new group starts playing without help, and a group playing again starts in two taps |
+| 11. One turn | A third way to end a Teams game: every player makes one sound | Adding a rule without changing the others | A group plays a One turn game without asking how many rounds it is |
 
 Phases 0 to 3 are the heart of the project; aim for one or two short sessions each.
 
@@ -336,6 +337,19 @@ Screens that start with a top row have less space above it (16 px), so Which gam
 
 **Playtest:** do groups follow Which game? › Who's playing? without hesitating? Does anyone go back from Who's playing? to change the game? Do players notice or read out the time estimates, and are they about right? Does anyone use Pause game?
 
+### Phase 11 steps
+
+Built on the branch `phase-11-one-turn`. Designed on the Claude Design canvas on Dec 18, 2026.
+
+1. **One turn** is a third button under How does the game end? (Target score | Fixed rounds | One turn). With three buttons in a row, "Target score" and "Fixed rounds" wrap onto two lines; the screen still fits at 375 × 667. More endings are planned, and a fourth button won't fit in this row, so this section will need a new layout then.
+2. **Teams mode only.** In Players mode, One turn would always be a single round, so its button is hidden there. Switching to Players with One turn chosen goes back to Target score.
+3. **Players per team** (− 3 +, from 2 to 6) shows in place of the numbers. A team of 3 plays 3 rounds, so everyone makes one sound. The line under it says "Teams of 3, everyone plays once." Who's playing? doesn't check the names against it: in Teams mode, each row is a team, not a player.
+4. **Estimates.** Which game? says "About 4 minutes per team" as for the other endings. Who's playing? says "6 players · 3 rounds · about 8 min": players per team × teams, and every team's turns. For every ending, the whole game is now the rounded time per team × the number of teams, so the two screens agree (it used to round only once, so 2 teams at "About 2 minutes per team" showed "About 3 minutes"). Each turn counts 15 seconds for handing the phone over. The Pass and Scores screens show "Round 2 of 3", as Fixed rounds does.
+5. In `js/game.js`, `getTotalRounds()` gives the number of rounds for both Fixed rounds and One turn, so the end of the game works the same way for both.
+6. **Fixed rounds in Teams mode** now says "Each team gets 5 turns."; Players mode still says "Everyone gets 5 turns."
+
+**Playtest:** do groups pick One turn when everyone wants a go? Do they set Players per team correctly, or leave it at 3? Do players try to work out the time estimates from the numbers on screen? The 15 seconds of handover per turn isn't shown, so "About 2 minutes per team" for 3 turns of 15 seconds can look wrong. If it needs explaining, count playing time only.
+
 ## UI design plan
 
 Three of the game's screens (Pass, Act and Winner) decide whether it feels fun, so design those first.
@@ -512,7 +526,7 @@ Tick each skill off when you can explain it to someone else without Claude's hel
 
 ## Where we left off
 
-Phases 0 to 10 are done, and the game is live: 2 to 6 teams or 3 to 6 players, three levels, two ways to end the game, 278 prompts (120 easy, 88 medium, 70 hard), game commentary, games you can pause and resume, and a setup journey of Which game? › Who's playing? › Pass.
+Phases 0 to 11 are done, and the game is live: 2 to 6 teams or 3 to 6 players, three levels, three ways to end the game (One turn is for Teams only), 278 prompts (120 easy, 88 medium, 70 hard), game commentary, games you can pause and resume, and a setup journey of Which game? › Who's playing? › Pass.
 
 Next: finish "Getting ready for the alpha", starting with the prompt log, then have a playtest. Before the link is shared, Pete will settle the licensing. The current thinking, not yet decided, is to keep the app open source and the prompts proprietary, in a separate private repo. It covers everything since Phase 7, so use the Playtest questions above. Still open: the target scores, editing prompts after playtests (in the private repo), Versus mode, and up to 8 players or teams.
 
