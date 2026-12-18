@@ -31,7 +31,7 @@ Then open <http://localhost:8000>.
 
 ## License
 
-Copyright (C) 2026 petegordon007
+Copyright (C) 2026 Rainbow Spider Ltd
 
 This program is free software: you can redistribute it and/or modify it
 under the terms of the GNU General Public License as published by the Free
@@ -42,6 +42,14 @@ This program is distributed in the hope that it will be useful, but WITHOUT
 ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
 FITNESS FOR A PARTICULAR PURPOSE. See the [GNU General Public
 License](LICENSE) for more details.
+
+The GPL covers everything in this repository, including the starter
+prompts in `data/prompts.json`. Other prompt decks for this game are
+separate works owned by Rainbow Spider Ltd, all rights reserved, and are
+not part of this repository.
+
+Ideas and bug reports are welcome. Please don't send code or prompts, as
+they can't be accepted at the moment.
 
 The fonts, Bricolage Grotesque and Inter, are loaded from Google Fonts and
 have their own licenses.

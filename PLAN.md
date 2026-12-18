@@ -47,7 +47,7 @@ Build it as a plain web page that runs in a phone browser: nothing to install, e
 | Saving | Browser localStorage | Remembers settings and a game in progress |
 | Version control | Git and GitHub from day one | Lets you undo anything Claude Code changes |
 | Hosting | GitHub Pages (free for public repositories) | One link to share with players |
-| License | GPL v3 or later | Anyone can use and change the game, but versions they share must stay open source |
+| License | GPL v3 or later for the code and the starter prompts; new prompts all rights reserved, in a private repo. Rainbow Spider Ltd owns both | Anyone can use and change the game, but versions they share must stay open source. The new prompts are the part to sell |
 
 Confirmed:
 
@@ -138,7 +138,7 @@ Built on the branch `phase-4-content`, one commit per step.
 | Medium, 2 points | Needs a few sounds, or could be mistaken for something else | popcorn |
 | Hard, 3 points | A noise-maker with a twist, where you can hear both halves; a scene made of famous sounds; or a tune everyone can hum | ghost with hiccups |
 
-**Prompts are private from now on.** This repo is public, so `data/prompts.json` is frozen. New or changed prompts, drafts, and notes about particular prompts go only in a separate private repo (not created yet). The full rule is in `CLAUDE.md`.
+**Prompts are private from now on.** This repo is public, so `data/prompts.json` is frozen. New or changed prompts, drafts, and notes about particular prompts go only in the private repo `sound-charades-prompts`, in its own folder beside this one. The full rule is in `CLAUDE.md`.
 
 ### Playtest questions
 
@@ -278,7 +278,7 @@ Next comes a closed playtest with friends, who then get the link to play with ot
    - A **How to play** button sits above **I'm ready** on the Pass screen. Pete chose this over a small link at the top, because almost every game has someone who hasn't played before.
    - **Back** returns to the same turn. The saved game isn't touched while the rules are open.
    - On very short screens (375 × 553) the rules scroll, and **Back** stays in view.
-2. **Prompt log**, in a Google Sheet: which prompts are guessed or skipped, and how long they take. No names.
+2. **Prompt log**, in a Google Sheet: which prompts are guessed or skipped, and how long they take, to find the prompts that work and the ones to replace. Each row holds a prompt from the public deck, its level, Got it or Skip, and the seconds from showing the prompt to that tap. No names. Only Pete can open the Sheet, and the game can add rows but never read them. How to test new private prompts is decided later. The full rule is in `CLAUDE.md`.
 3. **A quiet "Tell Pete" link** in Settings. No "Did you like this game?" question.
 
 **Later: the rules as a story.** The rules could become a short script that someone reads aloud to a new group, as in *Forbidden Island*. Decide after seeing whether players read the rules out.
@@ -495,7 +495,9 @@ Tick each skill off when you can explain it to someone else without Claude's hel
 
 Phases 0 to 9 are done, and the game is live: 2 to 6 teams or 3 to 6 players, three levels, two ways to end the game, 278 prompts (120 easy, 88 medium, 70 hard), game commentary, and games you can resume. Setup is split into two screens.
 
-Next: finish "Getting ready for the alpha", starting with the prompt log, then have a playtest. Before the link is shared, Pete will settle the licensing. The current thinking, not yet decided, is to keep the app open source and the prompts proprietary, in a separate private repo. It covers everything since Phase 7, so use the Playtest questions above. Still open: the target scores, editing prompts after playtests (in the private repo), Versus mode, and up to 8 players or teams.
+Next: finish "Getting ready for the alpha", starting with the prompt log, then have a playtest. It covers everything since Phase 7, so use the Playtest questions above. Still open: the target scores, editing prompts after playtests (in the private repo), Versus mode, and up to 8 players or teams.
+
+The licensing is settled: the code and the starter prompts stay GPL, and new prompts go in the private repo, all rights reserved. Rainbow Spider Ltd owns both. The starter prompts are replaced before the game is sold.
 
 The project is on GitHub at https://github.com/petegordon007/sound-charades. Run `git push` after merging a phase into `main`, so the online copy stays up to date. Pushing to `main` also updates the live game, through GitHub Pages.
 
