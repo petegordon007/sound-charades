@@ -15,6 +15,8 @@ import {
   setTurnSeconds,
   setMode,
   goHome,
+  backToTeams,
+  isFirstTurn,
   addTeam,
   removeTeam,
   renameTeam,
@@ -137,7 +139,6 @@ function handlePlay() {
 
 function handleHowTo() {
   update(openHowTo(state));
-  pauseButton('howToBack'); // on Home, it appears right where "How to play" was
 }
 
 function handleRulesMode(mode) {
@@ -146,12 +147,10 @@ function handleRulesMode(mode) {
 
 function handleHowToBack() {
   update(closeHowTo(state));
-  pauseButton('ready'); // between turns, it appears right where Back was
 }
 
 function handleSettings() {
   update(openSettings(state));
-  pauseButton('settingsBack'); // it appears right where "Settings" was
 }
 
 // Teams or Players. Not saved: the app always opens on Teams.
@@ -181,6 +180,18 @@ function handleBack() {
   update(goHome(state));
 }
 
+// Back on the Pass screen. Before the first turn it returns to Who's playing?,
+// and the game that hadn't started is forgotten, so Home doesn't offer to
+// resume it. After that it's Pause game: Home, ready to resume.
+function handlePassBack() {
+  if (isFirstTurn(state)) {
+    update(backToTeams(state));
+    save('game', null);
+  } else {
+    update(goHome(state));
+  }
+}
+
 // Save the name on every key press, but don't redraw: that would replace
 // the text box being typed in, and the phone's keyboard would close.
 function handleTeamTyping(event) {
@@ -204,10 +215,10 @@ function handleAddTeam() {
   update(addTeam(state));
 }
 
-// Next on Game settings: on to Who's playing.
+// Next on Which game?: on to Who's playing.
 function handleNext() {
   update(openTeams(state));
-  pauseButton('startGame'); // it appears right where Next was
+  pauseButton('startGame'); // it appears right where the last Let's go! was
 }
 
 function handleBackToSettings() {
@@ -216,6 +227,7 @@ function handleBackToSettings() {
 
 function handleStartGame() {
   update(startGame(state));
+  pauseButton('ready'); // it appears right where Let's go! was
 }
 
 function handleReady() {
@@ -310,7 +322,7 @@ function handleNextTurn() {
 function handlePlayAgain() {
   stopSounds(); // the tune may not have finished
   update(playAgain(state));
-  pauseButton('next'); // it appears right where "Play again" was
+  pauseButton('startGame'); // it appears right where "Play again" was
 }
 
 // Load the prompts, show the first screen, then start listening for taps.
@@ -334,6 +346,8 @@ document.addEventListener('click', wakeSound, { capture: true });
 document.getElementById('resume-button').addEventListener('click', handleResume);
 document.getElementById('play-button').addEventListener('click', handlePlay);
 document.getElementById('how-to-button').addEventListener('click', handleHowTo);
+document.getElementById('setup-how-to-button').addEventListener('click', handleHowTo);
+document.getElementById('teams-how-to-button').addEventListener('click', handleHowTo);
 document.getElementById('pass-how-to-button').addEventListener('click', handleHowTo);
 for (const button of document.querySelectorAll('[data-rules-mode]')) {
   button.addEventListener('click', () => handleRulesMode(button.dataset.rulesMode));
@@ -353,7 +367,7 @@ document.getElementById('settings-back-button').addEventListener('click', handle
 document.getElementById('how-to-back-button').addEventListener('click', handleHowToBack);
 document.getElementById('setup-back-button').addEventListener('click', handleBack);
 document.getElementById('teams-back-button').addEventListener('click', handleBackToSettings);
-document.getElementById('pass-home-button').addEventListener('click', handleBack);
+document.getElementById('pass-back-button').addEventListener('click', handlePassBack);
 
 // The team rows come and go, so listen on the list that holds them. Taps and
 // typing inside a row "bubble up" to the list. This is called event delegation.

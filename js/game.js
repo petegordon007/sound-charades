@@ -8,7 +8,7 @@
 // From there, players can go to any of these, and back again:
 //   'howTo'   → read the rules (also reached from 'pass', during a game)
 //   'settings' → switch the sound on or off
-//   'setup'   → Game settings: how long a turn lasts and how the game ends
+//   'setup'   → Which game?: Teams or Players, how the game ends, how long a turn lasts
 //   'teams'   → Who's playing?: Teams or Players mode, and the names
 //               (only reached from 'setup', with Next; Back returns there)
 // Then a game moves through these phases, over and over:
@@ -40,6 +40,13 @@ export const TARGET_SCORE = 15;
 
 // The same, for a game with a fixed number of rounds.
 export const TOTAL_ROUNDS = 5;
+
+// For the time estimates on the setup screens. In playtests a team scored
+// about 9 points in a 60-second turn: 0.15 points a second. Tune after playtests.
+const POINTS_PER_SECOND = 0.15;
+
+// Roughly how long it takes to hand the phone over and pick a level.
+const HANDOVER_SECONDS = 15;
 
 // How many teams can play.
 export const MIN_TEAMS = 2;
@@ -130,17 +137,17 @@ export function resumeGame(state) {
   return { ...game, phase: 'pass', turn: createTurn(game.turnSeconds) };
 }
 
-// Play on the Home screen: choose the game settings.
+// Play on the Home screen: choose which game.
 export function openSetup(state) {
   if (state.phase !== 'home') return state;
   return { ...state, phase: 'setup' };
 }
 
-// How to play, on the Home screen or between turns: read the rules.
-// `rulesMode` is the mode whose rules are showing, starting with the one being
-// played. `rulesFrom` remembers which screen to go back to.
+// How to play, on the Home screen, the setup screens or between turns: read
+// the rules. `rulesMode` is the mode whose rules are showing, starting with the
+// one chosen. `rulesFrom` remembers which screen to go back to.
 export function openHowTo(state) {
-  if (!['home', 'pass'].includes(state.phase)) return state;
+  if (!['home', 'setup', 'teams', 'pass'].includes(state.phase)) return state;
   return { ...state, phase: 'howTo', rulesMode: state.mode, rulesFrom: state.phase };
 }
 
@@ -164,16 +171,29 @@ export function openSettings(state) {
   return { ...state, phase: 'settings' };
 }
 
-// Next on Game settings: choose who's playing.
+// Next on Which game?: choose who's playing.
 export function openTeams(state) {
   if (state.phase !== 'setup') return state;
   return { ...state, phase: 'teams' };
 }
 
-// Back on Who's playing: return to Game settings. The names are kept.
+// Back on Who's playing: return to Which game?. The names are kept.
 export function backToSettings(state) {
   if (state.phase !== 'teams') return state;
   return { ...state, phase: 'setup' };
+}
+
+// Has the game started? Before the first turn, the Pass screen's Back goes
+// to Who's playing?; after it, Pause game goes Home.
+export function isFirstTurn(state) {
+  return state.phase === 'pass' && state.round === 1 && state.currentTeam === 0;
+}
+
+// Back on the Pass screen, before the first turn: change who's playing.
+// The game hasn't started, so it isn't kept to resume.
+export function backToTeams(state) {
+  if (!isFirstTurn(state)) return state;
+  return { ...createNextHome(state), phase: 'teams' };
 }
 
 // Back to the Home screen. Any teams already set up are kept.
@@ -238,7 +258,7 @@ export function renameTeam(state, index, name) {
 // left over from the other mode looked like a bug. Tapping the mode that's
 // already chosen changes nothing, so it can't wipe the names.
 export function setMode(state, mode) {
-  if (state.phase !== 'teams' || !MODES.includes(mode)) return state;
+  if (state.phase !== 'setup' || !MODES.includes(mode)) return state;
   if (mode === state.mode) return state;
   return { ...state, mode: mode, teams: createRows(mode) };
 }
@@ -265,16 +285,26 @@ export function setTotalRounds(state, totalRounds) {
   return { ...state, totalRounds: totalRounds };
 }
 
-// Roughly how long each team plays in a fixed rounds game. Game settings
-// shows this, because the teams aren't chosen yet.
-export function getMinutesPerTeam(state) {
-  return Math.ceil((state.totalRounds * state.turnSeconds) / 60);
+// Roughly how many turns each team gets. In a fixed rounds game that's the
+// number of rounds. In a target score game, it's how many turns a team needs
+// to reach the target at the usual scoring rate.
+function getTurnsPerTeam(state) {
+  if (state.endMode === 'rounds') return state.totalRounds;
+  const pointsPerTurn = POINTS_PER_SECOND * state.turnSeconds;
+  return Math.ceil(state.targetScore / pointsPerTurn);
 }
 
-// Roughly how long a fixed rounds game takes: one turn per team, per round.
+// Roughly how long each team plays. Which game? shows this, because the
+// teams aren't chosen yet.
+export function getMinutesPerTeam(state) {
+  const seconds = getTurnsPerTeam(state) * (state.turnSeconds + HANDOVER_SECONDS);
+  return Math.ceil(seconds / 60);
+}
+
+// Roughly how long the whole game takes: every team's turns, one after another.
 export function getGameMinutes(state) {
-  const turns = state.teams.length * state.totalRounds;
-  return Math.ceil((turns * state.turnSeconds) / 60);
+  const turns = state.teams.length * getTurnsPerTeam(state);
+  return Math.ceil((turns * (state.turnSeconds + HANDOVER_SECONDS)) / 60);
 }
 
 // Setup is finished. Teams with no name typed get their colour's name.
@@ -636,10 +666,11 @@ export function nextTurn(state) {
   };
 }
 
-// Go back to setup, keeping the same teams and the same way to end the game.
+// Go back to Who's playing?, keeping the same game and the same names: the
+// moment people join, leave or team up. Back on that screen changes the game.
 export function playAgain(state) {
   if (state.phase !== 'gameOver') return state;
-  return { ...createNextHome(state), phase: 'setup' }; // skip Home, to start quickly
+  return { ...createNextHome(state), phase: 'teams' }; // skip Home, to start quickly
 }
 
 // Make a fresh Home screen after playing, with the same teams and the same way
