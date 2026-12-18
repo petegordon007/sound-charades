@@ -124,6 +124,7 @@ h1:focus {
 /* `display: flex` above would beat the `hidden` attribute, so restate it. */
 .screen[hidden],
 .option-row[hidden],
+.stepper[hidden],
 .rules[hidden] {
   display: none;
 }
@@ -402,6 +403,10 @@ h1:focus {
   font-family: var(--font-display);
   font-weight: 800;
   font-size: var(--text-input);
+  /* Long labels such as "Target score" wrap onto two lines when three
+     buttons share a row, so keep the lines close together. */
+  line-height: 1.1;
+  padding: 4px var(--space-xs);
   cursor: pointer;
   touch-action: manipulation;
 }
@@ -427,6 +432,47 @@ h1:focus {
 .how-to-icon {
   width: var(--icon-s);
   height: var(--icon-s);
+}
+
+/* One turn: "Players per team", with − 3 + on the right. */
+.stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--tap-min);
+}
+
+.stepper-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+}
+
+.stepper-button {
+  width: var(--tap-min);
+  height: var(--tap-min);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  color: var(--color-text);
+  font-size: var(--text-input);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+/* At 2 or 6 players, the button that can't go further fades. */
+.stepper-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.stepper-count {
+  min-width: var(--space-l);
+  text-align: center;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--text-input);
+  color: var(--color-action);
 }
 
 /* A short line under a choice, saying what it means. */
@@ -1105,6 +1151,7 @@ h1:focus {
 .remove-team:focus-visible,
 .back-button:focus-visible,
 .option-button:focus-visible,
+.stepper-button:focus-visible,
 .level-card:focus-visible {
   outline: 3px solid var(--color-text);
   outline-offset: 3px;

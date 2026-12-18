@@ -8,6 +8,9 @@ import {
   getDefaultName,
   getGameMinutes,
   getMinutesPerTeam,
+  getTotalRounds,
+  MIN_PLAYERS_PER_TEAM,
+  MAX_PLAYERS_PER_TEAM,
   isLastTurn,
   isLastTurnOfRound,
   getTopTeams,
@@ -52,6 +55,11 @@ const targetButtons = document.querySelectorAll('[data-target]');
 const roundsButtons = document.querySelectorAll('[data-rounds]');
 const targetOptions = document.getElementById('target-options');
 const roundsOptions = document.getElementById('rounds-options');
+const onceButton = document.getElementById('once-button');
+const perTeamOptions = document.getElementById('per-team-options');
+const perTeamCount = document.getElementById('per-team-count');
+const perTeamMinus = document.getElementById('per-team-minus');
+const perTeamPlus = document.getElementById('per-team-plus');
 // "Round 2 of 5" appears on two screens, so it has a class instead of an id.
 const roundLabels = document.querySelectorAll('.round-label');
 const passTeamName = document.getElementById('pass-team-name');
@@ -177,10 +185,10 @@ export function render(state) {
   // Colour the screens in the current team's colour, e.g. "team-red".
   app.className = 'team-' + team.color;
 
-  // Only a fixed rounds game shows which round it is.
+  // Only a game with a set number of rounds shows which round it is.
   for (const label of roundLabels) {
-    label.hidden = state.endMode !== 'rounds';
-    label.textContent = `Round ${state.round} of ${state.totalRounds}`;
+    label.hidden = state.endMode === 'target';
+    label.textContent = `Round ${state.round} of ${getTotalRounds(state)}`;
   }
 
   // Pass screen. Before the first turn, Back changes who's playing; after it,
@@ -411,14 +419,28 @@ function drawGameSettings(state) {
     ? 'Everyone for themselves. Guessers score too.'
     : 'Take turns making sounds for your team.';
 
-  // Show only the numbers that belong to the chosen way to end the game.
-  const isRounds = state.endMode === 'rounds';
-  targetOptions.hidden = isRounds;
-  roundsOptions.hidden = !isRounds;
+  // One turn is for Teams mode only.
+  onceButton.hidden = state.mode !== 'teams';
 
-  endNote.textContent = isRounds
-    ? `Everyone gets ${state.totalRounds} turns.`
-    : `First to ${state.targetScore} points wins.`;
+  // Show only the numbers that belong to the chosen way to end the game.
+  targetOptions.hidden = state.endMode !== 'target';
+  roundsOptions.hidden = state.endMode !== 'rounds';
+  perTeamOptions.hidden = state.endMode !== 'once';
+
+  // One turn: − and + stop working at the smallest and largest team.
+  perTeamCount.textContent = state.playersPerTeam;
+  perTeamMinus.disabled = state.playersPerTeam <= MIN_PLAYERS_PER_TEAM;
+  perTeamPlus.disabled = state.playersPerTeam >= MAX_PLAYERS_PER_TEAM;
+
+  if (state.endMode === 'once') {
+    endNote.textContent = `Teams of ${state.playersPerTeam}, everyone plays once.`;
+  } else if (state.endMode === 'rounds') {
+    // Teams: every team gets the turns. Players: every player does.
+    const who = state.mode === 'players' ? 'Everyone' : 'Each team';
+    endNote.textContent = `${who} gets ${state.totalRounds} turns.`;
+  } else {
+    endNote.textContent = `First to ${state.targetScore} points wins.`;
+  }
 
   // The teams aren't chosen yet, so give the time for each one.
   const rowKind = state.mode === 'players' ? 'player' : 'team';
@@ -454,7 +476,15 @@ function drawWhoIsPlaying(state) {
 
   // The whole game's length, on the button that starts it. It changes as
   // teams are added or removed.
-  startEstimate.textContent = getMinutesText(getGameMinutes(state));
+  // One turn also says how many people play, and for how many rounds,
+  // e.g. "6 players · 3 rounds · about 8 min".
+  if (state.endMode === 'once') {
+    const people = state.teams.length * state.playersPerTeam;
+    const rounds = getTotalRounds(state);
+    startEstimate.textContent = `${people} players · ${rounds} rounds · about ${getGameMinutes(state)} min`;
+  } else {
+    startEstimate.textContent = getMinutesText(getGameMinutes(state));
+  }
 }
 
 // "About 1 minute" or "About 5 minutes", for the go buttons on both setup screens.

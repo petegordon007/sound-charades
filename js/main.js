@@ -23,6 +23,7 @@ import {
   setEndMode,
   setTargetScore,
   setTotalRounds,
+  setPlayersPerTeam,
   startGame,
   startPick,
   pickLevel,
@@ -390,6 +391,13 @@ for (const button of document.querySelectorAll('[data-rounds]')) {
     update(setTotalRounds(state, Number(button.dataset.rounds)));
   });
 }
+// One turn: the − and + buttons change the players per team by one.
+document.getElementById('per-team-minus').addEventListener('click', () => {
+  update(setPlayersPerTeam(state, state.playersPerTeam - 1));
+});
+document.getElementById('per-team-plus').addEventListener('click', () => {
+  update(setPlayersPerTeam(state, state.playersPerTeam + 1));
+});
 document.getElementById('next-button').addEventListener('click', handleNext);
 document.getElementById('start-game-button').addEventListener('click', handleStartGame);
 

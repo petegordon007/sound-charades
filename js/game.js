@@ -41,6 +41,16 @@ export const TARGET_SCORE = 15;
 // The same, for a game with a fixed number of rounds.
 export const TOTAL_ROUNDS = 5;
 
+// One turn (Teams mode only): every player makes one sound, so a team of 3
+// plays 3 rounds. Players choose the team size; this is where it starts.
+const PLAYERS_PER_TEAM = 3;
+export const MIN_PLAYERS_PER_TEAM = 2;
+export const MAX_PLAYERS_PER_TEAM = 6;
+
+// The ways a game can end. 'once' is One turn, and only Teams mode has it:
+// in Players mode it would always be one round.
+const END_MODES = ['target', 'rounds', 'once'];
+
 // For the time estimates on the setup screens. In playtests a team scored
 // about 9 points in a 60-second turn: 0.15 points a second. Tune after playtests.
 const POINTS_PER_SECOND = 0.15;
@@ -87,9 +97,10 @@ export function createHome(decks, saved) {
     phase: 'home',
     mode: mode,
     teams: createRows(mode),
-    endMode: 'target',          // 'target' (target score) or 'rounds' (fixed rounds)
+    endMode: 'target',          // 'target' (target score), 'rounds' (fixed rounds) or 'once' (one turn)
     targetScore: TARGET_SCORE,  // only used when endMode is 'target'
     totalRounds: TOTAL_ROUNDS,  // only used when endMode is 'rounds'
+    playersPerTeam: PLAYERS_PER_TEAM, // only used when endMode is 'once'
     // A saved setting could be out of date, so check it's one we offer.
     turnSeconds: TURN_LENGTHS.includes(saved.turnSeconds) ? saved.turnSeconds : DEFAULT_TURN_SECONDS,
     decks: decks,               // every prompt we can draw from, by level
@@ -257,10 +268,12 @@ export function renameTeam(state, index, name) {
 // 3 players. Players flick between modes to see what each offers, and rows
 // left over from the other mode looked like a bug. Tapping the mode that's
 // already chosen changes nothing, so it can't wipe the names.
+// Players mode has no One turn, so it goes back to a target score.
 export function setMode(state, mode) {
   if (state.phase !== 'setup' || !MODES.includes(mode)) return state;
   if (mode === state.mode) return state;
-  return { ...state, mode: mode, teams: createRows(mode) };
+  const endMode = mode === 'players' && state.endMode === 'once' ? 'target' : state.endMode;
+  return { ...state, mode: mode, teams: createRows(mode), endMode: endMode };
 }
 
 // Choose how long every turn lasts.
@@ -269,9 +282,10 @@ export function setTurnSeconds(state, turnSeconds) {
   return { ...state, turnSeconds: turnSeconds };
 }
 
-// Choose how the game ends: 'target' or 'rounds'.
+// Choose how the game ends: 'target', 'rounds' or 'once' (Teams mode only).
 export function setEndMode(state, endMode) {
-  if (state.phase !== 'setup') return state;
+  if (state.phase !== 'setup' || !END_MODES.includes(endMode)) return state;
+  if (endMode === 'once' && state.mode !== 'teams') return state;
   return { ...state, endMode: endMode };
 }
 
@@ -285,11 +299,25 @@ export function setTotalRounds(state, totalRounds) {
   return { ...state, totalRounds: totalRounds };
 }
 
-// Roughly how many turns each team gets. In a fixed rounds game that's the
-// number of rounds. In a target score game, it's how many turns a team needs
-// to reach the target at the usual scoring rate.
+// One turn: how many players are in each team, from 2 to 6.
+// Math.min and Math.max keep the number inside those limits.
+export function setPlayersPerTeam(state, playersPerTeam) {
+  if (state.phase !== 'setup') return state;
+  const limited = Math.min(MAX_PLAYERS_PER_TEAM, Math.max(MIN_PLAYERS_PER_TEAM, playersPerTeam));
+  return { ...state, playersPerTeam: limited };
+}
+
+// How many rounds a game with a fixed length has. One turn: one round for
+// each player in a team. (A target score game has no set number.)
+export function getTotalRounds(state) {
+  return state.endMode === 'once' ? state.playersPerTeam : state.totalRounds;
+}
+
+// Roughly how many turns each team gets. In a fixed rounds or one turn game
+// that's the number of rounds. In a target score game, it's how many turns a
+// team needs to reach the target at the usual scoring rate.
 function getTurnsPerTeam(state) {
-  if (state.endMode === 'rounds') return state.totalRounds;
+  if (state.endMode !== 'target') return getTotalRounds(state);
   const pointsPerTurn = POINTS_PER_SECOND * state.turnSeconds;
   return Math.ceil(state.targetScore / pointsPerTurn);
 }
@@ -301,10 +329,11 @@ export function getMinutesPerTeam(state) {
   return Math.ceil(seconds / 60);
 }
 
-// Roughly how long the whole game takes: every team's turns, one after another.
+// Roughly how long the whole game takes: each team's time, one after another.
+// It's built from the rounded time per team, so the two setup screens agree:
+// "About 2 minutes per team" with 2 teams is "about 4 min".
 export function getGameMinutes(state) {
-  const turns = state.teams.length * getTurnsPerTeam(state);
-  return Math.ceil((turns * (state.turnSeconds + HANDOVER_SECONDS)) / 60);
+  return state.teams.length * getMinutesPerTeam(state);
 }
 
 // Setup is finished. Teams with no name typed get their colour's name.
@@ -329,6 +358,7 @@ function createGame(setup, teams) {
     endMode: setup.endMode,
     targetScore: setup.targetScore,
     totalRounds: setup.totalRounds,
+    playersPerTeam: setup.playersPerTeam,
     turnSeconds: setup.turnSeconds,     // stays the same for the whole game
     nextTurnSeconds: setup.turnSeconds, // the latest choice, for the next game
     round: 1,                   // the round being played, counting from 1
@@ -492,11 +522,12 @@ export function endTurn(state, inTime, guesser) {
   return { ...newState, phase: phase };
 }
 
-// Is this the last round? With fixed rounds, count them. With a target score,
-// it's the last round once any team has reached the target. (Team scores only
-// change when a turn ends, so that can't turn true in the middle of a turn.)
+// Is this the last round? With fixed rounds or one turn, count them. With a
+// target score, it's the last round once any team has reached the target.
+// (Team scores only change when a turn ends, so that can't turn true in the
+// middle of a turn.)
 export function isLastRound(state) {
-  if (state.endMode === 'rounds') return state.round === state.totalRounds;
+  if (state.endMode !== 'target') return state.round === getTotalRounds(state);
   return state.teams.some((team) => team.score >= state.targetScore);
 }
 
@@ -687,5 +718,6 @@ function createNextHome(state) {
     endMode: state.endMode,
     targetScore: state.targetScore,
     totalRounds: state.totalRounds,
+    playersPerTeam: state.playersPerTeam ?? PLAYERS_PER_TEAM, // a game from before One turn has none
   };
 }

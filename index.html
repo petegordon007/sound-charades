@@ -172,8 +172,10 @@
         <div class="option-row" role="group" aria-labelledby="end-label">
           <button class="option-button" data-mode="target">Target score</button>
           <button class="option-button" data-mode="rounds">Fixed rounds</button>
+          <!-- Teams mode only: ui.js hides it in Players mode. -->
+          <button id="once-button" class="option-button" data-mode="once">One turn</button>
         </div>
-        <!-- Only one of these two rows shows at a time. -->
+        <!-- Only one of these three rows shows at a time. -->
         <div id="target-options" class="option-row" role="group" aria-label="Target score">
           <button class="option-button" data-target="10">10</button>
           <button class="option-button" data-target="15">15</button>
@@ -183,6 +185,15 @@
           <button class="option-button" data-rounds="3">3</button>
           <button class="option-button" data-rounds="5">5</button>
           <button class="option-button" data-rounds="7">7</button>
+        </div>
+        <!-- One turn: how many players each team has, so how many rounds. -->
+        <div id="per-team-options" class="stepper" role="group" aria-labelledby="per-team-label" hidden>
+          <span id="per-team-label" class="soft">Players per team</span>
+          <div class="stepper-controls">
+            <button id="per-team-minus" class="stepper-button" aria-label="One fewer player per team">−</button>
+            <span id="per-team-count" class="stepper-count" aria-live="polite">3</span>
+            <button id="per-team-plus" class="stepper-button" aria-label="One more player per team">+</button>
+          </div>
         </div>
         <!-- What the chosen ending means. Filled in by ui.js. -->
         <p id="end-note" class="soft option-note"></p>
