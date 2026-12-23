@@ -148,8 +148,8 @@ h1:focus {
   margin-top: auto;
 }
 
-/* Who's playing? holds Teams | Players and up to 6 names. Smaller gaps
-   between its parts let all of that fit on a 375 × 667 screen. */
+/* Who's playing? holds up to 6 names. Smaller gaps between its parts let
+   them all fit on a 375 × 667 screen. */
 #screen-teams {
   gap: var(--space-m);
 }
@@ -426,6 +426,81 @@ h1:focus {
 
 .setup-note {
   text-align: center;
+}
+
+/* What play style?: one card per style, stacked. Each card has a round dot,
+   the style's name and a line on what it means. */
+.style-cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.style-card {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-s);
+  width: 100%;
+  padding: 14px var(--space-m);
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-card);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+/* An empty ring; the chosen card fills it in (see below). */
+.style-dot {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin-top: 2px; /* lines the dot up with the name */
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-pill);
+}
+
+.style-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.style-name {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--text-input);
+  line-height: 1.1;
+}
+
+.style-about {
+  font-size: var(--text-s);
+  line-height: 18px;
+  color: var(--color-text-soft);
+}
+
+/* The chosen style: the same lime outline as the chosen option buttons,
+   and a dot in the middle of its ring. */
+.style-card[aria-pressed="true"],
+.style-card[aria-pressed="true"] .style-dot {
+  border-color: var(--color-action);
+}
+
+.style-card[aria-pressed="true"] .style-name {
+  color: var(--color-action);
+}
+
+.style-card[aria-pressed="true"] .style-dot::after {
+  content: '';
+  width: 12px;
+  height: 12px;
+  border-radius: var(--radius-pill);
+  background: var(--color-action);
 }
 
 /* How to play, at the right of the top row: an icon and the words. */
@@ -1158,6 +1233,7 @@ h1:focus {
 .remove-team:focus-visible,
 .back-button:focus-visible,
 .option-button:focus-visible,
+.style-card:focus-visible,
 .stepper-button:focus-visible,
 .level-card:focus-visible {
   outline: 3px solid var(--color-text);

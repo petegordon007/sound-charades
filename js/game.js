@@ -8,7 +8,9 @@
 // From there, players can go to any of these, and back again:
 //   'howTo'   → read the rules (also reached from 'pass', during a game)
 //   'settings' → switch the sound on or off
-//   'teams'   → Who's playing?: Teams or Players, and the names (Play goes here)
+//   'style'   → What play style?: Teams or Players (Play goes here)
+//   'teams'   → Who's playing?: the names
+//               (only reached from 'style', with Let's go!; Back returns there)
 //   'setup'   → Which game?: how the game ends, how long a turn lasts
 //               (only reached from 'teams', with Let's go!; Back returns there)
 // Then a game moves through these phases, over and over:
@@ -148,18 +150,31 @@ export function resumeGame(state) {
   return { ...game, phase: 'pass', turn: createTurn(game.turnSeconds) };
 }
 
-// Play on the Home screen: choose who's playing. Playtests showed that
-// groups sort out who's playing first, then choose the game.
-export function openTeams(state) {
+// Play on the Home screen: choose the play style first, then who's playing.
+// Playtests showed that groups sort out who's playing before the game.
+export function openStyle(state) {
   if (state.phase !== 'home') return state;
+  return { ...state, phase: 'style' };
+}
+
+// Let's go! on What play style?: choose who's playing.
+export function openTeams(state) {
+  if (state.phase !== 'style') return state;
   return { ...state, phase: 'teams' };
+}
+
+// Back on Who's playing?: return to What play style?. The names are kept,
+// unless the players then choose a different style.
+export function backToStyle(state) {
+  if (state.phase !== 'teams') return state;
+  return { ...state, phase: 'style' };
 }
 
 // How to play, on the Home screen, the setup screens or between turns: read
 // the rules. `rulesMode` is the mode whose rules are showing, starting with the
 // one chosen. `rulesFrom` remembers which screen to go back to.
 export function openHowTo(state) {
-  if (!['home', 'setup', 'teams', 'pass'].includes(state.phase)) return state;
+  if (!['home', 'style', 'teams', 'setup', 'pass'].includes(state.phase)) return state;
   return { ...state, phase: 'howTo', rulesMode: state.mode, rulesFrom: state.phase };
 }
 
@@ -214,7 +229,7 @@ export function goHome(state) {
   if (state.phase === 'pass') {
     return { ...createNextHome(state), savedGame: getGameToSave(state) };
   }
-  if (!['teams', 'settings'].includes(state.phase)) return state;
+  if (!['style', 'settings'].includes(state.phase)) return state;
   return { ...state, phase: 'home' };
 }
 
@@ -271,7 +286,7 @@ export function renameTeam(state, index, name) {
 // already chosen changes nothing, so it can't wipe the names.
 // Players mode has no One turn, so it goes back to a target score.
 export function setMode(state, mode) {
-  if (state.phase !== 'teams' || !MODES.includes(mode)) return state;
+  if (state.phase !== 'style' || !MODES.includes(mode)) return state;
   if (mode === state.mode) return state;
   const endMode = mode === 'players' && state.endMode === 'once' ? 'target' : state.endMode;
   return { ...state, mode: mode, teams: createRows(mode), endMode: endMode };

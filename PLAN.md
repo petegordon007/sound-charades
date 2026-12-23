@@ -98,6 +98,7 @@ Seven phases take you from an empty folder to a game you can share, and five mor
 | 10. Setup journey | Which game? › Who's playing? › Pass, with time estimates and one top row | Mapping a user journey, designing on a canvas | A new group starts playing without help, and a group playing again starts in two taps |
 | 11. One turn | A third way to end a Teams game: every player makes one sound | Adding a rule without changing the others | A group plays a One turn game without asking how many rounds it is |
 | 12. Players first | Who's playing? (with Teams or Players) before Which game?, from playtest feedback | Changing a design when a playtest disagrees with you | Groups get through setup without going back |
+| 13. Play style | A What play style? screen with a card per style, and a 1v1 style for two players | Explaining choices on screen, playtesting a new rule | Two players pick 1v1 and choose Medium and Hard to win |
 
 Phases 0 to 3 are the heart of the project; aim for one or two short sessions each.
 
@@ -361,6 +362,13 @@ Built on the branch `phase-12-players-first`. Playtest feedback, on the Claude D
 
 **Playtest:** do groups get through Who's playing? › Which game? without going back? Does anyone miss the line explaining Teams and Players?
 
+### Phase 13 steps
+
+Built on the branch `play-style`. Designed on the Claude Design canvas on Dec 23, 2026.
+
+1. **What play style?** is a new screen between Home and Who's playing?: Home › What play style? › Who's playing? › Which game? › Pass. It has one card per style, each with a round dot, its name and a line on what it means, so the line explaining Teams and Players is back. The chosen card has the lime outline and a filled dot. Changing the style starts the names again, as before. Back goes one screen back, and Play again still goes to Who's playing?.
+2. **Who's playing?** has only the names now.
+
 ## UI design plan
 
 Three of the game's screens (Pass, Act and Winner) decide whether it feels fun, so design those first.
@@ -369,6 +377,7 @@ Three of the game's screens (Pass, Act and Winner) decide whether it feels fun, 
 | --- | --- | --- |
 | How to play | The rules for one mode at a time, chosen with Teams or Players; Back | New players get going without a host |
 | Home | Title, Play, How to play, Settings | Sets the playful tone |
+| What play style? | One card per style: Teams, Players (3+); each with a line on what it means | The line explains the style, so nobody has to open How to play |
 | Which game? | Teams or Players, with a line on what it means; how the game ends: target score or fixed rounds, with a line such as "First to 15 points wins."; how long a turn is | Sensible defaults; Let's go! with "About 3 minutes per team" |
 | Who's playing? | 2 to 6 teams (or 3 to 6 players) with names | Fits 6 teams with no scrolling; Let's go! with "About 15 minutes" for the whole game |
 | Pass | ‹ Back (first turn) or ‹ Pause game, How to play, "Pass the phone to Red", big Let's go! button | Hides the prompt until the right player holds the phone |

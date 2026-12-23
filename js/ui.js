@@ -24,6 +24,7 @@ const screens = {
   home: document.getElementById('screen-home'),
   howTo: document.getElementById('screen-how-to'),
   settings: document.getElementById('screen-settings'),
+  style: document.getElementById('screen-style'),
   setup: document.getElementById('screen-setup'),
   teams: document.getElementById('screen-teams'),
   pass: document.getElementById('screen-pass'),
@@ -170,6 +171,10 @@ export function render(state) {
   }
   if (state.phase === 'setup') {
     drawGameSettings(state);
+    return;
+  }
+  if (state.phase === 'style') {
+    drawPlayStyle(state);
     return;
   }
   if (state.phase === 'teams') {
@@ -463,13 +468,17 @@ function drawGameSettings(state) {
   }
 }
 
-// Who's playing?: Teams or Players, then one row per team (or player).
-function drawWhoIsPlaying(state) {
+// What play style?: one card per style; the chosen one is lit up.
+function drawPlayStyle(state) {
   app.className = '';
-
   for (const button of playModeButtons) {
     markChosen(button, button.dataset.playMode === state.mode);
   }
+}
+
+// Who's playing?: one row per team (or player).
+function drawWhoIsPlaying(state) {
+  app.className = '';
 
   // In Players mode, each row is a player, so the words change.
   const isPlayers = state.mode === 'players';

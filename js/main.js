@@ -6,7 +6,9 @@ import {
   getGameToSave,
   resumeGame,
   openSetup,
+  openStyle,
   openTeams,
+  backToStyle,
   backToSetup,
   openHowTo,
   setRulesMode,
@@ -134,9 +136,20 @@ function handleResume() {
   if (state.phase === 'gameOver') pauseButton('playAgain');
 }
 
-// Play on Home: on to Who's playing?.
+// Play on Home: on to What play style?.
 function handlePlay() {
+  update(openStyle(state));
+}
+
+// Let's go! on What play style?: on to Who's playing?.
+function handleStyleNext() {
   update(openTeams(state));
+  pauseButton('next'); // it appears right where the last Let's go! was
+}
+
+// Back on Who's playing?: return to What play style?.
+function handleBackToStyle() {
+  update(backToStyle(state));
 }
 
 function handleHowTo() {
@@ -350,6 +363,7 @@ document.getElementById('resume-button').addEventListener('click', handleResume)
 document.getElementById('play-button').addEventListener('click', handlePlay);
 document.getElementById('how-to-button').addEventListener('click', handleHowTo);
 document.getElementById('setup-how-to-button').addEventListener('click', handleHowTo);
+document.getElementById('style-how-to-button').addEventListener('click', handleHowTo);
 document.getElementById('teams-how-to-button').addEventListener('click', handleHowTo);
 document.getElementById('pass-how-to-button').addEventListener('click', handleHowTo);
 for (const button of document.querySelectorAll('[data-rules-mode]')) {
@@ -369,7 +383,8 @@ for (const button of document.querySelectorAll('[data-sound]')) {
 document.getElementById('settings-back-button').addEventListener('click', handleBack);
 document.getElementById('how-to-back-button').addEventListener('click', handleHowToBack);
 document.getElementById('setup-back-button').addEventListener('click', handleBackToTeams);
-document.getElementById('teams-back-button').addEventListener('click', handleBack);
+document.getElementById('style-back-button').addEventListener('click', handleBack);
+document.getElementById('teams-back-button').addEventListener('click', handleBackToStyle);
 document.getElementById('pass-back-button').addEventListener('click', handlePassBack);
 
 // The team rows come and go, so listen on the list that holds them. Taps and
@@ -400,6 +415,7 @@ document.getElementById('per-team-minus').addEventListener('click', () => {
 document.getElementById('per-team-plus').addEventListener('click', () => {
   update(setPlayersPerTeam(state, state.playersPerTeam + 1));
 });
+document.getElementById('style-next-button').addEventListener('click', handleStyleNext);
 document.getElementById('next-button').addEventListener('click', handleNext);
 document.getElementById('start-game-button').addEventListener('click', handleStartGame);
 
