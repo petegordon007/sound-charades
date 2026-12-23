@@ -1,2 +1,4 @@
 .DS_Store
-.claude/
+# Claude Code: keep local settings and worktrees out, but share the agents.
+.claude/*
+!.claude/agents/
