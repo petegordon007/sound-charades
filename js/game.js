@@ -8,7 +8,7 @@
 // From there, players can go to any of these, and back again:
 //   'howTo'   → read the rules (also reached from 'pass', during a game)
 //   'settings' → switch the sound on or off
-//   'style'   → What play style?: Teams or Players (Play goes here)
+//   'style'   → What play style?: Teams, Players or 1v1 (Play goes here)
 //   'teams'   → Who's playing?: the names
 //               (only reached from 'style', with Let's go!; Back returns there)
 //   'setup'   → Which game?: how the game ends, how long a turn lasts
@@ -16,7 +16,7 @@
 // Then a game moves through these phases, over and over:
 //   'pass'    → hand the phone to the next team's player
 //   'pick'    → that player chooses Easy, Medium or Hard
-//   'acting'  → the timer is running; Got it (in Players mode: who got it) / Skip
+//   'acting'  → the timer is running; Got it (Players and 1v1: who got it) / Skip
 //   'timeUp'  → the timer ran out; did they guess the last prompt in time?
 //   'turnEnd' → show this turn's points and every team's score
 // then back to 'pass' for the next team. The last turn of the game skips
@@ -28,7 +28,7 @@
 // How many points a correct guess is worth at each level.
 export const POINTS = { easy: 1, medium: 2, hard: 3 };
 
-// In Players mode, the player who guesses a prompt scores this many points,
+// In Players and 1v1, the player who guesses a prompt scores this many points,
 // whatever its level. The sound-maker still scores the level's points.
 export const GUESSER_POINTS = 1;
 
@@ -43,14 +43,14 @@ export const TARGET_SCORE = 15;
 // The same, for a game with a fixed number of rounds.
 export const TOTAL_ROUNDS = 5;
 
-// One turn (Teams mode only): every player makes one sound, so a team of 3
+// One turn (Teams only): every player makes one sound, so a team of 3
 // plays 3 rounds. Players choose the team size; this is where it starts.
 const PLAYERS_PER_TEAM = 3;
 export const MIN_PLAYERS_PER_TEAM = 2;
 export const MAX_PLAYERS_PER_TEAM = 6;
 
-// The ways a game can end. 'once' is One turn, and only Teams mode has it:
-// in Players mode it would always be one round.
+// The ways a game can end. 'once' is One turn, and only Teams has it: in
+// Players and 1v1 it would always be one round.
 const END_MODES = ['target', 'rounds', 'once'];
 
 // For the time estimates on the setup screens. In playtests a team scored
@@ -64,12 +64,25 @@ const HANDOVER_SECONDS = 15;
 export const MIN_TEAMS = 2;
 export const MAX_TEAMS = 6;
 
-// Players mode needs at least 3 players: with 2, one of them would have a
-// reason to hold back. The most is the same as for teams.
+// Players mode needs at least 3 players. Two players have 1v1 instead.
+// The most is the same as for teams.
 export const MIN_PLAYERS = 3;
 
-// The two ways to play: in teams, or everyone for themselves.
-const MODES = ['teams', 'players'];
+// 1v1 is for exactly 2 players. Both score, as in Players mode: the guesser
+// 1 point, the sound-maker the level's points. So a sound-maker who picks only
+// Easy prompts can't pull ahead, and the game ends in a draw.
+// (To playtest: do players feel the pull to pick Medium and Hard?)
+const DUEL_PLAYERS = 2;
+
+// The ways to play: in teams ('teams'), everyone for themselves ('players'),
+// or two players head to head ('duel', shown as 1v1).
+const MODES = ['teams', 'players', 'duel'];
+
+// Does everyone play for themselves, so guessers score too? True in Players
+// and 1v1, false in Teams, where the whole team guesses together.
+export function isEveryoneForThemselves(state) {
+  return state.mode !== 'teams';
+}
 
 // Each team has its own colour, in the order of the Pride flag. `name` is used when the
 // players don't type one. `color` names a CSS class (team-red …) in styles.css.
@@ -93,7 +106,7 @@ const ADD_ORDER = ['red', 'blue', 'yellow', 'green', 'orange', 'purple'];
 // `mode` is only passed after a game, to keep the same one. When the app
 // opens, it's always Teams: a remembered mode turned out to be confusing.
 export function createHome(decks, saved) {
-  // 'teams' or 'players'. Check it's one we offer.
+  // 'teams', 'players' or 'duel'. Check it's one we offer.
   const mode = MODES.includes(saved.mode) ? saved.mode : 'teams';
   return {
     phase: 'home',
@@ -241,7 +254,7 @@ export function getDefaultName(color) {
 // Add a team in the next free colour, at its place in the rainbow.
 // Teams play in the order they are listed, so that is rainbow order too.
 export function addTeam(state) {
-  if (state.phase !== 'teams' || state.teams.length >= MAX_TEAMS) return state;
+  if (state.phase !== 'teams' || state.teams.length >= getMaxTeams(state)) return state;
   const usedColors = state.teams.map((team) => team.color);
   const freeColor = ADD_ORDER.find((color) => !usedColors.includes(color));
   const teams = [...state.teams, { name: '', color: freeColor }];
@@ -255,15 +268,22 @@ function sortByRainbow(teams) {
 }
 
 // Fresh rows for the setup screen, with no names typed: as few as the mode
-// allows. Teams: Red and Blue. Players: Red, Yellow and Blue.
+// allows. Teams and 1v1: Red and Blue. Players: Red, Yellow and Blue.
 function createRows(mode) {
   const colors = ADD_ORDER.slice(0, getMinTeams({ mode: mode }));
   return sortByRainbow(colors.map((color) => ({ name: '', color: color })));
 }
 
-// The fewest rows the setup screen allows: 2 teams, or 3 players.
+// The fewest rows the setup screen allows: 2 teams, 3 players, or 2 for 1v1.
 export function getMinTeams(state) {
-  return state.mode === 'players' ? MIN_PLAYERS : MIN_TEAMS;
+  if (state.mode === 'players') return MIN_PLAYERS;
+  if (state.mode === 'duel') return DUEL_PLAYERS;
+  return MIN_TEAMS;
+}
+
+// The most rows the setup screen allows: 6, or exactly 2 for 1v1.
+export function getMaxTeams(state) {
+  return state.mode === 'duel' ? DUEL_PLAYERS : MAX_TEAMS;
 }
 
 // Take out the team at this position in the list.
@@ -279,16 +299,16 @@ export function renameTeam(state, index, name) {
   return { ...state, teams: teams };
 }
 
-// Choose how to play: 'teams' or 'players'.
-// Changing the mode starts the rows again, with no names: 2 teams or
-// 3 players. Players flick between modes to see what each offers, and rows
+// Choose how to play: 'teams', 'players' or 'duel' (1v1).
+// Changing the mode starts the rows again, with no names: 2 teams,
+// 3 players or 2 for 1v1. Players flick between modes to see what each offers, and rows
 // left over from the other mode looked like a bug. Tapping the mode that's
 // already chosen changes nothing, so it can't wipe the names.
-// Players mode has no One turn, so it goes back to a target score.
+// Only Teams has One turn, so the others go back to a target score.
 export function setMode(state, mode) {
   if (state.phase !== 'style' || !MODES.includes(mode)) return state;
   if (mode === state.mode) return state;
-  const endMode = mode === 'players' && state.endMode === 'once' ? 'target' : state.endMode;
+  const endMode = mode !== 'teams' && state.endMode === 'once' ? 'target' : state.endMode;
   return { ...state, mode: mode, teams: createRows(mode), endMode: endMode };
 }
 
@@ -298,7 +318,7 @@ export function setTurnSeconds(state, turnSeconds) {
   return { ...state, turnSeconds: turnSeconds };
 }
 
-// Choose how the game ends: 'target', 'rounds' or 'once' (Teams mode only).
+// Choose how the game ends: 'target', 'rounds' or 'once' (Teams only).
 export function setEndMode(state, endMode) {
   if (state.phase !== 'setup' || !END_MODES.includes(endMode)) return state;
   if (endMode === 'once' && state.mode !== 'teams') return state;
@@ -368,7 +388,7 @@ export function startGame(state) {
 function createGame(setup, teams) {
   return {
     phase: 'pass',
-    mode: setup.mode,           // 'teams' or 'players'; stays the same for the whole game
+    mode: setup.mode,           // 'teams', 'players' or 'duel'; stays the same for the whole game
     teams: teams.map((team) => ({ name: team.name, color: team.color, score: 0 })),
     endMode: setup.endMode,
     targetScore: setup.targetScore,
@@ -395,7 +415,7 @@ function createTurn(turnSeconds) {
     prompt: null,               // the prompt on screen right now
     score: 0,                   // points the sound-maker scored this turn
     guessed: 0,                 // how many prompts were guessed
-    guessers: [],               // Players mode: who guessed each one, e.g. [2, 4, 2]
+    guessers: [],               // Players and 1v1: who guessed each one, e.g. [2, 4, 2]
     skipped: 0,                 // how many prompts were skipped
     secondsLeft: turnSeconds,
   };
@@ -444,8 +464,8 @@ export function drawPrompt(state) {
 }
 
 // The prompt was guessed: add points to this turn, then show a new prompt.
-// In Players mode, `guesser` is the row (0, 1, 2 …) of the player who guessed
-// it. Leave it out and only the sound-maker scores, as in Teams mode.
+// In Players and 1v1, `guesser` is the row (0, 1, 2 …) of the player who
+// guessed it. Leave it out and only the sound-maker scores, as in Teams mode.
 export function gotIt(state, guesser) {
   if (state.phase !== 'acting' || !isAllowedGuesser(state, guesser)) return state;
   return drawPrompt({ ...state, turn: addGuess(state, guesser) });
@@ -455,7 +475,7 @@ export function gotIt(state, guesser) {
 // that doesn't exist. A guess with no guesser named (undefined) is always fine,
 // and Teams mode ignores the guesser, because the whole team guesses together.
 function isAllowedGuesser(state, guesser) {
-  if (guesser === undefined || state.mode !== 'players') return true;
+  if (guesser === undefined || !isEveryoneForThemselves(state)) return true;
   return (
     Number.isInteger(guesser) &&
     guesser >= 0 &&
@@ -465,10 +485,10 @@ function isAllowedGuesser(state, guesser) {
 }
 
 // Copy the turn, with one more prompt guessed and its points added.
-// In Players mode, also remember who guessed it.
+// In Players and 1v1, also remember who guessed it.
 function addGuess(state, guesser) {
   const turn = state.turn;
-  const isNamed = state.mode === 'players' && guesser !== undefined;
+  const isNamed = isEveryoneForThemselves(state) && guesser !== undefined;
   return {
     ...turn,
     score: turn.score + POINTS[turn.level],
@@ -628,7 +648,7 @@ export function getCommentary(state) {
     // Three or more names would make the line too long, so just count them.
     if (topTeams.length > 2) {
       // "3 teams are level" or, in Players mode, "3 players are level".
-      const type = state.mode === 'players' ? 'tiedManyPlayers' : 'tiedMany';
+      const type = isEveryoneForThemselves(state) ? 'tiedManyPlayers' : 'tiedMany';
       return { type: type, count: topTeams.length, score: leader.score };
     }
     return { type: 'tied', teams: topTeams, score: leader.score };

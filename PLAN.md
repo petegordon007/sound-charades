@@ -27,7 +27,7 @@ Sound Charades is a pass-and-play party game for one phone: a player sees a secr
 | In version 1 | Later |
 | --- | --- |
 | 2 to 6 teams on one device | Online play, each person on their own phone |
-| Players mode: 3 to 6 people, each playing for themselves | Versus mode for exactly 2 players |
+| Players mode: 3 to 6 people, each playing for themselves; 1v1 for exactly 2 | Up to 8 players or teams |
 | 3 difficulty levels, about 280 prompts | Custom decks you write yourself |
 | Timer (15, 30, 60 or 90 seconds), Got it and Skip | Record the sound and play it back for laughs |
 | Scoreboard and winner screen | Categories (animals, machines, actions) |
@@ -287,7 +287,7 @@ Next comes a closed playtest with friends, who then get the link to play with ot
 
 **Later: the rules as a story.** The rules could become a short script that someone reads aloud to a new group, as in *Forbidden Island*. Decide after seeing whether players read the rules out.
 
-**Later: Versus mode** for exactly 2 players, alongside Teams and Players. It looks like Players mode, because it's about two people, but scores like Teams mode: a single **Got it** button, and only the sound-maker scores (1, 2 or 3 points). Its known limit: the guesser could still hold back, so it relies on playing fair. Not part of Phase 8. Once it is designed, update the How to play screen for all three modes (Teams, Players and Versus) in one go.
+**Versus mode** for exactly 2 players was planned here, scoring like Teams mode (only the sound-maker scores). It became **1v1** in Phase 13, scoring like Players mode instead: see Phase 13 steps.
 
 **Later: up to 8 players or teams.** Pete expects to allow 8 in both modes. It needs two more colours after the six Pride colours, and every screen checked again at 375 × 667.
 
@@ -367,7 +367,11 @@ Built on the branch `phase-12-players-first`. Playtest feedback, on the Claude D
 Built on the branch `play-style`. Designed on the Claude Design canvas on Dec 23, 2026.
 
 1. **What play style?** is a new screen between Home and Who's playing?: Home › What play style? › Who's playing? › Which game? › Pass. It has one card per style, each with a round dot, its name and a line on what it means, so the line explaining Teams and Players is back. The chosen card has the lime outline and a filled dot. Changing the style starts the names again, as before. Back goes one screen back, and Play again still goes to Who's playing?.
-2. **Who's playing?** has only the names now.
+2. **Who's playing?** has only the names now. Its heading follows the style: **Name your Teams**, **Add your Players**, or **Who's playing?** for 1v1. The first two wrap onto two lines, and 6 rows still fit at 375 × 667.
+3. **1v1** is a third style, for exactly 2 players (Red and Blue): no + Add player and no ×. It scores like Players mode: the sound-maker scores the level's points and the guesser scores 1 (Pete's rule, Dec 23, 2026). If both only pick Easy, every guess is 1 point each and the game ends in a draw, so the sound-maker has a reason to pick Medium and Hard, and both have a reason to do their best. This replaces the old rule that Players mode needs 3 because, with 2, one player would have a reason to hold back. In code, `isEveryoneForThemselves()` in `js/game.js` is true for Players and 1v1, and `getMaxTeams()` keeps 1v1 at 2. One turn is for Teams only, as before.
+4. **How to play** has a third tab, **1v1**, with its own rules.
+
+**Playtest:** do 1v1 players feel the pull to pick Medium and Hard, or do they play Easy and draw? Does the guesser try as hard as the sound-maker? Do groups read the line on each card, or still open How to play?
 
 ## UI design plan
 
@@ -377,9 +381,9 @@ Three of the game's screens (Pass, Act and Winner) decide whether it feels fun, 
 | --- | --- | --- |
 | How to play | The rules for one mode at a time, chosen with Teams or Players; Back | New players get going without a host |
 | Home | Title, Play, How to play, Settings | Sets the playful tone |
-| What play style? | One card per style: Teams, Players (3+); each with a line on what it means | The line explains the style, so nobody has to open How to play |
+| What play style? | One card per style: Teams, Players (3+), 1v1; each with a line on what it means | The line explains the style, so nobody has to open How to play |
 | Which game? | Teams or Players, with a line on what it means; how the game ends: target score or fixed rounds, with a line such as "First to 15 points wins."; how long a turn is | Sensible defaults; Let's go! with "About 3 minutes per team" |
-| Who's playing? | 2 to 6 teams (or 3 to 6 players) with names | Fits 6 teams with no scrolling; Let's go! with "About 15 minutes" for the whole game |
+| Who's playing? | 2 to 6 teams, 3 to 6 players, or 2 for 1v1, with names; the heading follows the style | Fits 6 teams with no scrolling; Let's go! with "About 15 minutes" for the whole game |
 | Pass | ‹ Back (first turn) or ‹ Pause game, How to play, "Pass the phone to Red", big Let's go! button | Hides the prompt until the right player holds the phone |
 | Pick level | Three big cards: Easy 1, Medium 2, Hard 3 | Neutral cards; a taller sound wave means harder |
 | Act | Prompt in huge text, countdown ring, Got it, Skip (Players mode: a name button for each guesser instead of Got it) | Readable at arm's length; buttons reachable with one thumb |

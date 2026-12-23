@@ -2,9 +2,10 @@
 
 import {
   POINTS,
-  MAX_TEAMS,
   DEFAULT_TEAMS,
   getMinTeams,
+  getMaxTeams,
+  isEveryoneForThemselves,
   getDefaultName,
   getGameMinutes,
   getTotalRounds,
@@ -42,6 +43,7 @@ const rulesModeButtons = document.querySelectorAll('[data-rules-mode]');
 const rulesLists = document.querySelectorAll('[data-rules]');
 const secondsButtons = document.querySelectorAll('[data-seconds]');
 const soundButtons = document.querySelectorAll('[data-sound]');
+const teamsHeading = document.getElementById('teams-heading');
 const teamList = document.getElementById('team-list');
 const addTeamButton = document.getElementById('add-team-button');
 const playModeButtons = document.querySelectorAll('[data-play-mode]');
@@ -217,14 +219,14 @@ export function render(state) {
   timer.classList.toggle('timer-low', turn.secondsLeft <= LOW_SECONDS);
   turnScore.textContent = '+' + turn.score;
 
-  // In Players mode, a name button for each guesser takes the place of Got it.
+  // In Players and 1v1, a name button for each guesser takes the place of Got it.
   if (state.phase === 'acting' || state.phase === 'timeUp') {
     drawGuesserButtons(state);
   }
 
   // When time runs out, the same screen asks about the last prompt.
   const isTimeUp = state.phase === 'timeUp';
-  const isPlayers = state.mode === 'players';
+  const isPlayers = isEveryoneForThemselves(state);
   if (!isTimeUp) {
     promptHint.textContent = 'No words. No miming.';
   } else if (isPlayers) {
@@ -308,10 +310,10 @@ const MIN_NAME_SIZE = 10;
 // the tap, so the buttons are only rebuilt when this changes.
 let guesserButtonsKey = '';
 
-// In Players mode: one button per player except the sound-maker, in their
+// In Players and 1v1: one button per player except the sound-maker, in their
 // colour, before Skip. In Teams mode: no name buttons, just Got it.
 function drawGuesserButtons(state) {
-  const isPlayers = state.mode === 'players';
+  const isPlayers = isEveryoneForThemselves(state);
   const names = state.teams.map((team) => team.name).join(',');
   const key = `${state.mode}|${state.currentTeam}|${names}`;
   if (key === guesserButtonsKey) return;
@@ -419,7 +421,7 @@ export function showSoundChoice(isOn) {
 function drawGameSettings(state) {
   app.className = '';
 
-  // One turn is for Teams mode only.
+  // One turn is for Teams only.
   onceButton.hidden = state.mode !== 'teams';
 
   // Show only the numbers that belong to the chosen way to end the game.
@@ -435,8 +437,8 @@ function drawGameSettings(state) {
   if (state.endMode === 'once') {
     endNote.textContent = `Teams of ${state.playersPerTeam}, everyone plays once.`;
   } else if (state.endMode === 'rounds') {
-    // Teams: every team gets the turns. Players: every player does.
-    const who = state.mode === 'players' ? 'Everyone' : 'Each team';
+    // Teams: every team gets the turns. Players and 1v1: every player does.
+    const who = isEveryoneForThemselves(state) ? 'Everyone' : 'Each team';
     endNote.textContent = `${who} gets ${state.totalRounds} turns.`;
   } else {
     endNote.textContent = `First to ${state.targetScore} points wins.`;
@@ -476,19 +478,27 @@ function drawPlayStyle(state) {
   }
 }
 
+// The heading of Who's playing?, for each play style.
+const TEAMS_HEADINGS = {
+  teams: 'Name your Teams',
+  players: 'Add your Players',
+  duel: "Who's playing?",
+};
+
 // Who's playing?: one row per team (or player).
 function drawWhoIsPlaying(state) {
   app.className = '';
+  teamsHeading.textContent = TEAMS_HEADINGS[state.mode];
 
-  // In Players mode, each row is a player, so the words change.
-  const isPlayers = state.mode === 'players';
-  const rowKind = isPlayers ? 'player' : 'team';
+  // In Players and 1v1, each row is a player, so the words change.
+  const rowKind = isEveryoneForThemselves(state) ? 'player' : 'team';
   addTeamButton.textContent = `+ Add ${rowKind}`;
 
   const canRemove = state.teams.length > getMinTeams(state);
   const rows = state.teams.map((team, index) => createTeamRow(team, index, canRemove, rowKind));
   teamList.replaceChildren(...rows);
-  addTeamButton.hidden = state.teams.length >= MAX_TEAMS;
+  // 1v1 is always 2 players, so it never shows + Add player.
+  addTeamButton.hidden = state.teams.length >= getMaxTeams(state);
 }
 
 // "About 1 minute" or "About 5 minutes", for the go button on Which game?.
