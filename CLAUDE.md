@@ -48,8 +48,13 @@ How we work
     One feature at a time; keep changes small.
     After a change, tell me exactly how to test it in the browser.
     When a feature works, suggest a git commit message.
-    I'm learning git. For every Git or GitHub task, show me the commands
-    you used and say in a few words what each one does.
-    Use one branch per phase. When it's finished, merge it into main with
-    git merge --no-ff, so the graph shows each phase, then delete the branch.
+    For every Git or GitHub task, show me the commands you used. I know
+    commit, branch, switch, merge, push and diff now: explain only a command
+    I haven't seen before, in a few words.
+    Work on main when it makes sense: small fixes and one-step features are
+    committed straight to main. Make a branch only when it helps, for example
+    a phase of several steps where main should keep working in between.
+    Merge branches with a fast-forward (git merge --ff-only), so the history
+    stays one straight line; if main has moved on, rebase the branch onto it
+    first. Then delete the branch.
     Mobile-first, portrait, tap targets at least 48px, smallest screen 375 × 667.
