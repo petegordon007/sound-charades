@@ -149,7 +149,7 @@ Built on the branch `phase-4-content`, one commit per step.
 - Which prompts work well, and which are impossible, boring, awkward or at the wrong level? Frequent skips are a clue. Replace any that fail. (Write the answers in the private prompts repo, not here.)
 - Do the Home screen messages raise a smile? Which should be cut, changed or added? Do players see them often enough?
 - New teams slot into rainbow order, so one can appear in the middle of the list. Do players find that confusing? If so, highlight the new row or put the cursor in its name box.
-- Do players read the commentary out without being asked? Pete's hypothesis: the bolder commentary (Phase 8 step 2) is obvious enough that they will. Which lines fall flat?
+- Do players read the commentary out without being asked? In the first playtest after Phase 13, nobody did. Now it's a tilted lime sticker that pops in (see "Commentary sticker" below): does that get it read out? Which lines fall flat?
 - In Players mode, does everyone try to guess? Is picking the guesser quick enough in the middle of a turn? (After Phase 8.)
 - Is the suspense before the winner exciting, or too long? (After Phase 9. It's `REVEAL_DELAY` in `js/main.js`.)
 - Do players read out the new lines on the winners screen? With 2 teams, do the comeback lines come up too often?
@@ -289,6 +289,8 @@ Next comes a closed playtest with friends, who then get the link to play with ot
    - Sending never holds up the game: offline, the row is lost. Nothing is sent from `localhost`, so testing doesn't fill the sheet.
    - **To switch it on:** make a Google Sheet, paste `tools/prompt-log.gs` into Extensions › Apps Script, then Deploy › New deployment › Web app (Execute as: Me, Who has access: Anyone). Put the web address in `LOG_URL` in `js/log.js`.
 3. **A quiet "Tell Pete" link** in Settings. No "Did you like this game?" question.
+
+**Commentary sticker.** (Done Dec 24, 2026.) In the first playtest, nobody read the commentary out. From mockups of three styles (a speech bubble, a tilted lime sticker and a TV-style banner), Pete first chose the speech bubble, but players in a second playtest preferred the sticker: the tilt pulls their eyes to the words. So the `.notice` class in `css/styles.css` makes the line a lime sticker with dark text, tilted 2 degrees, with a shadow. It fades in, grows and untwists (`sticker-in`): after 0.9 seconds on the turn result screen, so the points are seen first, and after 2 seconds on the final screen, as before. With "reduce motion" on, it's just there. At 375 × 667 everything fits except 6 teams with 16-letter names on the tie line, which scrolls by 5 px (accepted, since it's rare). If it still isn't read out, the next ideas are: a "Read this out" label, naming who reads it ("Blue, read this out!"), lines in a commentator's voice, or the phone saying them aloud.
 
 **Later: the rules as a story.** The rules could become a short script that someone reads aloud to a new group, as in *Forbidden Island*. Decide after seeing whether players read the rules out.
 

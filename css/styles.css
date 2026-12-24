@@ -16,6 +16,7 @@
   /* Colours: the one bright colour for buttons you press */
   --color-action: #C8F560;
   --color-on-action: #111219;  /* text on top of --color-action */
+  --color-shadow: rgba(0, 0, 0, 0.35); /* under the commentary sticker */
 
   /* Colours: the timer when time is nearly up */
   --color-timer-low: #FF5252;
@@ -750,16 +751,49 @@ h1:focus {
 }
 
 /* The commentary line on the turn result and final screens, e.g. "Red leads by 3 points."
-   One style everywhere, in the button font, so players know it's commentary. */
+   One style everywhere, so players know it's commentary: a lime sticker, slightly
+   tilted. Players chose it in a playtest over a speech bubble: the tilt pulls
+   their eyes to the words. */
 .notice {
-  margin: 0;
-  color: var(--color-action);
+  margin: 4px 0 0;
+  padding: 10px 16px;
+  background: var(--color-action);
+  color: var(--color-on-action);
+  border-radius: 16px;
+  box-shadow: 0 6px 0 var(--color-shadow);
+  transform: rotate(-2deg); /* the tilt: 2 degrees anticlockwise */
   font-family: var(--font-display);
   font-size: var(--text-l);
   font-weight: 800;
   line-height: 1.15;
   overflow-wrap: anywhere; /* break a long team name rather than overflow */
   text-wrap: balance; /* share the words out, so no word sits alone on a line */
+}
+
+/* On the turn result screen the sticker is as wide as the scores below it. */
+.turn-result .notice {
+  align-self: stretch;
+}
+
+/* On the final screen the scores sit close below, so leave room for the
+   tilt and the shadow. */
+.winner-details .notice {
+  margin-bottom: 6px;
+}
+
+/* The sticker fades in, grows and untwists to its tilt, so players notice it
+   arrive. On the turn result screen it waits 0.9 seconds, until the points
+   have been seen; the final screen sets its own wait (see "Movement on the
+   final screen"). "backwards" keeps it invisible while it waits. With
+   "reduce motion" on, it's just there. */
+@media (prefers-reduced-motion: no-preference) {
+  .notice {
+    animation: sticker-in 0.55s 0.9s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+  }
+
+  @keyframes sticker-in {
+    from { opacity: 0; transform: scale(0.4) rotate(-12deg); }
+  }
 }
 
 /* ---------- Suspense before the winner ---------- */
@@ -1075,8 +1109,10 @@ h1:focus {
     animation: pop-in 0.4s 1.7s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
   }
 
+  /* The commentary sticker arrives the same way as on the turn result
+     screen (see .notice), but later. */
   #final-commentary {
-    animation: pop-in 0.5s 2s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+    animation-delay: 2s;
   }
 
   #final-scoreboard {
