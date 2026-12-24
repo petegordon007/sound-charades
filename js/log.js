@@ -5,7 +5,7 @@
 
 // The web address of the sheet's script ("Deploy › Web app" in Apps Script).
 // Empty means the log is switched off.
-const LOG_URL = '';
+const LOG_URL = 'https://script.google.com/macros/s/AKfycbw31y1nVE17bkcPvFEfDuEFRgWrYa4LAceJ7dZk5tOGBbn05KVcROy0pr6CR-Wmch3mZw/exec';
 
 // Nothing is sent while testing on this computer, so tests don't fill the sheet.
 const TESTING_HOSTS = ['localhost', '127.0.0.1', ''];
