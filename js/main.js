@@ -37,7 +37,9 @@ import {
   showWinner,
   nextTurn,
   playAgain,
+  getPromptLogRow,
 } from './game.js';
+import { logPrompt } from './log.js';
 import { startTimer } from './timer.js';
 import { save, load } from './storage.js';
 import {
@@ -276,6 +278,7 @@ function handleTimeUp() {
 // the same two buttons, so a tap that lands a moment late still counts.
 function handleGotIt() {
   playGotIt();
+  logPrompt(getPromptLogRow(state, 'Got it'));
   if (state.phase === 'timeUp') {
     finishTurn(true);
   } else {
@@ -287,6 +290,7 @@ function handleGotIt() {
 // When time is up the name buttons stay put, so a late tap still counts.
 function handleGuesser(guesser) {
   playGotIt();
+  logPrompt(getPromptLogRow(state, 'Got it'));
   if (state.phase === 'timeUp') {
     finishTurn(true, guesser);
   } else {
@@ -294,7 +298,9 @@ function handleGuesser(guesser) {
   }
 }
 
+// When time is up, No (Nobody) means the last prompt wasn't guessed in time.
 function handleSkip() {
+  logPrompt(getPromptLogRow(state, state.phase === 'timeUp' ? 'Time up' : 'Skip'));
   if (state.phase === 'timeUp') {
     finishTurn(false);
   } else {

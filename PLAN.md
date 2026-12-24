@@ -282,7 +282,12 @@ Next comes a closed playtest with friends, who then get the link to play with ot
    - A **How to play** button sits above **I'm ready** on the Pass screen. Pete chose this over a small link at the top, because almost every game has someone who hasn't played before.
    - **Back** returns to the same turn. The saved game isn't touched while the rules are open.
    - On very short screens (375 × 553) the rules scroll, and **Back** stays in view.
-2. **Prompt log**, in a Google Sheet: which prompts are guessed or skipped, and how long they take. No names.
+2. **Prompt log**, in a Google Sheet only Pete can open: which prompts are guessed, skipped or left when time runs out, and how long they take. No names. (Built Dec 23, 2026; switched on once the sheet is set up.)
+   - Each time a prompt is guessed (**Got it**, a name, or **Yes**), skipped (**Skip**), or not guessed in time (**No** or **Nobody**), `js/log.js` sends one row: the prompt, its level, **Got it**, **Skip** or **Time up**, the seconds it was on screen, and the play style. The sheet adds the time.
+   - `getPromptLogRow()` in `js/game.js` makes the row. Each prompt remembers the seconds left when it appeared (`shownAt`).
+   - The sheet's script is `tools/prompt-log.gs`. It ignores anything that doesn't look like a row from the game, because its web address is in the public code.
+   - Sending never holds up the game: offline, the row is lost. Nothing is sent from `localhost`, so testing doesn't fill the sheet.
+   - **To switch it on:** make a Google Sheet, paste `tools/prompt-log.gs` into Extensions › Apps Script, then Deploy › New deployment › Web app (Execute as: Me, Who has access: Anyone). Put the web address in `LOG_URL` in `js/log.js`.
 3. **A quiet "Tell Pete" link** in Settings. No "Did you like this game?" question.
 
 **Later: the rules as a story.** The rules could become a short script that someone reads aloud to a new group, as in *Forbidden Island*. Decide after seeing whether players read the rules out.
@@ -550,9 +555,9 @@ Tick each skill off when you can explain it to someone else without Claude's hel
 
 ## Where we left off
 
-Phases 0 to 12 are done, and the game is live: 2 to 6 teams or 3 to 6 players, three levels, three ways to end the game (One turn is for Teams only), 278 prompts (120 easy, 88 medium, 70 hard), game commentary, games you can pause and resume, and a setup journey of Who's playing? › Which game? › Pass.
+Phases 0 to 13 are done, and the game is live: three play styles (2 to 6 teams, 3 to 6 players, or 1v1 for two), three levels, three ways to end the game (One turn is for Teams only), 278 prompts (120 easy, 88 medium, 70 hard), game commentary, games you can pause and resume, and a setup journey of What play style? › Who's playing? › Which game? › Pass.
 
-Next: finish "Getting ready for the alpha", starting with the prompt log, then have a playtest. Before the link is shared, Pete will settle the licensing. The current thinking, not yet decided, is to keep the app open source and the prompts proprietary, in a separate private repo. It covers everything since Phase 7, so use the Playtest questions above. Still open: the target scores, editing prompts after playtests (in the private repo), Versus mode, and up to 8 players or teams.
+Next: finish "Getting ready for the alpha" (switch on the prompt log, then the "Tell Pete" link), then have a playtest. Before the link is shared, Pete will settle the licensing. The current thinking, not yet decided, is to keep the app open source and the prompts proprietary, in a separate private repo. It covers everything since Phase 7, so use the Playtest questions above. Still open: the target scores, editing prompts after playtests (in the private repo), and up to 8 players or teams.
 
 The project is on GitHub at https://github.com/petegordon007/sound-charades. Run `git push` after merging a phase into `main`, so the online copy stays up to date. Pushing to `main` also updates the live game, through GitHub Pages.
 

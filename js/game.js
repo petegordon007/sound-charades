@@ -456,11 +456,24 @@ export function drawPrompt(state) {
   const index = Math.floor(Math.random() * unused.length);
   const text = unused[index];
 
+  // `shownAt` is the seconds left when it appeared, for the prompt log.
+  const prompt = { text: text, level: state.turn.level, shownAt: state.turn.secondsLeft };
   return {
     ...state,
     used: [...used, text],
-    turn: { ...state.turn, prompt: { text: text, level: state.turn.level } },
+    turn: { ...state.turn, prompt: prompt },
   };
+}
+
+// A row for the prompt log, about the prompt on screen: what happened to it
+// ('Got it', 'Skip' or 'Time up') and how many seconds it was on screen.
+// No names. Returns null when there's no prompt to log.
+export function getPromptLogRow(state, result) {
+  if (!['acting', 'timeUp'].includes(state.phase) || !state.turn.prompt) return null;
+  const prompt = state.turn.prompt;
+  // A prompt saved by an older version of the app has no `shownAt`.
+  const seconds = prompt.shownAt === undefined ? null : prompt.shownAt - state.turn.secondsLeft;
+  return { prompt: prompt.text, level: prompt.level, result: result, seconds: seconds, mode: state.mode };
 }
 
 // The prompt was guessed: add points to this turn, then show a new prompt.
