@@ -298,6 +298,19 @@ Next comes a closed playtest with friends, who then get the link to play with ot
 
 **Later: up to 8 players or teams.** Pete expects to allow 8 in both modes. It needs two more colours after the six Pride colours, and every screen checked again at 375 × 667.
 
+**Later: teams playing in parallel** (Pete's idea, Dec 26, 2026). For very large groups, the teams could take their turns at the same time instead of one after another, so the whole game stays a reasonable length. Teams mode would need changes, for example a phone per team, or one phone that collects each team's score at the end of a round. To plan after the playtest.
+
+**Later: choose your colour** (decided Dec 26, 2026). Who's playing? has no way to pick a colour: they're handed out in a fixed order, so the only way to get one is to add rows and remove the ones you don't want. Add a colour picker when the setup screens are redesigned, rather than explaining the workaround in How to play.
+
+**Later: a structure that grows cleanly** (decided Dec 26, 2026). Keep plain HTML, CSS and ES modules with no framework or build tools. game.js → main.js → render(state) already works like a framework. Do these steps one at a time, straight on main, one commit each:
+
+1. **Tests for `js/game.js`** using Node's built-in test runner (`tests/game.test.js`, run with `node --test`, nothing to install). Start with the end of the game (target score finishes the round, draws), scoring in Players and 1v1, and the help navigation (`openHowTo` opening at the right page).
+2. **Split `js/ui.js` by screen** into `js/screens/` (`home.js`, `setup.js`, `turn.js`, `game-over.js`, `help.js`), with shared helpers (`showScreen`, `markChosen`, `fitName`) in `js/dom.js`. `render()` becomes a short lookup that calls each screen's draw function.
+3. **Shared HTML functions** in `js/parts.js` for repeated markup. Candidates: the How to play link and its icon (4 screens), the rainbow wave, the level cards, the help page top row (8 pages), and the mini screens (`miniScreen()`, `miniPass()`, `miniPick()`, `miniActing()`).
+4. **Move each screen's markup** out of `index.html` into its screen module as a template string, put into the page once when the app starts. `index.html` shrinks to the `<head>` and an empty `<main>`.
+
+Reconsider Lit or Preact (no build step) only if components become needed. Consider React or similar only for online play or accounts. game.js would carry over either way.
+
 ### Phase 9 steps
 
 Built on the branch `phase-9-winners-screen`, one commit per step. Designed from moving mockups on Dec 17, 2026.
