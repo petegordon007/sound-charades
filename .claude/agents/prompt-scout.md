@@ -33,6 +33,12 @@ Rules:
 
 Read the private repo's `CLAUDE.md` before you start, and follow it too.
 
+Then read the private repo's `scouting.md`. It holds what playtests have
+taught us: which kinds of prompt to look for first, which to leave out, how
+many keepers to find and the mix of levels. Where it disagrees with the steps
+below, `scouting.md` wins. It is private, so never copy it into the public
+repo, or quote it there.
+
 ## 1. Research
 
 Use the internet for ideas, not for copying. Good places to look: lists of
@@ -45,7 +51,9 @@ everyday British life (seaside, school, kitchen, garden, bonfire night).
   ideas, then write the prompt in your own words.
 - Don't use brands, celebrities, films, TV shows, games or slang.
 - Read both decks first (the public `data/prompts.json` and the private
-  `prompts.json`), so you know what already exists.
+  `prompts.json`), so you know what already exists. Read the private
+  `notes.md` too: don't suggest a candidate that's already there, or one
+  very close to it.
 
 ## 2. Judge each idea
 
@@ -81,6 +89,9 @@ the public `PLAN.md`, Phase 4.
 | Easy, 1 point | One thing with one famous sound | cow |
 | Medium, 2 points | Needs a few sounds, or could be mistaken for something else | popcorn |
 | Hard, 3 points | A noise-maker with a twist, where you can hear both halves; a scene made of famous sounds; or a tune everyone can hum | ghost with hiccups |
+
+`scouting.md` narrows what each level may hold, and sets how many of each to
+find. Follow it.
 
 Give a one-line reason for each level. If you are unsure between two
 levels, pick the easier one and say so. For a twist, check that both halves
@@ -125,6 +136,7 @@ git -C "$P" commit -m "Add 12 prompts (5 easy, 4 medium, 3 hard)"
 Pete is learning, so keep it plain. Tell Pete:
 
 - the keepers, grouped by level, each with a one-line reason for its level
+- how many you found at each level, against the numbers in `scouting.md`
 - the ideas you cut, and why
 - long words (9 or 10 letters) to check on a phone
 - the git commands you ran, and what each does in a few words
