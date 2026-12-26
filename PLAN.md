@@ -313,11 +313,29 @@ Next comes a closed playtest with friends, who then get the link to play with ot
 **Later: a structure that grows cleanly** (decided Dec 26, 2026). Keep plain HTML, CSS and ES modules with no framework or build tools. game.js → main.js → render(state) already works like a framework. Do these steps one at a time, straight on main, one commit each:
 
 1. **Tests for `js/game.js`** using Node's built-in test runner (`tests/game.test.js`, run with `node --test`, nothing to install). Start with the end of the game (target score finishes the round, draws), scoring in Players and 1v1, and the help navigation (`openHowTo` opening at the right page).
+   - **Done (Dec 26, 2026):** 177 tests covering every exported function, 100% of the lines, branches and functions in `game.js`. Run `node --test` (or `npm test`); `npm run coverage` adds the coverage report. `package.json` only says the project uses ES modules; it installs nothing. The tests drive the game through the same functions main.js calls, freeze every state to catch a function changing the state it was given, and use made-up prompts. A check that planted 46 small bugs in a copy of `game.js` saw the tests catch all of them.
+   - **7 "todo" tests** mark gaps that don't fail the run. They're listed under "Bugs to fix" below.
 2. **Split `js/ui.js` by screen** into `js/screens/` (`home.js`, `setup.js`, `turn.js`, `game-over.js`, `help.js`), with shared helpers (`showScreen`, `markChosen`, `fitName`) in `js/dom.js`. `render()` becomes a short lookup that calls each screen's draw function.
 3. **Shared HTML functions** in `js/parts.js` for repeated markup. Candidates: the How to play link and its icon (4 screens), the rainbow wave, the level cards, the help page top row (8 pages), and the mini screens (`miniScreen()`, `miniPass()`, `miniPick()`, `miniActing()`).
 4. **Move each screen's markup** out of `index.html` into its screen module as a template string, put into the page once when the app starts. `index.html` shrinks to the `<head>` and an empty `<main>`.
 
 Reconsider Lit or Preact (no build step) only if components become needed. Consider React or similar only for online play or accounts. game.js would carry over either way.
+
+### Bugs to fix
+
+Found by the tests for `js/game.js` (Dec 26, 2026). Pete will fix them one at a time after the playtest, before the restructure. None can happen through the buttons today, because the buttons only offer valid choices, but `game.js` should still refuse bad values on its own. Each one has a **todo** test in `tests/game.test.js`: when a bug is fixed, take `{ todo }` off its test, so it must pass from then on.
+
+1. [ ] **`setTurnSeconds` accepts any length,** such as 0, -15, 45, `"60"` or NaN. Only `createHome` checks a saved length against `TURN_LENGTHS`. Fix: refuse anything not in `TURN_LENGTHS`. Test: "setTurnSeconds refuses lengths the game does not offer".
+2. [ ] **`setTargetScore` and `setTotalRounds` accept any value,** such as 0, -1, NaN, `"15"` or 1.5. A target of 0 would end the game after the first round; NaN would never end a target game. Fix: only accept the choices on Which game? (10, 15, 20 and 3, 5, 7), kept as lists like `TURN_LENGTHS`. Test: "setTargetScore and setTotalRounds refuse values the game does not offer".
+3. [ ] **`setPlayersPerTeam` lets through values that aren't whole numbers.** NaN, `"4"`, 2.5 and `undefined` pass the 2-to-6 clamp. NaN rounds would make a One turn game never end. Fix: refuse anything that isn't a whole number before clamping. Test: "setPlayersPerTeam refuses a value that is not a whole number".
+4. [ ] **`pickLevel` crashes with a level that doesn't exist,** such as `'expert'`: `drawPrompt` finds no deck and throws. Fix: refuse a level that isn't in `POINTS`. Test: "pickLevel refuses a level that does not exist".
+5. [ ] **A level with only one prompt shows `undefined`** on the second draw: `drawPrompt` keeps the last prompt out, so nothing is left. Fix: when the level has only one prompt, show it again. Test: "a level with one prompt keeps showing it".
+6. [ ] **An empty level shows `undefined`.** It can only happen if a deck file is broken. Fix: decide what to show (for example, refuse the level on Pick a level). Test: "an empty level does not show undefined".
+7. [ ] **`renameTeam` doesn't limit names to 16 letters.** Only the name box on screen does (`maxLength` in `js/ui.js`). Fix: cut the name to 16 letters in `renameTeam`, with the 16 as a constant both files use. Test: "names longer than 16 letters are cut to 16".
+
+Not from the tests:
+
+8. [ ] **The prompt checker no longer fits the decks** (Dec 26, 2026). `tools/check-prompts.mjs` treats any prompt in another deck that is also in `data/prompts.json` as a problem. Now that the decks are merged, it reports every shared prompt. Fix: check the merged deck on its own, with no repeats check against the starter deck.
 
 ### Phase 9 steps
 
