@@ -816,6 +816,14 @@ h1:focus {
   line-height: 1;
 }
 
+/* "Hold the phone up…": plain white, so it doesn't look like the commentary. */
+.reveal-nudge {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--text-input);
+}
+
 /* The bars shrink and grow quickly, like a drum roll. "alternate" plays the
    animation forwards, then backwards, over and over. */
 .wave-drumming span {
