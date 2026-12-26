@@ -11,7 +11,7 @@ import {
   backToStyle,
   backToSetup,
   openHowTo,
-  setRulesMode,
+  openHelpPage,
   closeHowTo,
   openSettings,
   setTurnSeconds,
@@ -158,8 +158,9 @@ function handleHowTo() {
   update(openHowTo(state));
 }
 
-function handleRulesMode(mode) {
-  update(setRulesMode(state, mode));
+// A card on the How to play contents, or ‹ Contents on one of its pages.
+function handleHelpPage(page) {
+  update(openHelpPage(state, page));
 }
 
 function handleHowToBack() {
@@ -372,8 +373,12 @@ document.getElementById('setup-how-to-button').addEventListener('click', handleH
 document.getElementById('style-how-to-button').addEventListener('click', handleHowTo);
 document.getElementById('teams-how-to-button').addEventListener('click', handleHowTo);
 document.getElementById('pass-how-to-button').addEventListener('click', handleHowTo);
-for (const button of document.querySelectorAll('[data-rules-mode]')) {
-  button.addEventListener('click', () => handleRulesMode(button.dataset.rulesMode));
+// In HTML it's data-help-page; in JavaScript, dataset.helpPage.
+for (const button of document.querySelectorAll('[data-help-page]')) {
+  button.addEventListener('click', () => handleHelpPage(button.dataset.helpPage));
+}
+for (const button of document.querySelectorAll('.help-close')) {
+  button.addEventListener('click', handleHowToBack);
 }
 document.getElementById('settings-button').addEventListener('click', handleSettings);
 // In HTML it's data-play-mode; in JavaScript, dataset.playMode.
@@ -387,7 +392,6 @@ for (const button of document.querySelectorAll('[data-sound]')) {
   button.addEventListener('click', () => handleSound(button.dataset.sound === 'on'));
 }
 document.getElementById('settings-back-button').addEventListener('click', handleBack);
-document.getElementById('how-to-back-button').addEventListener('click', handleHowToBack);
 document.getElementById('setup-back-button').addEventListener('click', handleBackToTeams);
 document.getElementById('style-back-button').addEventListener('click', handleBack);
 document.getElementById('teams-back-button').addEventListener('click', handleBackToStyle);

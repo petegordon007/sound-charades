@@ -126,7 +126,7 @@ h1:focus {
 .screen[hidden],
 .option-row[hidden],
 .stepper[hidden],
-.rules[hidden] {
+.help-page[hidden] {
   display: none;
 }
 
@@ -261,25 +261,297 @@ h1:focus {
 
 /* ---------- How to play ---------- */
 
-.rules {
-  flex: 1; /* take the spare height, so the buttons above stay still */
+/* One page of How to play at a time: the contents, the script, or a page
+   of text. Each page fills the screen, so the script's buttons can sit at
+   the bottom. */
+.help-page {
+  flex: 1;
   display: flex;
   flex-direction: column;
   gap: var(--space-m);
-  margin: 0;
-  padding-left: var(--space-l); /* room for the numbers */
-  color: var(--color-text-soft);
-  line-height: 1.4;
 }
 
-.rules strong {
+/* Close sits on the right of the top row, across from ‹ Contents. */
+.help-close-right {
+  padding: 0 0 0 var(--space-s);
+}
+
+/* On long pages, the top row stays pinned at the top while the text scrolls
+   behind it. "sticky" works like on the main buttons, but at the top. The
+   solid, page-coloured background and shadow hide the text going under it. */
+.help-top-row {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--color-bg);
+  box-shadow: 0 calc(-1 * var(--space-m)) 0 var(--space-m) var(--color-bg);
+}
+
+/* Page headings are a little smaller than screen headings, so long ones
+   like "Fair play and tips" fit on two lines. */
+.help-heading {
+  font-size: 40px;
+}
+
+/* ---- The contents ---- */
+
+.help-cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+/* Each card looks like a play style card, with an icon and a › arrow. */
+.help-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+  width: 100%;
+  min-height: 56px;
+  padding: 10px var(--space-m);
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-card);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  text-align: left;
+  cursor: pointer;
+}
+
+/* The script is the place to start, so it has the lime outline. */
+.help-card-first {
+  border-color: var(--color-action);
+}
+
+.help-icon {
+  flex: none;
+  width: 32px;
+  font-size: 24px;
+  text-align: center;
+}
+
+.help-chevron {
+  margin-left: auto;
+  color: var(--color-text-muted);
+  font-size: 24px;
+}
+
+/* ---- The script: words someone reads out to the group ---- */
+
+/* A lime sticker, tilted like the commentary, so whoever holds the phone
+   knows to read this page out. */
+.script-label {
+  align-self: flex-start;
+  margin: 0;
+  padding: 4px var(--space-s);
+  border-radius: var(--radius-pill);
+  background: var(--color-action);
+  color: var(--color-on-action);
+  font-size: var(--text-s);
+  font-weight: 700;
+  transform: rotate(-2deg);
+}
+
+.script-wave {
+  height: 90px;
+}
+
+/* Bigger than the other pages' text: it's read out loud. */
+.script-text {
+  margin: 0;
+  font-size: var(--text-input);
+  line-height: 1.45;
+  color: var(--color-text-soft);
+}
+
+.script-text strong {
   color: var(--color-text);
 }
 
-.rules li::marker {
+/* ---- Pages of text ---- */
+
+.help-text {
+  margin: 0;
+  color: var(--color-text-soft);
+  line-height: 1.45;
+}
+
+.help-text strong,
+.help-list strong,
+.help-steps strong {
+  color: var(--color-text);
+}
+
+/* Section labels on a page, like "How does the game end?". */
+.help-page h2 {
+  margin-top: var(--space-xs);
+}
+
+.help-list,
+.help-steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  margin: 0;
+  padding-left: var(--space-l); /* room for the bullets and numbers */
+  color: var(--color-text-soft);
+  line-height: 1.45;
+}
+
+.help-list-roomy {
+  gap: var(--space-m);
+}
+
+.help-list li::marker,
+.help-steps li::marker {
   color: var(--color-action);
   font-weight: 700;
 }
+
+/* Steps with a mini screen: the picture on the left, the words beside it.
+   A list's own numbers would sit at the bottom of the picture, so these
+   steps count themselves: a CSS counter adds "1.", "2." … before the words. */
+.help-shots {
+  counter-reset: step;
+  list-style: none;
+  padding-left: 0;
+}
+
+.help-shots li {
+  counter-increment: step;
+}
+
+.help-shot-row > p::before {
+  content: counter(step) ". ";
+  color: var(--color-action);
+  font-weight: 700;
+}
+
+.help-shot-row {
+  display: flex;
+  gap: var(--space-s);
+  align-items: flex-start;
+}
+
+.help-shot-row > p {
+  margin: 0;
+}
+
+/* A picture beside a list, on Who's playing?. */
+.help-shot {
+  display: flex;
+  gap: var(--space-s);
+  align-items: flex-start;
+}
+
+.help-shot .help-list {
+  padding-left: var(--space-m);
+}
+
+/* ---- Mini screens: a real screen, shrunk to 112 × 199 px ---- */
+
+/* The screen inside is drawn at full size (375 × 667) and scaled down to
+   30%. "transform-origin: 0 0" shrinks it towards its top-left corner. */
+.mini {
+  flex: none;
+  position: relative;
+  width: 112px;
+  height: 199px;
+  overflow: hidden;
+  border: 2px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--color-bg);
+}
+
+.mini > .screen {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 375px;
+  height: 667px;
+  min-height: 0;
+  padding: var(--space-xl) var(--space-l) var(--space-l);
+  transform: scale(0.2987);
+  transform-origin: 0 0;
+}
+
+.mini > .screen-top-row {
+  padding-top: var(--space-m);
+}
+
+/* Nothing in a mini screen is pinned. These selectors are stronger than the
+   rule that pins a screen's last button to the bottom (see .screen > .button). */
+.mini .screen > .button:last-child,
+.mini .screen > .button-row:last-child {
+  position: static;
+  box-shadow: none;
+}
+
+/* A screen's big heading, which is an h1 on the real screen. */
+.mini-heading {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--text-xl);
+  line-height: 1.05;
+}
+
+.mini-prompt {
+  font-size: var(--text-prompt);
+  text-align: center;
+}
+
+/* An empty name shows its colour's name, faded, as on the real screen. */
+.mini-placeholder {
+  opacity: 0.5;
+}
+
+/* In Players and 1v1, as on the real Act screen: a smaller timer and two
+   buttons to a row. */
+.mini .players .timer {
+  width: 170px;
+}
+
+.mini .players .timer-number {
+  font-size: 64px;
+}
+
+.mini .players .button-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+/* ---- Drawings ---- */
+
+.help-drawing {
+  width: 100%;
+  height: auto;
+}
+
+.drawing-person {
+  fill: var(--color-team);
+}
+
+.drawing-phone {
+  fill: var(--color-text);
+  stroke: var(--color-bg);
+  stroke-width: 3;
+}
+
+.drawing-text {
+  fill: var(--color-text-soft);
+  font-family: var(--font-body);
+  font-size: 13px;
+  text-anchor: middle; /* x is the middle of the words */
+}
+
+.drawing-arrow {
+  fill: none;
+  stroke: var(--color-text-muted);
+  stroke-width: 2;
+  stroke-dasharray: 5 5;
+}
+
 
 /* ---------- Settings ---------- */
 

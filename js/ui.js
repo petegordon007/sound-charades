@@ -39,8 +39,7 @@ const screens = {
 const homeMessage = document.getElementById('home-message');
 const resumeButton = document.getElementById('resume-button');
 const playButton = document.getElementById('play-button');
-const rulesModeButtons = document.querySelectorAll('[data-rules-mode]');
-const rulesLists = document.querySelectorAll('[data-rules]');
+const helpPages = document.querySelectorAll('.help-page');
 const secondsButtons = document.querySelectorAll('[data-seconds]');
 const soundButtons = document.querySelectorAll('[data-sound]');
 const teamsHeading = document.getElementById('teams-heading');
@@ -158,13 +157,13 @@ export function setCommentary(lines) {
 
 // Make the page match the state. Called after every change.
 export function render(state) {
-  showScreen(screens[state.phase]);
+  const isNewScreen = showScreen(screens[state.phase]);
 
   // Before a game starts there is no current team or turn, so stop here.
   // showSoundChoice() looks after Settings.
   if (state.phase === 'settings') return;
   if (state.phase === 'howTo') {
-    drawRules(state);
+    drawHelp(state, isNewScreen);
     return;
   }
   if (state.phase === 'home') {
@@ -265,14 +264,24 @@ export function render(state) {
   }
 }
 
-// How to play: show the rules for one mode, and hide the others.
-function drawRules(state) {
-  for (const button of rulesModeButtons) {
-    markChosen(button, button.dataset.rulesMode === state.rulesMode);
+// Which help page is showing, so drawHelp knows when it changes.
+// '' means none yet.
+let shownHelpPage = '';
+
+// How to play: show one page, and hide the others.
+function drawHelp(state, isNewScreen) {
+  for (const page of helpPages) {
+    page.hidden = page.dataset.page !== state.helpPage;
   }
-  for (const list of rulesLists) {
-    list.hidden = list.dataset.rules !== state.rulesMode;
-  }
+
+  // A new page starts at the top, with its heading focused, so screen
+  // readers read it out. Not when nothing changed on the page.
+  if (!isNewScreen && state.helpPage === shownHelpPage) return;
+  shownHelpPage = state.helpPage;
+  window.scrollTo(0, 0);
+  const headings = screens.howTo.querySelectorAll('h1');
+  const heading = [...headings].find((h1) => h1.offsetParent !== null);
+  if (heading) heading.focus({ preventScroll: true });
 }
 
 // A turn's result, e.g. "Time's up · Blue", "+6 points", "3 guessed · 1 skipped".
@@ -286,10 +295,10 @@ function drawTurnResult(team, turn, [nameText, pointsText, unitText, detailText]
   detailText.textContent = `${turn.guessed} guessed · ${turn.skipped} skipped`;
 }
 
-// Show one screen and hide the others.
+// Show one screen and hide the others. Gives back true if the screen changed.
 function showScreen(newScreen) {
   // Two phases can share a screen, so there may be nothing to do.
-  if (!newScreen.hidden) return;
+  if (!newScreen.hidden) return false;
 
   for (const screen of Object.values(screens)) {
     screen.hidden = screen !== newScreen;
@@ -299,6 +308,7 @@ function showScreen(newScreen) {
   // heading, so screen readers read it out and the Tab key starts from there.
   window.scrollTo(0, 0);
   newScreen.querySelector('h1').focus({ preventScroll: true });
+  return true;
 }
 
 // The smallest a name may shrink to, in pixels. The widest name (16 W's)

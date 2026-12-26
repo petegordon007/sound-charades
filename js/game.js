@@ -183,25 +183,48 @@ export function backToStyle(state) {
   return { ...state, phase: 'style' };
 }
 
-// How to play, on the Home screen, the setup screens or between turns: read
-// the rules. `rulesMode` is the mode whose rules are showing, starting with the
-// one chosen. `rulesFrom` remembers which screen to go back to.
+// The pages of How to play. 'contents' lists all the others; 'intro' is the
+// script, read out to everyone.
+const HELP_PAGES = [
+  'contents', 'intro', 'style', 'teams', 'game',
+  'play-teams', 'play-players', 'play-duel', 'fair',
+];
+
+// How to play opens at the page about the screen it was opened from: each
+// setup screen at its own page, and between turns at how to play the style
+// being played. From Home, it opens at the contents.
+function getFirstHelpPage(state) {
+  if (state.phase === 'style') return 'style';
+  if (state.phase === 'teams') return 'teams';
+  if (state.phase === 'setup') return 'game';
+  if (state.phase === 'pass') return 'play-' + state.mode;
+  return 'contents';
+}
+
+// How to play, on the Home screen, the setup screens or between turns.
+// `helpPage` is the page showing, and `rulesFrom` remembers which screen to
+// go back to.
 export function openHowTo(state) {
   if (!['home', 'style', 'teams', 'setup', 'pass'].includes(state.phase)) return state;
-  return { ...state, phase: 'howTo', rulesMode: state.mode, rulesFrom: state.phase };
+  return {
+    ...state,
+    phase: 'howTo',
+    helpPage: getFirstHelpPage(state),
+    rulesFrom: state.phase,
+  };
 }
 
-// Teams or Players on the How to play screen. This only changes which rules
-// are showing, never the game itself.
-export function setRulesMode(state, mode) {
-  if (state.phase !== 'howTo' || !MODES.includes(mode)) return state;
-  return { ...state, rulesMode: mode };
+// A card on the contents, or ‹ Contents on a page.
+export function openHelpPage(state, page) {
+  if (state.phase !== 'howTo' || !HELP_PAGES.includes(page)) return state;
+  return { ...state, helpPage: page };
 }
 
-// Back on How to play: return to where the players came from.
+// ‹ Back on the contents, or Close on a page: return to where the players
+// came from.
 export function closeHowTo(state) {
   if (state.phase !== 'howTo') return state;
-  const { rulesMode, rulesFrom, ...rest } = state; // `rest` gets everything else
+  const { helpPage, rulesFrom, ...rest } = state; // `rest` gets everything else
   return { ...rest, phase: rulesFrom };
 }
 

@@ -56,70 +56,534 @@
       </div>
     </section>
 
-    <!-- Screen 2: the rules (phase "howTo") -->
-    <section id="screen-how-to" class="screen screen-top-row screen-start" hidden>
-      <div class="pick-heading">
-        <div class="top-row">
-          <button id="how-to-back-button" class="back-button">
-            <span aria-hidden="true">‹</span> Back
+    <!-- Screen 2: How to play (phase "howTo"). One page shows at a time:
+         the contents, or one of the pages it lists. ui.js shows the page in
+         state.helpPage. The words people read out loud are the "script"
+         (the intro); everything else is "text".
+         The small phone pictures are mini copies of real screens, built
+         from the same classes, so they change when the screens change.
+         "inert" means they can't be tapped or reached with the Tab key. -->
+    <section id="screen-how-to" class="screen screen-top-row screen-start help-screen" hidden>
+
+      <!-- The contents: one card per page. -->
+      <div class="help-page" data-page="contents">
+        <div class="pick-heading">
+          <div class="top-row">
+            <button class="back-button help-close">
+              <span aria-hidden="true">‹</span> Back
+            </button>
+          </div>
+          <h1 tabindex="-1">How to play</h1>
+        </div>
+        <div class="help-cards">
+          <button class="help-card help-card-first" data-help-page="intro">
+            <span class="help-icon" aria-hidden="true">📣</span>
+            <span class="style-text">
+              <span class="style-name">What is Sound Charades?</span>
+              <span class="style-about">Read this out to everyone</span>
+            </span>
+            <span class="help-chevron" aria-hidden="true">›</span>
+          </button>
+          <button class="help-card" data-help-page="style">
+            <span class="help-icon" aria-hidden="true">🪑</span>
+            <span class="style-text">
+              <span class="style-name">Pick a play style</span>
+              <span class="style-about">And how to organise the room</span>
+            </span>
+            <span class="help-chevron" aria-hidden="true">›</span>
+          </button>
+          <button class="help-card" data-help-page="teams">
+            <span class="help-icon" aria-hidden="true">✏️</span>
+            <span class="style-text">
+              <span class="style-name">Who’s playing?</span>
+              <span class="style-about">Names and colours</span>
+            </span>
+            <span class="help-chevron" aria-hidden="true">›</span>
+          </button>
+          <button class="help-card" data-help-page="game">
+            <span class="help-icon" aria-hidden="true">🏆</span>
+            <span class="style-text">
+              <span class="style-name">Which game?</span>
+              <span class="style-about">How to win, rounds and turns</span>
+            </span>
+            <span class="help-chevron" aria-hidden="true">›</span>
+          </button>
+          <button class="help-card" data-help-page="play-teams">
+            <span class="help-icon" aria-hidden="true">👥</span>
+            <span class="style-text"><span class="style-name">Playing Teams</span></span>
+            <span class="help-chevron" aria-hidden="true">›</span>
+          </button>
+          <button class="help-card" data-help-page="play-players">
+            <span class="help-icon" aria-hidden="true">🙋</span>
+            <span class="style-text"><span class="style-name">Playing Players</span></span>
+            <span class="help-chevron" aria-hidden="true">›</span>
+          </button>
+          <button class="help-card" data-help-page="play-duel">
+            <span class="help-icon" aria-hidden="true">⚔️</span>
+            <span class="style-text"><span class="style-name">Playing 1v1</span></span>
+            <span class="help-chevron" aria-hidden="true">›</span>
+          </button>
+          <button class="help-card" data-help-page="fair">
+            <span class="help-icon" aria-hidden="true">🤝</span>
+            <span class="style-text">
+              <span class="style-name">Fair play and tips</span>
+              <span class="style-about">What counts, and making great sounds</span>
+            </span>
+            <span class="help-chevron" aria-hidden="true">›</span>
           </button>
         </div>
-        <h1 tabindex="-1">How to play</h1>
       </div>
 
-      <!-- Which mode's rules to show. A new mode needs a button and a list here. -->
-      <div class="option-row" role="group" aria-label="Show the rules for">
-        <button class="option-button" data-rules-mode="teams">Teams</button>
-        <button class="option-button" data-rules-mode="players">Players (3+)</button>
-        <button class="option-button" data-rules-mode="duel">1v1</button>
+      <!-- What is Sound Charades?: the script, read out to the whole group.
+           One page that scrolls, like the other pages. -->
+      <div class="help-page" data-page="intro" hidden>
+        <div class="top-row help-top-row">
+          <button class="back-button" data-help-page="contents">
+            <span aria-hidden="true">‹</span> Contents
+          </button>
+          <button class="back-button help-close help-close-right">Close</button>
+        </div>
+        <h1 tabindex="-1" class="help-heading">What is Sound Charades?</h1>
+        <p class="script-label">📣 Script: read this out loud</p>
+
+        <h2 class="label">Welcome</h2>
+        <div class="wave rainbow-wave wave-team script-wave" aria-hidden="true">
+          <span class="team-red" style="height: 40%"></span>
+          <span class="team-orange" style="height: 70%"></span>
+          <span class="team-yellow" style="height: 100%"></span>
+          <span class="team-green" style="height: 80%"></span>
+          <span class="team-blue" style="height: 90%"></span>
+          <span class="team-purple" style="height: 50%"></span>
+        </div>
+        <p class="script-text">
+          Welcome to Sound Charades! One of us sees a secret prompt, like
+          <strong>“monkey”</strong> or <strong>“dragon with a cough”</strong>,
+          and makes its sound. <strong>No words, no miming.</strong> Everyone
+          else guesses before time runs out.
+        </p>
+
+        <h2 class="label">The sillier, the better</h2>
+        <p class="script-text">
+          Most of us have never made the sound of a dragon with a cough.
+          <strong>That’s the point.</strong> The worst sounds get the biggest
+          laughs, so have a go, even if you feel daft.
+        </p>
+        <p class="script-text">
+          Pick <strong>Easy</strong> for 1 point, <strong>Medium</strong> for 2
+          or <strong>Hard</strong> for 3. Most points at the end wins.
+        </p>
+
+        <h2 class="label">Three house rules</h2>
+        <p class="script-text">😂 <strong>Be silly.</strong> The worse the sound, the better.</p>
+        <p class="script-text">🤝 <strong>Play fair.</strong> The sound-maker decides who guessed first.</p>
+        <p class="script-text">💛 <strong>Be kind.</strong> Nobody’s good at this the first time. That’s the fun. It’s only a game!</p>
+        <p class="script-text"><strong>Ready? Let’s play!</strong></p>
       </div>
 
-      <!-- Only one of these lists shows at a time.
-           <ol> is an ordered list: the browser adds the numbers. -->
-      <ol class="rules" data-rules="teams">
-        <li><strong>Take the phone.</strong> On your turn, only you see the secret prompt.</li>
-        <li><strong>Pick a level.</strong> Easy scores 1 point, Medium 2 and Hard 3.</li>
-        <li><strong>Make the sound.</strong> No words, no letters, no miming.</li>
-        <li>
-          <strong>Your team guesses the main idea,</strong> in their own words.
-          For “dragon with a cough”, “a dragon that’s ill” counts, but “dragon” alone doesn’t.
-        </li>
-        <li><strong>Beat the clock.</strong> Tap Got it! to score, or Skip for a new prompt.</li>
-        <li><strong>Pass it on.</strong> Every team gets the same number of turns. Most points wins!</li>
-      </ol>
+      <!-- Pick a play style: for the organiser, with the phone in hand. -->
+      <div class="help-page" data-page="style" hidden>
+        <div class="top-row help-top-row">
+          <button class="back-button" data-help-page="contents">
+            <span aria-hidden="true">‹</span> Contents
+          </button>
+          <button class="back-button help-close help-close-right">Close</button>
+        </div>
+        <h1 tabindex="-1" class="help-heading">Pick a play style</h1>
+        <p class="help-text">
+          You’re holding the phone, so you’re organising. Pick the style that
+          fits your group:
+        </p>
+        <ul class="help-list">
+          <li><strong>A big group or a party:</strong> Teams.</li>
+          <li><strong>3 to 6 people:</strong> Players, everyone for themselves.</li>
+          <li><strong>Just the two of you:</strong> 1v1.</li>
+        </ul>
 
-      <ol class="rules" data-rules="players" hidden>
-        <li><strong>Take the phone.</strong> On your turn, only you see the secret prompt.</li>
-        <li><strong>Pick a level.</strong> Easy scores 1 point, Medium 2 and Hard 3.</li>
-        <li><strong>Make the sound.</strong> No words, no letters, no miming.</li>
-        <li>
-          <strong>Everyone else races to guess the main idea,</strong> in their own words.
-          For “dragon with a cough”, “a dragon that’s ill” counts, but “dragon” alone doesn’t.
-        </li>
-        <li>
-          <strong>Tap whoever guessed first.</strong>
-          You score the level’s points and they score 1. Or Skip for a new prompt.
-        </li>
-        <li><strong>Pass it on.</strong> Every player gets the same number of turns. Most points wins!</li>
-      </ol>
+        <h2 class="label">Teams</h2>
+        <!-- A drawing of the room: the red team plays, the blue team listens. -->
+        <svg class="help-drawing" viewBox="0 0 327 132" role="img"
+             aria-label="Two teams sitting in their own groups. One red player holds the phone and makes the sound; the rest of red guesses; blue listens.">
+          <g class="team-red">
+            <circle cx="52" cy="58" r="16" class="drawing-person" />
+            <circle cx="92" cy="40" r="16" class="drawing-person" />
+            <circle cx="92" cy="80" r="16" class="drawing-person" />
+            <rect x="40" y="76" width="22" height="34" rx="5" class="drawing-phone" />
+          </g>
+          <g class="team-blue">
+            <circle cx="236" cy="40" r="16" class="drawing-person" />
+            <circle cx="276" cy="58" r="16" class="drawing-person" />
+            <circle cx="236" cy="80" r="16" class="drawing-person" />
+          </g>
+          <text x="72" y="128" class="drawing-text">Red plays</text>
+          <text x="256" y="128" class="drawing-text">Blue listens</text>
+          <path d="M120 60 q44 -26 88 0" class="drawing-arrow" />
+          <text x="164" y="28" class="drawing-text">then swap</text>
+        </svg>
+        <ol class="help-steps">
+          <li><strong>Split into 2 to 6 teams.</strong> A team can be one person. Sit together, team by team.</li>
+          <li><strong>Pick a sound-maker.</strong> On your team’s turn, one of you takes the phone. Take it in turns, so everyone gets a go: going round the team in order is easiest.</li>
+          <li><strong>The rest of your team guesses.</strong> Your team scores the points.</li>
+          <li><strong>The other teams listen.</strong> Enjoy the show, but don’t call out guesses.</li>
+          <li><strong>Pass the phone</strong> to the next team when the turn ends.</li>
+        </ol>
 
-      <ol class="rules" data-rules="duel" hidden>
-        <li><strong>Take the phone.</strong> On your turn, only you see the secret prompt.</li>
-        <li><strong>Pick a level.</strong> Easy scores 1 point, Medium 2 and Hard 3.</li>
-        <li><strong>Make the sound.</strong> No words, no letters, no miming.</li>
-        <li>
-          <strong>Your opponent guesses the main idea,</strong> in their own words.
-          For “dragon with a cough”, “a dragon that’s ill” counts, but “dragon” alone doesn’t.
-        </li>
-        <li>
-          <strong>Tap their name when they get it.</strong>
-          You score the level’s points and they score 1. Or Skip for a new prompt.
-        </li>
-        <li>
-          <strong>Take turns.</strong> A guess always scores 1, so pick Medium and Hard
-          to pull ahead. Most points wins!
-        </li>
-      </ol>
+        <h2 class="label">Players (3+)</h2>
+        <p class="help-text">
+          3 to 6 people, each playing for themselves. Sit in a circle and pass
+          the phone round. Everyone else races to guess, and the sound-maker
+          and whoever guesses first both score.
+        </p>
+
+        <h2 class="label">1v1</h2>
+        <p class="help-text">
+          Two players, face to face. Take turns: one makes the sound, the other
+          guesses, and both score.
+        </p>
+      </div>
+
+      <!-- Who's playing? -->
+      <div class="help-page" data-page="teams" hidden>
+        <div class="top-row help-top-row">
+          <button class="back-button" data-help-page="contents">
+            <span aria-hidden="true">‹</span> Contents
+          </button>
+          <button class="back-button help-close help-close-right">Close</button>
+        </div>
+        <h1 tabindex="-1" class="help-heading">Who’s playing?</h1>
+        <div class="help-shot">
+          <div class="mini" aria-hidden="true" inert>
+            <section class="screen screen-top-row screen-start">
+              <div class="pick-heading">
+                <div class="top-row"><span class="back-button">‹ Back</span></div>
+                <p class="mini-heading">Name your Teams</p>
+              </div>
+              <div class="setup-group">
+                <p class="label">Tap a name to change it</p>
+                <div class="team-list">
+                  <div class="team-row team-red"><div class="team-name-box can-remove"><span class="team-input">The Roarers</span><span class="remove-team">×</span></div></div>
+                  <div class="team-row team-yellow"><div class="team-name-box can-remove"><span class="team-input mini-placeholder">Yellow</span><span class="remove-team">×</span></div></div>
+                  <div class="team-row team-blue"><div class="team-name-box can-remove"><span class="team-input">Mum &amp; Ali</span><span class="remove-team">×</span></div></div>
+                </div>
+                <button class="button button-quiet button-small" tabindex="-1">+ Add team</button>
+              </div>
+              <button class="button button-action" tabindex="-1">Let’s go!</button>
+            </section>
+          </div>
+          <ul class="help-list">
+            <li><strong>Change a name:</strong> tap it and type, up to 16 letters. Leave it empty and the colour’s name is used.</li>
+            <li><strong>Add someone:</strong> tap <strong>+ Add team</strong> (or + Add player), up to 6.</li>
+            <li><strong>Take someone away:</strong> tap their <strong>×</strong>.</li>
+          </ul>
+        </div>
+        <h2 class="label">Choosing a colour</h2>
+        <p class="help-text">
+          Each new row gets the next colour: Red, Blue, Yellow, Green, Orange,
+          then Purple. To get the colour you want, add rows until it appears,
+          then take away the ones you don’t need.
+        </p>
+        <h2 class="label">Good to know</h2>
+        <ul class="help-list">
+          <li><strong>Teams:</strong> 2 to 6 teams. Each row is a whole team, so name the team, not the people.</li>
+          <li><strong>Players:</strong> 3 to 6, one row each.</li>
+          <li><strong>1v1:</strong> always 2.</li>
+          <li><strong>Changing the play style</strong> starts the names again.</li>
+          <li><strong>Play again</strong> keeps the same names.</li>
+        </ul>
+      </div>
+
+      <!-- Which game? How to win, and the game's settings. -->
+      <div class="help-page" data-page="game" hidden>
+        <div class="top-row help-top-row">
+          <button class="back-button" data-help-page="contents">
+            <span aria-hidden="true">‹</span> Contents
+          </button>
+          <button class="back-button help-close help-close-right">Close</button>
+        </div>
+        <h1 tabindex="-1" class="help-heading">Which game?</h1>
+        <p class="help-text">
+          <strong>How to win:</strong> whoever has the most points at the end
+          wins. If two or more share the top score, it’s a draw.
+        </p>
+        <p class="help-text">
+          A <strong>round</strong> is one turn for every team or player, so
+          everyone always has the same number of turns.
+        </p>
+
+        <h2 class="label">How does the game end?</h2>
+        <ul class="help-list help-list-roomy">
+          <li>
+            <strong>Target score</strong> (10, 15 or 20): a race to the score.
+            When someone reaches it, that’s the last round: anyone still to go
+            this round gets their turn, then the game ends. The most points
+            wins, even if someone else got to the target first.
+          </li>
+          <li>
+            <strong>Fixed rounds</strong> (3, 5 or 7): choose how many turns
+            each team or player gets. Good when you know how long you’ve got.
+          </li>
+          <li>
+            <strong>One turn</strong> (Teams only): a quick game where everyone
+            makes one sound. Set <strong>Players per team</strong> to the size
+            of your teams. If they’re uneven, use the biggest team, and someone
+            in a smaller team goes twice.
+          </li>
+        </ul>
+
+        <h2 class="label">How long is a turn?</h2>
+        <p class="help-text">
+          15, 30, 60 or 90 seconds. 60 is a good start. Shorter turns are
+          faster and harder.
+        </p>
+
+        <h2 class="label">Making sure everyone gets a go</h2>
+        <p class="help-text">
+          In Teams, the phone goes to a different sound-maker on each turn.
+          <strong>One turn</strong> gives everyone exactly one go. With
+          <strong>Fixed rounds</strong>, pick at least as many rounds as there
+          are people in your biggest team.
+        </p>
+
+        <p class="help-text">
+          <strong>Let’s go!</strong> shows about how long the whole game will
+          take.
+        </p>
+      </div>
+
+      <!-- Playing Teams. Each "Playing" page explains its style completely,
+           without sending players to another page. -->
+      <div class="help-page" data-page="play-teams" hidden>
+        <div class="top-row help-top-row">
+          <button class="back-button" data-help-page="contents">
+            <span aria-hidden="true">‹</span> Contents
+          </button>
+          <button class="back-button help-close help-close-right">Close</button>
+        </div>
+        <h1 tabindex="-1" class="help-heading">Playing Teams</h1>
+        <p class="help-text">Your team works together to score the most points.</p>
+        <ol class="help-steps help-shots">
+          <li>
+            <div class="help-shot-row">
+            <div class="mini" aria-hidden="true" inert>
+              <section class="screen screen-top-row">
+                <div class="top-row"><span class="back-button">‹ Pause game</span></div>
+                <div class="screen-middle">
+                  <div class="wave wave-team team-red"><span style="height:30px"></span><span style="height:64px"></span><span style="height:104px"></span><span style="height:140px"></span><span style="height:88px"></span><span style="height:120px"></span><span style="height:52px"></span></div>
+                  <p class="label">Pass the phone to</p>
+                  <p class="mini-heading team-name team-red">Red</p>
+                  <p class="soft">Everyone else, look away</p>
+                </div>
+                <button class="button button-action" tabindex="-1">Let’s go!</button>
+              </section>
+            </div>
+            <p><strong>Pass the phone.</strong> The screen says whose turn it is. That team picks a sound-maker, who takes the phone. Everyone else looks away.</p></div>
+          </li>
+          <li>
+            <div class="help-shot-row">
+            <div class="mini" aria-hidden="true" inert>
+              <section class="screen">
+                <div class="pick-heading"><p class="label team-name team-red">Red</p><p class="mini-heading">Pick a level</p></div>
+                <div class="level-cards">
+                  <span class="level-card"><span class="level-points">1</span><span class="level-text"><span class="level-name">Easy</span><span class="soft">point each</span></span></span>
+                  <span class="level-card"><span class="level-points">2</span><span class="level-text"><span class="level-name">Medium</span><span class="soft">points each</span></span></span>
+                  <span class="level-card"><span class="level-points">3</span><span class="level-text"><span class="level-name">Hard</span><span class="soft">points each</span></span></span>
+                </div>
+                <p class="pick-note soft">The timer starts when you choose</p>
+              </section>
+            </div>
+            <p><strong>Pick a level.</strong> Easy scores 1 point, Medium 2 and Hard 3. The timer starts straight away.</p></div>
+          </li>
+          <li>
+            <div class="help-shot-row">
+            <div class="mini" aria-hidden="true" inert>
+              <section class="screen">
+                <div class="top-row"><p class="soft">This turn <strong class="accent">+2</strong></p><span class="chip">Medium · 2 pts</span></div>
+                <div class="timer"><svg viewBox="0 0 260 260"><circle class="timer-track" cx="130" cy="130" r="116"></circle><circle class="timer-progress" cx="130" cy="130" r="116" stroke-dasharray="729" stroke-dashoffset="220"></circle></svg><div class="timer-text"><span class="timer-number">42</span><span class="label">seconds</span></div></div>
+                <div class="prompt"><p class="label">Make the sound of</p><p class="mini-heading mini-prompt">dragon with a cough</p><p class="soft">No words. No miming.</p></div>
+                <div class="button-row"><button class="button button-quiet" tabindex="-1">Skip</button><button class="button button-action" tabindex="-1">Got it!</button></div>
+              </section>
+            </div>
+            <p><strong>Make the sound.</strong> No words, no letters, no miming. Only the sound-maker sees the prompt.</p></div>
+          </li>
+        </ol>
+        <ol class="help-steps" start="4">
+          <li><strong>Your team guesses the main idea,</strong> in their own words. For “dragon with a cough”, “a dragon that’s ill” counts, but “dragon” alone doesn’t. The other teams listen, but don’t guess.</li>
+          <li><strong>Tap Got it!</strong> when they get it. Your team scores the points and the next prompt appears at the same level. Stuck? Tap <strong>Skip</strong> for a new one. Get as many as you can before time runs out.</li>
+          <li><strong>Time’s up.</strong> If they were guessing just as time ran out, the app asks “Did they get it in time?” Tap Yes or No.</li>
+          <li><strong>See the scores,</strong> then pass the phone to the next team. Next time it’s your team’s turn, pick a different sound-maker.</li>
+          <li><strong>Winning.</strong> Every team gets the same number of turns. When the game ends, the most points wins, and a tie is a draw. Hold the phone up so everyone sees the winner!</li>
+        </ol>
+      </div>
+
+      <!-- Playing Players (3+). -->
+      <div class="help-page" data-page="play-players" hidden>
+        <div class="top-row help-top-row">
+          <button class="back-button" data-help-page="contents">
+            <span aria-hidden="true">‹</span> Contents
+          </button>
+          <button class="back-button help-close help-close-right">Close</button>
+        </div>
+        <h1 tabindex="-1" class="help-heading">Playing Players</h1>
+        <p class="help-text">3 to 6 people, everyone for themselves. Sit in a circle.</p>
+        <ol class="help-steps help-shots">
+          <li>
+            <div class="help-shot-row">
+            <div class="mini" aria-hidden="true" inert>
+              <section class="screen screen-top-row">
+                <div class="top-row"><span class="back-button">‹ Pause game</span></div>
+                <div class="screen-middle">
+                  <div class="wave wave-team team-green"><span style="height:30px"></span><span style="height:64px"></span><span style="height:104px"></span><span style="height:140px"></span><span style="height:88px"></span><span style="height:120px"></span><span style="height:52px"></span></div>
+                  <p class="label">Pass the phone to</p>
+                  <p class="mini-heading team-name team-green">Sam</p>
+                  <p class="soft">Everyone else, look away</p>
+                </div>
+                <button class="button button-action" tabindex="-1">Let’s go!</button>
+              </section>
+            </div>
+            <p><strong>Pass the phone</strong> to the player whose name is on the screen. Everyone else looks away.</p></div>
+          </li>
+          <li>
+            <div class="help-shot-row">
+            <div class="mini" aria-hidden="true" inert>
+              <section class="screen">
+                <div class="pick-heading"><p class="label team-name team-green">Sam</p><p class="mini-heading">Pick a level</p></div>
+                <div class="level-cards">
+                  <span class="level-card"><span class="level-points">1</span><span class="level-text"><span class="level-name">Easy</span><span class="soft">point each</span></span></span>
+                  <span class="level-card"><span class="level-points">2</span><span class="level-text"><span class="level-name">Medium</span><span class="soft">points each</span></span></span>
+                  <span class="level-card"><span class="level-points">3</span><span class="level-text"><span class="level-name">Hard</span><span class="soft">points each</span></span></span>
+                </div>
+                <p class="pick-note soft">The timer starts when you choose</p>
+              </section>
+            </div>
+            <p><strong>Pick a level.</strong> Easy scores 1 point, Medium 2 and Hard 3. The timer starts straight away.</p></div>
+          </li>
+          <li>
+            <div class="help-shot-row">
+            <div class="mini" aria-hidden="true" inert>
+              <section class="screen players">
+                <div class="top-row"><p class="soft">This turn <strong class="accent">+2</strong></p><span class="chip">Medium · 2 pts</span></div>
+                <div class="timer"><svg viewBox="0 0 260 260"><circle class="timer-track" cx="130" cy="130" r="116"></circle><circle class="timer-progress" cx="130" cy="130" r="116" stroke-dasharray="729" stroke-dashoffset="220"></circle></svg><div class="timer-text"><span class="timer-number">42</span><span class="label">seconds</span></div></div>
+                <div class="prompt"><p class="label">Make the sound of</p><p class="mini-heading mini-prompt">dragon with a cough</p><p class="soft">No words. No miming.</p></div>
+                <div class="button-row"><button class="button button-name team-red" tabindex="-1">Ana</button><button class="button button-name team-blue" tabindex="-1">Jo</button><button class="button button-quiet" tabindex="-1">Skip</button></div>
+              </section>
+            </div>
+            <p><strong>Make the sound.</strong> No words, no letters, no miming. Only you see the prompt.</p></div>
+          </li>
+        </ol>
+        <ol class="help-steps" start="4">
+          <li><strong>Everyone else races to guess the main idea,</strong> in their own words. For “dragon with a cough”, “a dragon that’s ill” counts, but “dragon” alone doesn’t.</li>
+          <li><strong>Tap the name of whoever guessed first.</strong> You score the level’s points and they score 1. If two guess at once, you decide who was first. Stuck? Tap <strong>Skip</strong> for a new prompt. Get as many as you can before time runs out.</li>
+          <li><strong>Time’s up.</strong> If someone was guessing just as time ran out, the app asks “Who got it in time?” Tap their name, or Nobody.</li>
+          <li><strong>See the scores,</strong> then pass the phone to the next player.</li>
+          <li><strong>Winning.</strong> Everyone gets the same number of turns. When the game ends, the most points wins, and a tie is a draw. Hold the phone up so everyone sees the winner!</li>
+        </ol>
+      </div>
+
+      <!-- Playing 1v1. -->
+      <div class="help-page" data-page="play-duel" hidden>
+        <div class="top-row help-top-row">
+          <button class="back-button" data-help-page="contents">
+            <span aria-hidden="true">‹</span> Contents
+          </button>
+          <button class="back-button help-close help-close-right">Close</button>
+        </div>
+        <h1 tabindex="-1" class="help-heading">Playing 1v1</h1>
+        <p class="help-text">A showdown for two. Sit face to face and take turns.</p>
+        <ol class="help-steps help-shots">
+          <li>
+            <div class="help-shot-row">
+            <div class="mini" aria-hidden="true" inert>
+              <section class="screen screen-top-row">
+                <div class="top-row"><span class="back-button">‹ Pause game</span></div>
+                <div class="screen-middle">
+                  <div class="wave wave-team team-blue"><span style="height:30px"></span><span style="height:64px"></span><span style="height:104px"></span><span style="height:140px"></span><span style="height:88px"></span><span style="height:120px"></span><span style="height:52px"></span></div>
+                  <p class="label">Pass the phone to</p>
+                  <p class="mini-heading team-name team-blue">Blue</p>
+                  <p class="soft">Everyone else, look away</p>
+                </div>
+                <button class="button button-action" tabindex="-1">Let’s go!</button>
+              </section>
+            </div>
+            <p><strong>Take the phone</strong> when it’s your turn. Your opponent looks away.</p></div>
+          </li>
+          <li>
+            <div class="help-shot-row">
+            <div class="mini" aria-hidden="true" inert>
+              <section class="screen">
+                <div class="pick-heading"><p class="label team-name team-blue">Blue</p><p class="mini-heading">Pick a level</p></div>
+                <div class="level-cards">
+                  <span class="level-card"><span class="level-points">1</span><span class="level-text"><span class="level-name">Easy</span><span class="soft">point each</span></span></span>
+                  <span class="level-card"><span class="level-points">2</span><span class="level-text"><span class="level-name">Medium</span><span class="soft">points each</span></span></span>
+                  <span class="level-card"><span class="level-points">3</span><span class="level-text"><span class="level-name">Hard</span><span class="soft">points each</span></span></span>
+                </div>
+                <p class="pick-note soft">The timer starts when you choose</p>
+              </section>
+            </div>
+            <p><strong>Pick a level.</strong> Easy scores 1 point, Medium 2 and Hard 3. A guess always scores 1, so pick Medium and Hard to pull ahead.</p></div>
+          </li>
+          <li>
+            <div class="help-shot-row">
+            <div class="mini" aria-hidden="true" inert>
+              <section class="screen players">
+                <div class="top-row"><p class="soft">This turn <strong class="accent">+2</strong></p><span class="chip">Medium · 2 pts</span></div>
+                <div class="timer"><svg viewBox="0 0 260 260"><circle class="timer-track" cx="130" cy="130" r="116"></circle><circle class="timer-progress" cx="130" cy="130" r="116" stroke-dasharray="729" stroke-dashoffset="220"></circle></svg><div class="timer-text"><span class="timer-number">42</span><span class="label">seconds</span></div></div>
+                <div class="prompt"><p class="label">Make the sound of</p><p class="mini-heading mini-prompt">dragon with a cough</p><p class="soft">No words. No miming.</p></div>
+                <div class="button-row"><button class="button button-name team-red" tabindex="-1">Red</button><button class="button button-quiet" tabindex="-1">Skip</button></div>
+              </section>
+            </div>
+            <p><strong>Make the sound.</strong> No words, no letters, no miming. Only you see the prompt.</p></div>
+          </li>
+        </ol>
+        <ol class="help-steps" start="4">
+          <li><strong>Your opponent guesses the main idea,</strong> in their own words. For “dragon with a cough”, “a dragon that’s ill” counts, but “dragon” alone doesn’t.</li>
+          <li><strong>Tap their name when they get it.</strong> You score the level’s points and they score 1. Stuck? Tap <strong>Skip</strong> for a new prompt. Get as many as you can before time runs out.</li>
+          <li><strong>Time’s up.</strong> If they were guessing just as time ran out, the app asks “Who got it in time?” Tap their name, or Nobody.</li>
+          <li><strong>Swap.</strong> See the scores, then hand the phone over.</li>
+          <li><strong>Winning.</strong> You both get the same number of turns. When the game ends, the most points wins, and a tie is a draw.</li>
+        </ol>
+      </div>
+
+      <!-- Fair play and tips. -->
+      <div class="help-page" data-page="fair" hidden>
+        <div class="top-row help-top-row">
+          <button class="back-button" data-help-page="contents">
+            <span aria-hidden="true">‹</span> Contents
+          </button>
+          <button class="back-button help-close help-close-right">Close</button>
+        </div>
+        <h1 tabindex="-1" class="help-heading">Fair play and tips</h1>
+
+        <h2 class="label">What’s not allowed</h2>
+        <ul class="help-list">
+          <li><strong>No words,</strong> not even “it sounds like…” or “it rhymes with…”.</li>
+          <li><strong>No letters:</strong> no spelling, no first letters.</li>
+          <li><strong>No miming:</strong> no acting it out, no pointing.</li>
+        </ul>
+
+        <h2 class="label">What counts as a right guess</h2>
+        <p class="help-text">
+          The main idea, in the guesser’s own words. For “dragon with a cough”,
+          “a dragon that’s ill” counts, but “dragon” alone doesn’t.
+        </p>
+
+        <h2 class="label">Who decides</h2>
+        <p class="help-text">
+          The sound-maker decides who guessed first. No arguing: it’s only a game!
+        </p>
+
+        <h2 class="label">Making a great sound</h2>
+        <ul class="help-list">
+          <li><strong>Start with the main sound,</strong> then add the details.</li>
+          <li><strong>Go big.</strong> Loud, silly sounds are easier to guess.</li>
+          <li><strong>Stuck? Skip.</strong> It costs nothing.</li>
+        </ul>
+
+        <h2 class="label">Playing with children</h2>
+        <ul class="help-list">
+          <li>Young children can team up with a grown-up.</li>
+          <li>Whisper the prompt to anyone who can’t read yet.</li>
+          <li>Feeling shy? Pair up with someone. Nobody has to make a sound on their own.</li>
+        </ul>
+      </div>
     </section>
 
     <!-- Screen 3: settings (phase "settings") -->
