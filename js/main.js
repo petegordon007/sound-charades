@@ -256,6 +256,7 @@ function handleReady() {
 function handlePickLevel(level) {
   if (state.phase !== 'pick') return; // a second tap must not start a second timer
   update(pickLevel(state, level));
+  if (state.phase !== 'acting') return; // the level was refused, e.g. it has no prompts
   keepScreenOn();
   startTimer(
     state.turnSeconds,

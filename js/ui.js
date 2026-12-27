@@ -17,6 +17,8 @@ import {
   getCommentary,
   getTurnPoints,
   isFirstTurn,
+  MAX_NAME_LENGTH,
+  canPickLevel,
 } from './game.js';
 
 // Find the parts of the page we update, once, when the file loads.
@@ -63,6 +65,7 @@ const perTeamPlus = document.getElementById('per-team-plus');
 const roundLabels = document.querySelectorAll('.round-label');
 const passTeamName = document.getElementById('pass-team-name');
 const pickTeamName = document.getElementById('pick-team-name');
+const levelCards = document.querySelectorAll('.level-card');
 const levelChip = document.getElementById('level-chip');
 const promptText = document.getElementById('prompt-text');
 const promptHint = document.getElementById('prompt-hint');
@@ -200,8 +203,11 @@ export function render(state) {
   passTeamName.textContent = team.name;
   passBackLabel.textContent = isFirstTurn(state) ? 'Back' : 'Pause game';
 
-  // Pick level screen
+  // Pick level screen. A level with no prompts can't be picked.
   pickTeamName.textContent = team.name;
+  for (const card of levelCards) {
+    card.disabled = !canPickLevel(state, card.dataset.level);
+  }
 
   // Acting screen
   if (turn.level) {
@@ -554,7 +560,7 @@ function createTeamRow(team, index, canRemove, rowKind) {
   input.dataset.index = index;
   input.value = team.name;
   input.placeholder = defaultName;
-  input.maxLength = 16; // longer names get cut off ("…") on the scoreboard of a small phone
+  input.maxLength = MAX_NAME_LENGTH; // longer names get cut off ("…") on the scoreboard of a small phone
   input.autocomplete = 'off';
   input.enterKeyHint = 'done';
   input.setAttribute('aria-label', `Name for ${rowKind} ${defaultName}`);

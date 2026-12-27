@@ -87,6 +87,11 @@ function setUp({
   s = g.setTotalRounds(s, totalRounds);
   s = g.setPlayersPerTeam(s, playersPerTeam);
   s = g.setTurnSeconds(s, turnSeconds);
+  // A shortcut for tests: a game of 1 round, or to a target of 3, is quicker
+  // to play through than the shortest one on Which game?. The setters refuse
+  // those values, so put them straight into the state.
+  if (s.targetScore !== targetScore) s = deepFreeze({ ...s, targetScore });
+  if (s.totalRounds !== totalRounds) s = deepFreeze({ ...s, totalRounds });
   return s;
 }
 
@@ -569,9 +574,22 @@ describe('renameTeam', () => {
     assert.equal(g.renameTeam(setup, 0, 'Late'), setup);
   });
 
-  test('names longer than 16 letters are cut to 16', { todo: 'only the name box limits this (maxLength in ui.js); game.js accepts any length' }, () => {
+  test('names longer than 16 letters are cut to 16', () => {
     const s = g.renameTeam(teamsScreen(), 0, 'W'.repeat(40));
-    assert.ok(s.teams[0].name.length <= 16);
+    assert.equal(s.teams[0].name, 'W'.repeat(16));
+    assert.equal(game.MAX_NAME_LENGTH, 16);
+  });
+
+  test('a name of exactly 16 letters is kept whole', () => {
+    const name = 'Sixteen Letters!';
+    assert.equal(g.renameTeam(teamsScreen(), 0, name).teams[0].name, name);
+  });
+
+  test('an emoji counts as one letter and is never cut in half', () => {
+    // '🦁' is one letter on screen, but two "code units" inside JavaScript,
+    // so a plain slice(0, 16) could keep half of it.
+    const s = g.renameTeam(teamsScreen(), 0, 'W'.repeat(15) + '🦁🦁');
+    assert.equal(s.teams[0].name, 'W'.repeat(15) + '🦁');
   });
 });
 
@@ -679,25 +697,42 @@ describe('Which game? settings', () => {
     assert.equal(g.setPlayersPerTeam(teams, 4), teams);
   });
 
-  test('setTurnSeconds refuses lengths the game does not offer', { todo: 'any value is accepted; only createHome checks a saved length' }, () => {
+  test('setTurnSeconds refuses lengths the game does not offer', () => {
     const s = setUp();
-    for (const bad of [0, -15, 45, '60', NaN]) {
-      assert.equal(g.setTurnSeconds(s, bad).turnSeconds, 60, `seconds ${String(bad)}`);
+    for (const bad of [0, -15, 45, '60', NaN, undefined]) {
+      assert.equal(g.setTurnSeconds(s, bad), s, `seconds ${String(bad)}`);
     }
   });
 
-  test('setTargetScore and setTotalRounds refuse values the game does not offer', { todo: 'any value is accepted, e.g. 0, -1 or NaN; the buttons only offer 10/15/20 and 3/5/7' }, () => {
+  test('setTurnSeconds accepts every length on Which game?', () => {
     const s = setUp();
-    for (const bad of [0, -1, NaN, '15', 1.5]) {
-      assert.equal(g.setTargetScore(s, bad).targetScore, 15, `target ${String(bad)}`);
-      assert.equal(g.setTotalRounds(s, bad).totalRounds, 5, `rounds ${String(bad)}`);
+    for (const seconds of [15, 30, 60, 90]) {
+      assert.equal(g.setTurnSeconds(s, seconds).turnSeconds, seconds);
     }
   });
 
-  test('setPlayersPerTeam refuses a value that is not a whole number', { todo: 'NaN, "4" and 2.5 get through the clamp' }, () => {
+  test('setTargetScore and setTotalRounds refuse values the game does not offer', () => {
+    const s = setUp();
+    for (const bad of [0, -1, NaN, '15', 1.5, 25, undefined]) {
+      assert.equal(g.setTargetScore(s, bad), s, `target ${String(bad)}`);
+      assert.equal(g.setTotalRounds(s, bad), s, `rounds ${String(bad)}`);
+    }
+  });
+
+  test('setTargetScore and setTotalRounds accept every choice on Which game?', () => {
+    const s = setUp();
+    for (const target of [10, 15, 20]) {
+      assert.equal(g.setTargetScore(s, target).targetScore, target);
+    }
+    for (const rounds of [3, 5, 7]) {
+      assert.equal(g.setTotalRounds(s, rounds).totalRounds, rounds);
+    }
+  });
+
+  test('setPlayersPerTeam refuses a value that is not a whole number', () => {
     const s = setUp({ endMode: 'once' });
-    for (const bad of [NaN, '4', 2.5, undefined]) {
-      assert.ok(Number.isInteger(g.setPlayersPerTeam(s, bad).playersPerTeam), `perTeam ${String(bad)}`);
+    for (const bad of [NaN, '4', 2.5, undefined, null, Infinity]) {
+      assert.equal(g.setPlayersPerTeam(s, bad), s, `perTeam ${String(bad)}`);
     }
   });
 });
@@ -822,9 +857,12 @@ describe('a turn: Pass › Pick a level › make the sound', () => {
     assert.equal(g.pickLevel(pass, 'easy'), pass);
   });
 
-  test('pickLevel refuses a level that does not exist', { todo: 'an unknown level crashes in drawPrompt (no deck)' }, () => {
+  test('pickLevel refuses a level that does not exist', () => {
     const pick = g.startPick(start());
-    assert.doesNotThrow(() => game.pickLevel(pick, 'expert'));
+    // 'toString' is hidden inside every object, so it must not count as a level.
+    for (const bad of ['expert', 'Easy', '', undefined, 'toString']) {
+      assert.equal(g.pickLevel(pick, bad), pick, `level ${String(bad)}`);
+    }
   });
 
   test('the level stays the same for the whole turn', () => {
@@ -976,16 +1014,44 @@ describe('drawPrompt', () => {
     assert.equal(acting({ used: ['easy 3'] }).turn.prompt.text, 'easy 2');
   });
 
-  test('a level with one prompt keeps showing it', { todo: 'with a single prompt, the second draw has nothing left and shows undefined' }, () => {
+  test('a level with one prompt keeps showing it', () => {
     const decks = deepFreeze({ easy: ['only one'], medium: ['m'], hard: ['h'] });
     let s = acting({ decks });
     s = g.skip(s);
     assert.equal(s.turn.prompt.text, 'only one');
+    s = g.gotIt(s);
+    assert.equal(s.turn.prompt.text, 'only one');
+    // It's remembered once, not once for every time it was shown.
+    assert.deepEqual(s.used, ['only one']);
   });
 
-  test('an empty level does not show undefined', { todo: 'an empty deck draws undefined' }, () => {
+  test('a level with one prompt keeps the other levels\' place', () => {
+    const decks = deepFreeze({ easy: ['only one'], medium: ['m'], hard: ['h'] });
+    const s = g.skip(acting({ decks, used: ['m', 'only one'] }));
+    assert.equal(s.turn.prompt.text, 'only one');
+    assert.deepEqual(s.used, ['m', 'only one']);
+  });
+
+  test('an empty level does not show undefined: it can\'t be picked', () => {
+    // An empty level can only come from a broken deck file. Its card on
+    // Pick a level is greyed out (ui.js asks canPickLevel), and pickLevel
+    // refuses it, so the player stays on Pick a level.
     const decks = deepFreeze({ easy: [], medium: ['m'], hard: ['h'] });
-    assert.notEqual(acting({ decks }).turn.prompt.text, undefined);
+    const pick = g.startPick(start({ decks }));
+    assert.equal(g.pickLevel(pick, 'easy'), pick);
+    assert.equal(g.pickLevel(pick, 'medium').turn.prompt.text, 'm');
+  });
+
+  test('canPickLevel: a real level with at least one prompt', () => {
+    const decks = deepFreeze({ easy: [], medium: ['m'], hard: ['h'] });
+    const s = start({ decks });
+    assert.equal(game.canPickLevel(s, 'easy'), false);
+    assert.equal(game.canPickLevel(s, 'medium'), true);
+    assert.equal(game.canPickLevel(s, 'hard'), true);
+    assert.equal(game.canPickLevel(s, 'expert'), false);
+    assert.equal(game.canPickLevel(s, 'toString'), false);
+    const missing = start({ decks: deepFreeze({ easy: ['e'], medium: ['m'] }) });
+    assert.equal(game.canPickLevel(missing, 'hard'), false);
   });
 });
 

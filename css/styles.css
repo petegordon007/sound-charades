@@ -815,8 +815,10 @@ h1:focus {
   touch-action: manipulation;
 }
 
-/* At 2 or 6 players, the button that can't go further fades. */
-.stepper-button:disabled {
+/* At 2 or 6 players, the button that can't go further fades.
+   So does a level card with no prompts (only if the deck file is broken). */
+.stepper-button:disabled,
+.level-card:disabled {
   opacity: 0.4;
   cursor: default;
 }

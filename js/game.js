@@ -37,11 +37,14 @@ const TURN_LENGTHS = [15, 30, 60, 90];
 const DEFAULT_TURN_SECONDS = 60;
 
 // Reaching the target score makes the current round the last one.
-// This is the target chosen when the app opens; players can change it.
+// This is the target chosen when the app opens; players can change it
+// to another of the TARGET_SCORES (the buttons on Which game?).
 export const TARGET_SCORE = 15;
+const TARGET_SCORES = [10, 15, 20];
 
 // The same, for a game with a fixed number of rounds.
 export const TOTAL_ROUNDS = 5;
+const ROUND_COUNTS = [3, 5, 7];
 
 // One turn (Teams only): every player makes one sound, so a team of 3
 // plays 3 rounds. Players choose the team size; this is where it starts.
@@ -97,6 +100,10 @@ export const DEFAULT_TEAMS = [
 
 // The order colours are handed out as teams are added. Red and Blue come
 // first because they are easy to tell apart.
+// The longest name a team or player can have. Longer names get cut off ("…")
+// on the scoreboard of a small phone. The name box in ui.js uses it too.
+export const MAX_NAME_LENGTH = 16;
+
 const ADD_ORDER = ['red', 'blue', 'yellow', 'green', 'orange', 'purple'];
 
 // Make the state for when the app opens: the Home screen, with the setup
@@ -318,7 +325,10 @@ export function removeTeam(state, index) {
 // Save the name being typed for the team at this position.
 export function renameTeam(state, index, name) {
   if (state.phase !== 'teams') return state;
-  const teams = state.teams.map((team, i) => (i === index ? { ...team, name: name } : team));
+  // Array.from splits the name into letters (an emoji counts as one), so the
+  // cut never breaks a letter in half. slice keeps the first 16.
+  const short = Array.from(name).slice(0, MAX_NAME_LENGTH).join('');
+  const teams = state.teams.map((team, i) => (i === index ? { ...team, name: short } : team));
   return { ...state, teams: teams };
 }
 
@@ -335,9 +345,9 @@ export function setMode(state, mode) {
   return { ...state, mode: mode, teams: createRows(mode), endMode: endMode };
 }
 
-// Choose how long every turn lasts.
+// Choose how long every turn lasts: one of the TURN_LENGTHS.
 export function setTurnSeconds(state, turnSeconds) {
-  if (state.phase !== 'setup') return state;
+  if (state.phase !== 'setup' || !TURN_LENGTHS.includes(turnSeconds)) return state;
   return { ...state, turnSeconds: turnSeconds };
 }
 
@@ -348,20 +358,23 @@ export function setEndMode(state, endMode) {
   return { ...state, endMode: endMode };
 }
 
+// Choose the target score: one of the TARGET_SCORES.
 export function setTargetScore(state, targetScore) {
-  if (state.phase !== 'setup') return state;
+  if (state.phase !== 'setup' || !TARGET_SCORES.includes(targetScore)) return state;
   return { ...state, targetScore: targetScore };
 }
 
+// Choose how many rounds a fixed rounds game has: one of the ROUND_COUNTS.
 export function setTotalRounds(state, totalRounds) {
-  if (state.phase !== 'setup') return state;
+  if (state.phase !== 'setup' || !ROUND_COUNTS.includes(totalRounds)) return state;
   return { ...state, totalRounds: totalRounds };
 }
 
 // One turn: how many players are in each team, from 2 to 6.
-// Math.min and Math.max keep the number inside those limits.
+// Math.min and Math.max keep the number inside those limits. They can't fix
+// something that isn't a whole number (like NaN or "4"), so that is refused.
 export function setPlayersPerTeam(state, playersPerTeam) {
-  if (state.phase !== 'setup') return state;
+  if (state.phase !== 'setup' || !Number.isInteger(playersPerTeam)) return state;
   const limited = Math.min(MAX_PLAYERS_PER_TEAM, Math.max(MIN_PLAYERS_PER_TEAM, playersPerTeam));
   return { ...state, playersPerTeam: limited };
 }
@@ -450,10 +463,19 @@ export function startPick(state) {
   return { ...state, phase: 'pick' };
 }
 
+// Can this level be picked? It must be one of the levels in POINTS, and
+// have at least one prompt. (A level could only be empty if the deck file
+// were broken; then its card on Pick a level is greyed out.)
+// Object.hasOwn checks POINTS itself, so a name like 'toString', which every
+// object has hidden inside it, doesn't count as a level.
+export function canPickLevel(state, level) {
+  return Object.hasOwn(POINTS, level) && Array.isArray(state.decks[level]) && state.decks[level].length > 0;
+}
+
 // The player chose a level: start acting and show the first prompt.
 // The level then stays the same for the whole turn.
 export function pickLevel(state, level) {
-  if (state.phase !== 'pick') return state;
+  if (state.phase !== 'pick' || !canPickLevel(state, level)) return state;
   return drawPrompt({
     ...state,
     phase: 'acting',
@@ -474,6 +496,13 @@ export function drawPrompt(state) {
     const lastPrompt = used[used.length - 1];
     used = used.filter((text) => !deck.includes(text) || text === lastPrompt);
     unused = deck.filter((text) => !used.includes(text));
+  }
+
+  if (unused.length === 0) {
+    // The level has only one prompt, and it was the last one shown.
+    // There's nothing else to show, so show it again.
+    used = used.filter((text) => !deck.includes(text));
+    unused = deck;
   }
 
   const index = Math.floor(Math.random() * unused.length);
