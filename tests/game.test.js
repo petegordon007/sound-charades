@@ -57,8 +57,8 @@ function home(saved = {}, decks = DECKS) {
   return g.createHome(decks, saved);
 }
 
-// Go through What play style?, Who's playing? and Which game?, the way the
-// players do, and stop on Which game? (phase 'setup').
+// Go through What play style?, Who's playing? and How does the game end?, the way the
+// players do, and stop on How does the game end? (phase 'setup').
 // `rows` is how many teams or players; `names` are typed into the rows.
 function setUp({
   mode = 'teams',
@@ -87,9 +87,9 @@ function setUp({
   s = g.setTotalRounds(s, totalRounds);
   s = g.setPlayersPerTeam(s, playersPerTeam);
   s = g.setTurnSeconds(s, turnSeconds);
-  // A shortcut for tests: a game of 1 round, or to a target of 3, is quicker
-  // to play through than the shortest one on Which game?. The setters refuse
-  // those values, so put them straight into the state.
+  // A shortcut for tests: a game to a target of 3 is quicker to play through
+  // than the smallest target on How does the game end? (5). The setters refuse
+  // values like that, so put them straight into the state.
   if (s.targetScore !== targetScore) s = deepFreeze({ ...s, targetScore });
   if (s.totalRounds !== totalRounds) s = deepFreeze({ ...s, totalRounds });
   return s;
@@ -232,10 +232,11 @@ describe('createHome', () => {
   });
 
   test('keeps a saved turn length only if it is one the game offers', () => {
-    for (const seconds of [15, 30, 60, 90]) {
+    // 15, 30, 60 and 90 were the lengths before steppers: they must still load.
+    for (const seconds of [15, 30, 45, 60, 90, 120]) {
       assert.equal(home({ turnSeconds: seconds }).turnSeconds, seconds);
     }
-    for (const bad of [0, 14, 45, 91, -60, '30', null, undefined, NaN, 60.5]) {
+    for (const bad of [0, 14, 20, 91, 135, -60, '30', null, undefined, NaN, 60.5]) {
       assert.equal(home({ turnSeconds: bad }).turnSeconds, 60, `turnSeconds ${String(bad)}`);
     }
   });
@@ -286,7 +287,7 @@ describe('isEveryoneForThemselves', () => {
 
 // ---------- Moving between the screens before a game ----------
 
-describe('setup journey: Home › What play style? › Who\'s playing? › Which game?', () => {
+describe('setup journey: Home › What play style? › Who\'s playing? › How does the game end?', () => {
   test('each step only works from the screen before it', () => {
     const h = home();
     const style = g.openStyle(h);
@@ -649,9 +650,9 @@ describe('setMode (What play style?)', () => {
   });
 });
 
-// ---------- Which game? ----------
+// ---------- How does the game end? ----------
 
-describe('Which game? settings', () => {
+describe('How does the game end? settings', () => {
   test('setEndMode: target, rounds and once', () => {
     const s = setUp();
     assert.equal(g.setEndMode(s, 'rounds').endMode, 'rounds');
@@ -688,7 +689,7 @@ describe('Which game? settings', () => {
     }
   });
 
-  test('every setting only changes on Which game?', () => {
+  test('every setting only changes on How does the game end?', () => {
     const teams = g.openTeams(g.openStyle(home()));
     assert.equal(g.setEndMode(teams, 'rounds'), teams);
     assert.equal(g.setTargetScore(teams, 20), teams);
@@ -697,35 +698,51 @@ describe('Which game? settings', () => {
     assert.equal(g.setPlayersPerTeam(teams, 4), teams);
   });
 
-  test('setTurnSeconds refuses lengths the game does not offer', () => {
+  test('setTurnSeconds refuses lengths the stepper does not offer', () => {
     const s = setUp();
-    for (const bad of [0, -15, 45, '60', NaN, undefined]) {
+    // 0 and 135 are outside 15 to 120; 20 and 50 are between steps of 15.
+    for (const bad of [0, 135, 20, 50, -15, '60', 60.5, NaN, undefined]) {
       assert.equal(g.setTurnSeconds(s, bad), s, `seconds ${String(bad)}`);
     }
   });
 
-  test('setTurnSeconds accepts every length on Which game?', () => {
+  test('setTurnSeconds accepts every length from 15 to 120 in steps of 15', () => {
     const s = setUp();
-    for (const seconds of [15, 30, 60, 90]) {
+    for (let seconds = 15; seconds <= 120; seconds += 15) {
       assert.equal(g.setTurnSeconds(s, seconds).turnSeconds, seconds);
     }
   });
 
-  test('setTargetScore and setTotalRounds refuse values the game does not offer', () => {
+  test('setTargetScore accepts 5 to 50 points and refuses anything else', () => {
     const s = setUp();
-    for (const bad of [0, -1, NaN, '15', 1.5, 25, undefined]) {
+    for (const target of [5, 6, 23, 49, 50]) {
+      assert.equal(g.setTargetScore(s, target).targetScore, target);
+    }
+    for (const bad of [4, 51, 0, -1, NaN, '15', 15.5, undefined]) {
       assert.equal(g.setTargetScore(s, bad), s, `target ${String(bad)}`);
+    }
+  });
+
+  test('setTotalRounds accepts 1 to 10 turns each and refuses anything else', () => {
+    const s = setUp();
+    for (const rounds of [1, 2, 7, 10]) {
+      assert.equal(g.setTotalRounds(s, rounds).totalRounds, rounds);
+    }
+    for (const bad of [0, 11, -1, NaN, '5', 1.5, undefined]) {
       assert.equal(g.setTotalRounds(s, bad), s, `rounds ${String(bad)}`);
     }
   });
 
-  test('setTargetScore and setTotalRounds accept every choice on Which game?', () => {
-    const s = setUp();
-    for (const target of [10, 15, 20]) {
-      assert.equal(g.setTargetScore(s, target).targetScore, target);
-    }
-    for (const rounds of [3, 5, 7]) {
-      assert.equal(g.setTotalRounds(s, rounds).totalRounds, rounds);
+  test('SETTING_RANGES gives each stepper its limits, and isAllowed follows them', () => {
+    assert.deepEqual(game.SETTING_RANGES.targetScore, { min: 5, max: 50, step: 1 });
+    assert.deepEqual(game.SETTING_RANGES.totalRounds, { min: 1, max: 10, step: 1 });
+    assert.deepEqual(game.SETTING_RANGES.turnSeconds, { min: 15, max: 120, step: 15 });
+    assert.deepEqual(game.SETTING_RANGES.playersPerTeam, { min: 2, max: 6, step: 1 });
+    for (const [setting, { min, max, step }] of Object.entries(game.SETTING_RANGES)) {
+      assert.equal(game.isAllowed(setting, min), true, `${setting} min`);
+      assert.equal(game.isAllowed(setting, max), true, `${setting} max`);
+      assert.equal(game.isAllowed(setting, min - step), false, `${setting} below`);
+      assert.equal(game.isAllowed(setting, max + step), false, `${setting} above`);
     }
   });
 
@@ -818,7 +835,7 @@ describe('startGame', () => {
     assert.equal(acting.turn.prompt.text, 'easy 3');
   });
 
-  test('only from Which game?', () => {
+  test('only from How does the game end?', () => {
     const teams = g.openTeams(g.openStyle(home()));
     assert.equal(g.startGame(teams), teams);
   });
@@ -1563,7 +1580,7 @@ describe('Pass screen: Back, Pause game and isFirstTurn', () => {
     assert.equal(game.isFirstTurn(playTurnAndNext(s)), false);
   });
 
-  test('Back before the first turn returns to Which game?, keeping the choices and names', () => {
+  test('Back before the first turn returns to How does the game end?, keeping the choices and names', () => {
     const s = start({ names: ['Lions', ''], endMode: 'rounds', totalRounds: 7, turnSeconds: 30 });
     const back = g.backToSetup(s);
     assert.equal(back.phase, 'setup');

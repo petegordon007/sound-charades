@@ -11,7 +11,7 @@
 //   'style'   → What play style?: Teams, Players or 1v1 (Play goes here)
 //   'teams'   → Who's playing?: the names
 //               (only reached from 'style', with Let's go!; Back returns there)
-//   'setup'   → Which game?: how the game ends, how long a turn lasts
+//   'setup'   → How does the game end?: how the game ends, how long a turn lasts
 //               (only reached from 'teams', with Let's go!; Back returns there)
 // Then a game moves through these phases, over and over:
 //   'pass'    → hand the phone to the next team's player
@@ -32,25 +32,39 @@ export const POINTS = { easy: 1, medium: 2, hard: 3 };
 // whatever its level. The sound-maker still scores the level's points.
 export const GUESSER_POINTS = 1;
 
-// How long a turn can last, in seconds. Players choose one on the setup screen.
-const TURN_LENGTHS = [15, 30, 60, 90];
+// How long a turn lasts, in seconds, when the app opens.
 const DEFAULT_TURN_SECONDS = 60;
 
 // Reaching the target score makes the current round the last one.
-// This is the target chosen when the app opens; players can change it
-// to another of the TARGET_SCORES (the buttons on Which game?).
+// This is the target chosen when the app opens; players can change it.
 export const TARGET_SCORE = 15;
-const TARGET_SCORES = [10, 15, 20];
 
 // The same, for a game with a fixed number of rounds.
 export const TOTAL_ROUNDS = 5;
-const ROUND_COUNTS = [3, 5, 7];
 
 // One turn (Teams only): every player makes one sound, so a team of 3
 // plays 3 rounds. Players choose the team size; this is where it starts.
 const PLAYERS_PER_TEAM = 3;
 export const MIN_PLAYERS_PER_TEAM = 2;
 export const MAX_PLAYERS_PER_TEAM = 6;
+
+// Each setting on How does the game end? is a stepper (− 15 +). These are
+// the smallest and largest values, and how much one tap changes them.
+// ui.js greys out − and + at the ends; the setters below refuse anything else.
+export const SETTING_RANGES = {
+  targetScore: { min: 5, max: 50, step: 1 },     // Points to win
+  totalRounds: { min: 1, max: 10, step: 1 },     // Turns each
+  turnSeconds: { min: 15, max: 120, step: 15 },  // Seconds per turn: 15, 30, 45 … 120
+  playersPerTeam: { min: MIN_PLAYERS_PER_TEAM, max: MAX_PLAYERS_PER_TEAM, step: 1 },
+};
+
+// Is this a value the setting's stepper can show? It must be a whole number,
+// inside the range, and a whole number of steps from the smallest value.
+// (% gives what's left over after dividing: 45 % 15 is 0, 50 % 15 is 5.)
+export function isAllowed(setting, value) {
+  const { min, max, step } = SETTING_RANGES[setting];
+  return Number.isInteger(value) && value >= min && value <= max && (value - min) % step === 0;
+}
 
 // The ways a game can end. 'once' is One turn, and only Teams has it: in
 // Players and 1v1 it would always be one round.
@@ -124,7 +138,7 @@ export function createHome(decks, saved) {
     totalRounds: TOTAL_ROUNDS,  // only used when endMode is 'rounds'
     playersPerTeam: PLAYERS_PER_TEAM, // only used when endMode is 'once'
     // A saved setting could be out of date, so check it's one we offer.
-    turnSeconds: TURN_LENGTHS.includes(saved.turnSeconds) ? saved.turnSeconds : DEFAULT_TURN_SECONDS,
+    turnSeconds: isAllowed('turnSeconds', saved.turnSeconds) ? saved.turnSeconds : DEFAULT_TURN_SECONDS,
     decks: decks,               // every prompt we can draw from, by level
     used: Array.isArray(saved.used) ? saved.used : [], // prompts already shown, in this game or earlier ones
     savedGame: isUnfinished(saved.game) ? saved.game : null, // a game to resume, if any
@@ -247,14 +261,14 @@ export function openSetup(state) {
   return { ...state, phase: 'setup' };
 }
 
-// Back on Which game?: return to Who's playing?. The game choices are kept.
+// Back on How does the game end?: return to Who's playing?. The game choices are kept.
 export function backToTeams(state) {
   if (state.phase !== 'setup') return state;
   return { ...state, phase: 'teams' };
 }
 
 // Has the game started? Before the first turn, the Pass screen's Back goes
-// to Which game?; after it, Pause game goes Home.
+// to How does the game end?; after it, Pause game goes Home.
 export function isFirstTurn(state) {
   return state.phase === 'pass' && state.round === 1 && state.currentTeam === 0;
 }
@@ -345,9 +359,9 @@ export function setMode(state, mode) {
   return { ...state, mode: mode, teams: createRows(mode), endMode: endMode };
 }
 
-// Choose how long every turn lasts: one of the TURN_LENGTHS.
+// Choose how long every turn lasts: 15 to 120 seconds, in steps of 15.
 export function setTurnSeconds(state, turnSeconds) {
-  if (state.phase !== 'setup' || !TURN_LENGTHS.includes(turnSeconds)) return state;
+  if (state.phase !== 'setup' || !isAllowed('turnSeconds', turnSeconds)) return state;
   return { ...state, turnSeconds: turnSeconds };
 }
 
@@ -358,15 +372,15 @@ export function setEndMode(state, endMode) {
   return { ...state, endMode: endMode };
 }
 
-// Choose the target score: one of the TARGET_SCORES.
+// Choose the target score: 5 to 50 points.
 export function setTargetScore(state, targetScore) {
-  if (state.phase !== 'setup' || !TARGET_SCORES.includes(targetScore)) return state;
+  if (state.phase !== 'setup' || !isAllowed('targetScore', targetScore)) return state;
   return { ...state, targetScore: targetScore };
 }
 
-// Choose how many rounds a fixed rounds game has: one of the ROUND_COUNTS.
+// Choose how many rounds a fixed rounds game has: 1 to 10 turns each.
 export function setTotalRounds(state, totalRounds) {
-  if (state.phase !== 'setup' || !ROUND_COUNTS.includes(totalRounds)) return state;
+  if (state.phase !== 'setup' || !isAllowed('totalRounds', totalRounds)) return state;
   return { ...state, totalRounds: totalRounds };
 }
 
@@ -798,7 +812,7 @@ export function nextTurn(state) {
 }
 
 // Go back to Who's playing?, keeping the same game and the same names: the
-// moment people join, leave or team up. Which game? comes next, with the
+// moment people join, leave or team up. How does the game end? comes next, with the
 // last game's choices, to change them or start straight away.
 export function playAgain(state) {
   if (state.phase !== 'gameOver') return state;
