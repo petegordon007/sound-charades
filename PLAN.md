@@ -81,7 +81,7 @@ Habits that speed up learning:
 
 ## Roadmap
 
-Seven phases take you from an empty folder to a game you can share, and five more improve it after playtests; each one ends with something you can play or show.
+Seven phases take you from an empty folder to a game you can share, and the rest improve it after playtests; each one ends with something you can play or show.
 
 | Phase | What you build | What you learn | Done when |
 | --- | --- | --- | --- |
@@ -99,6 +99,9 @@ Seven phases take you from an empty folder to a game you can share, and five mor
 | 11. One turn | A third way to end a Teams game: every player makes one sound | Adding a rule without changing the others | A group plays a One turn game without asking how many rounds it is |
 | 12. Players first | Who's playing? (with Teams or Players) before Which game?, from playtest feedback | Changing a design when a playtest disagrees with you | Groups get through setup without going back |
 | 13. Play style | A What play style? screen with a card per style, and a 1v1 style for two players | Explaining choices on screen, playtesting a new rule | Two players pick 1v1 and choose Medium and Hard to win |
+| 14. How does the game end? | Which game? redesigned: a card per ending with the goal as its title and a picture of how it plays, and steppers | Prototyping interactions, CSS transitions | A new group picks an ending without asking what it means |
+| 15. Commentary cue | A cue that tells whoever holds the phone to read the commentary out and show the winner | Designing for a behaviour, not a screen | A group of new players reads the commentary out and sees the winner, with no help |
+| 16. Performers | A play style where a few people make the sounds and everyone else guesses | Turning something players did into a feature | A big group picks Performers and the guessers stay keen to the end |
 
 Phases 0 to 3 are the heart of the project; aim for one or two short sessions each.
 
@@ -418,6 +421,43 @@ Built on the branch `play-style`. Designed on the Claude Design canvas on Dec 23
 4. **How to play** has a third tab, **1v1**, with its own rules.
 
 **Playtest:** do 1v1 players feel the pull to pick Medium and Hard, or do they play Easy and draw? Does the guesser try as hard as the sound-maker? Do groups read the line on each card, or still open How to play?
+
+### Phase 14: How does the game end? (designing)
+
+Which game? becomes **How does the game end?**. Designed from mockups and a clickable prototype (Dec 27–30, 2026), in the private artifact "How does the game end? mockups". Not built yet: the build plan comes once the design is settled.
+
+Decided so far:
+- **Cards like What play style?**, one per ending. The chosen card opens to show a **picture of how it plays** (two team bars racing to a finish line, a dot for each turn, a figure for each player), a line of meaning and its setting. With 3 to 6 teams or players the pictures are drawn smaller.
+- **The goal is the title:** "First to 15 points", "5 turns each", "Everyone goes once". The number in the title follows the setting.
+- **The time estimate stays on Let's go!**, as today.
+- **Every setting is a stepper:** Points to win in steps of 1 (range to decide), Turns each from 1 to 10, Seconds per turn from 15 to 120 in steps of 15 (8 lengths). 10/15/20 points and 3/5/7 turns were early choices.
+- Players and 1v1 show two cards, because Everyone goes once is Teams only.
+
+**Idea:** a lower default number of turns for big groups. 6 teams at 5 turns each is about 42 minutes.
+
+### Phase 15: Commentary cue (to plan)
+
+From the playtest on Dec 27, 2026 (14 people, one phone, 5 had played the day before):
+- Nobody read the commentary out unprompted, until a returning player did; then everyone did.
+- At the final screen, the holder watched the winner themselves instead of holding the phone up. The "Hold the phone up" sticker was on the suspense screen, but only for about 1.3 seconds before the winner replaced it.
+
+So the holder doesn't know it's their job to share the screen; the missing piece is a cue. Three moments to redesign, from mockups first:
+
+| Moment | The cue has to get the holder to |
+| --- | --- |
+| End of turn | Read the commentary aloud |
+| And the winner is… | Get everyone looking before the reveal |
+| Final winners | Hold the phone up, and read the commentary aloud |
+
+Ideas, not yet agreed: a **"Read this out loud" label** on the commentary itself; showing the cue only for the first few turns; making "And the winner is…" wait for a **Reveal the winner** tap, with the drum roll, fanfare and fireworks moved to that tap.
+
+Check against: someone who hasn't played can tell what to do; a draw, 6 teams and long names; 375 × 667; the final screen readable across a room; 48 px tap targets; reduced motion and sound off.
+
+**Done when**, in a group where nobody has played before and with no help: someone reads the commentary out in the first few turns, and the holder shows the winner screen to the room.
+
+### Phase 16: Performers (to plan)
+
+In the Dec 27 playtest, 14 people made 3 teams named after 3 people. Those 3 made all the sounds and kept their own points; everyone else guessed. It already works as Teams with people's names. **Idea:** give it its own card on What play style?. Questions first: did the guessers stay keen to the end, when they can't win anything? Was it chosen because 14 was too many for the other styles, or because it sounded more fun?
 
 ## UI design plan
 
