@@ -9,8 +9,7 @@ import {
   getDefaultName,
   getGameMinutes,
   getTotalRounds,
-  MIN_PLAYERS_PER_TEAM,
-  MAX_PLAYERS_PER_TEAM,
+  SETTING_RANGES,
   isLastTurn,
   isLastTurnOfRound,
   getTopTeams,
@@ -42,25 +41,23 @@ const homeMessage = document.getElementById('home-message');
 const resumeButton = document.getElementById('resume-button');
 const playButton = document.getElementById('play-button');
 const helpPages = document.querySelectorAll('.help-page');
-const secondsButtons = document.querySelectorAll('[data-seconds]');
 const soundButtons = document.querySelectorAll('[data-sound]');
 const teamsHeading = document.getElementById('teams-heading');
 const teamList = document.getElementById('team-list');
 const addTeamButton = document.getElementById('add-team-button');
 const playModeButtons = document.querySelectorAll('[data-play-mode]');
-const endNote = document.getElementById('end-note');
 const startEstimate = document.getElementById('start-estimate');
 const passBackLabel = document.getElementById('pass-back-label');
-const modeButtons = document.querySelectorAll('[data-mode]');
-const targetButtons = document.querySelectorAll('[data-target]');
-const roundsButtons = document.querySelectorAll('[data-rounds]');
-const targetOptions = document.getElementById('target-options');
-const roundsOptions = document.getElementById('rounds-options');
-const onceButton = document.getElementById('once-button');
-const perTeamOptions = document.getElementById('per-team-options');
-const perTeamCount = document.getElementById('per-team-count');
-const perTeamMinus = document.getElementById('per-team-minus');
-const perTeamPlus = document.getElementById('per-team-plus');
+// How does the game end?: the cards, the steppers, the numbers they show
+// (data-show names the setting), and the three pictures.
+const endCards = document.querySelectorAll('.end-card');
+const stepperButtons = document.querySelectorAll('[data-setting]');
+const settingNumbers = document.querySelectorAll('[data-show]');
+const turnsWords = document.querySelectorAll('[data-turns-word]');
+const raceLanes = document.querySelector('.end-lanes');
+const racePicture = document.querySelector('.end-race');
+const dotsPicture = document.querySelector('.end-dots');
+const figuresPicture = document.querySelector('.end-figures');
 // "Round 2 of 5" appears on two screens, so it has a class instead of an id.
 const roundLabels = document.querySelectorAll('.round-label');
 const passTeamName = document.getElementById('pass-team-name');
@@ -433,36 +430,43 @@ export function showSoundChoice(isOn) {
   }
 }
 
-// Which game?: how the game ends and the turn length.
+// How does the game end?: one card per ending (the chosen one is open), the
+// steppers, and the turn length.
 function drawGameSettings(state) {
   app.className = '';
 
-  // One turn is for Teams only.
-  onceButton.hidden = state.mode !== 'teams';
-
-  // Show only the numbers that belong to the chosen way to end the game.
-  targetOptions.hidden = state.endMode !== 'target';
-  roundsOptions.hidden = state.endMode !== 'rounds';
-  perTeamOptions.hidden = state.endMode !== 'once';
-
-  // One turn: − and + stop working at the smallest and largest team.
-  perTeamCount.textContent = state.playersPerTeam;
-  perTeamMinus.disabled = state.playersPerTeam <= MIN_PLAYERS_PER_TEAM;
-  perTeamPlus.disabled = state.playersPerTeam >= MAX_PLAYERS_PER_TEAM;
-
-  if (state.endMode === 'once') {
-    endNote.textContent = `Teams of ${state.playersPerTeam}, everyone plays once.`;
-  } else if (state.endMode === 'rounds') {
-    // Teams: every team gets the turns. Players and 1v1: every player does.
-    const who = isEveryoneForThemselves(state) ? 'Everyone' : 'Each team';
-    endNote.textContent = `${who} gets ${state.totalRounds} turns.`;
-  } else {
-    endNote.textContent = `First to ${state.targetScore} points wins.`;
+  for (const card of endCards) {
+    const isChosen = card.dataset.end === state.endMode;
+    // Everyone goes once is for Teams only.
+    card.hidden = card.dataset.end === 'once' && state.mode !== 'teams';
+    card.classList.toggle('chosen', isChosen);
+    markChosen(card.querySelector('.end-pick'), isChosen);
+    // "inert" makes a part of the page untouchable and silent to screen
+    // readers: here, the folded-away part of each card.
+    card.querySelector('.end-open').inert = !isChosen;
+    card.querySelector('.end-short').inert = isChosen;
   }
+
+  // Every number on the screen that follows a setting, e.g. "First to 15 points".
+  for (const number of settingNumbers) {
+    number.textContent = state[number.dataset.show];
+  }
+  for (const word of turnsWords) {
+    word.textContent = state.totalRounds === 1 ? 'turn' : 'turns';
+  }
+
+  // − fades at the smallest value, + at the largest.
+  for (const button of stepperButtons) {
+    const { min, max } = SETTING_RANGES[button.dataset.setting];
+    const value = state[button.dataset.setting];
+    button.disabled = Number(button.dataset.change) < 0 ? value <= min : value >= max;
+  }
+
+  drawEndPictures(state);
 
   // The whole game's length, on the button that starts it. Who's playing?
   // came first, so the number of teams is known.
-  // One turn also says how many people play, and for how many rounds,
+  // Everyone goes once also says how many people play, and for how many rounds,
   // e.g. "6 players · 3 rounds · about 8 min".
   if (state.endMode === 'once') {
     const people = state.teams.length * state.playersPerTeam;
@@ -471,19 +475,60 @@ function drawGameSettings(state) {
   } else {
     startEstimate.textContent = getMinutesText(getGameMinutes(state));
   }
+}
 
-  for (const button of secondsButtons) {
-    markChosen(button, Number(button.dataset.seconds) === state.turnSeconds);
-  }
-  for (const button of modeButtons) {
-    markChosen(button, button.dataset.mode === state.endMode);
-  }
-  for (const button of targetButtons) {
-    markChosen(button, Number(button.dataset.target) === state.targetScore);
-  }
-  for (const button of roundsButtons) {
-    markChosen(button, Number(button.dataset.rounds) === state.totalRounds);
-  }
+// How far along each team's lane is in the race picture, as if mid-game.
+const RACE_PROGRESS = { red: 72, blue: 48, yellow: 62, green: 34, orange: 54, purple: 42 };
+
+// The pictures of how each ending plays, in the teams' (or players') colours.
+// With 3 or more they're drawn smaller, side by side, so the screen still
+// fits a small phone.
+function drawEndPictures(state) {
+  const colors = state.teams.map((team) => team.color);
+  const count = colors.length;
+  // 3 rows to a column (6 as 3 + 3), but 4 as 2 + 2.
+  const rows = count === 4 ? 2 : 3;
+  const columns = Math.ceil(count / rows);
+
+  racePicture.classList.toggle('three', count === 3);
+  racePicture.classList.toggle('many', count > 3);
+  dotsPicture.classList.toggle('many', count > 2);
+  dotsPicture.style.setProperty('--rows', rows);
+  dotsPicture.style.setProperty('--cols', columns);
+  figuresPicture.classList.toggle('many', count > 2);
+  figuresPicture.style.setProperty('--cols', count === 4 ? 2 : 3);
+
+  // First to 15 points: a lane per team, racing to the finish line.
+  drawPicture(raceLanes, colors.join(), () => colors.map((color) =>
+    `<span class="end-lane team-${color}"><span style="--progress: ${RACE_PROGRESS[color]}%"></span></span>`
+  ).join(''));
+
+  // 5 turns each: a dot per turn, about 2 in 5 filled in as played.
+  // --n staggers the dots, so they pop in one after another.
+  const turns = state.totalRounds;
+  const played = Math.floor(turns * 0.4);
+  drawPicture(dotsPicture, `${colors.join()} ${turns}`, () => colors.map((color) => {
+    const dots = Array.from({ length: turns }, (_, i) =>
+      `<span class="${i < played ? 'played' : ''}" style="--n: ${i}"></span>`).join('');
+    return `<div class="team-${color}">${dots}</div>`;
+  }).join(''));
+
+  // Everyone goes once: a figure for each player in each team.
+  const players = state.playersPerTeam;
+  drawPicture(figuresPicture, `${colors.join()} ${players}`, () => colors.map((color, team) => {
+    const figures = Array.from({ length: players }, (_, i) =>
+      `<span style="--n: ${count > 2 ? team + i : team * players + i}"></span>`).join('');
+    return `<div class="team-${color}">${figures}</div>`;
+  }).join(''));
+}
+
+// Draw a picture only when what it shows has changed (`key`). Drawing it
+// again would replace the pieces, and new pieces appear at once instead of
+// growing when their card opens.
+function drawPicture(element, key, makeHtml) {
+  if (element.dataset.drawn === key) return;
+  element.dataset.drawn = key;
+  element.innerHTML = makeHtml();
 }
 
 // What play style?: one card per style; the chosen one is lit up.
@@ -517,7 +562,7 @@ function drawWhoIsPlaying(state) {
   addTeamButton.hidden = state.teams.length >= getMaxTeams(state);
 }
 
-// "About 1 minute" or "About 5 minutes", for the go button on Which game?.
+// "About 1 minute" or "About 5 minutes", for the go button on How does the game end?.
 function getMinutesText(minutes) {
   return minutes === 1 ? 'About 1 minute' : `About ${minutes} minutes`;
 }

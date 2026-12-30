@@ -714,7 +714,7 @@
       <button id="next-button" class="button button-action">Let's go!</button>
     </section>
 
-    <!-- Screen 6: Which game? How the game ends and how long a turn lasts
+    <!-- Screen 6: How does the game end? The ending, its setting, and how long a turn lasts
          (phase "setup") -->
     <section id="screen-setup" class="screen screen-top-row screen-start" hidden>
       <div class="pick-heading">
@@ -742,49 +742,89 @@
             How to play
           </button>
         </div>
-        <h1 tabindex="-1">Which game?</h1>
+        <h1 tabindex="-1">How does the game end?</h1>
       </div>
 
-      <div class="setup-group">
-        <p id="end-label" class="label">How does the game end?</p>
-        <div class="option-row" role="group" aria-labelledby="end-label">
-          <button class="option-button" data-mode="target">Target score</button>
-          <button class="option-button" data-mode="rounds">Fixed rounds</button>
-          <!-- Teams mode only: ui.js hides it in Players mode. -->
-          <button id="once-button" class="option-button" data-mode="once">One turn</button>
+      <!-- One card per ending. The chosen card opens to show a picture of how
+           that ending plays, a line on what it means, and its stepper; the
+           others show a short line. The card can't be a button, because it
+           holds the stepper's buttons: its title is the button, and ui.js
+           also lets a tap anywhere on a closed card choose it.
+           Numbers and pictures are filled in by ui.js. -->
+      <div class="end-cards">
+        <div class="style-card end-card" data-end="target">
+          <button class="end-pick" data-end="target">
+            <span class="style-dot" aria-hidden="true"></span>
+            <span class="style-name">First to <span data-show="targetScore">15</span> points</span>
+          </button>
+          <div class="end-fold end-short"><div><p class="style-about">A race to the target.</p></div></div>
+          <div class="end-fold end-open"><div>
+            <div class="end-picture end-race" aria-hidden="true">
+              <div class="end-lanes"></div>
+              <span class="end-finish"></span>
+              <span class="end-finish-number" data-show="targetScore">15</span>
+            </div>
+            <p class="style-about">Everyone still gets equal turns.</p>
+            <div class="stepper" role="group" aria-labelledby="target-label">
+              <span id="target-label" class="stepper-label">Points to win</span>
+              <div class="stepper-controls">
+                <button class="stepper-button" data-setting="targetScore" data-change="-1" aria-label="Fewer points">−</button>
+                <span class="stepper-count" data-show="targetScore" aria-live="polite">15</span>
+                <button class="stepper-button" data-setting="targetScore" data-change="1" aria-label="More points">+</button>
+              </div>
+            </div>
+          </div></div>
         </div>
-        <!-- Only one of these three rows shows at a time. -->
-        <div id="target-options" class="option-row" role="group" aria-label="Target score">
-          <button class="option-button" data-target="10">10</button>
-          <button class="option-button" data-target="15">15</button>
-          <button class="option-button" data-target="20">20</button>
+
+        <div class="style-card end-card" data-end="rounds">
+          <button class="end-pick" data-end="rounds">
+            <span class="style-dot" aria-hidden="true"></span>
+            <span class="style-name"><span data-show="totalRounds">5</span> <span data-turns-word>turns</span> each</span>
+          </button>
+          <div class="end-fold end-short"><div><p class="style-about">Most points after <span data-show="totalRounds">5</span> <span data-turns-word>turns</span> wins.</p></div></div>
+          <div class="end-fold end-open"><div>
+            <div class="end-picture end-dots" aria-hidden="true"></div>
+            <p class="style-about">Most points after <span data-show="totalRounds">5</span> <span data-turns-word>turns</span> wins.</p>
+            <div class="stepper" role="group" aria-labelledby="rounds-label">
+              <span id="rounds-label" class="stepper-label">Turns each</span>
+              <div class="stepper-controls">
+                <button class="stepper-button" data-setting="totalRounds" data-change="-1" aria-label="Fewer turns">−</button>
+                <span class="stepper-count" data-show="totalRounds" aria-live="polite">5</span>
+                <button class="stepper-button" data-setting="totalRounds" data-change="1" aria-label="More turns">+</button>
+              </div>
+            </div>
+          </div></div>
         </div>
-        <div id="rounds-options" class="option-row" role="group" aria-label="Number of rounds" hidden>
-          <button class="option-button" data-rounds="3">3</button>
-          <button class="option-button" data-rounds="5">5</button>
-          <button class="option-button" data-rounds="7">7</button>
+
+        <!-- Teams only: ui.js hides it in Players and 1v1. -->
+        <div class="style-card end-card" data-end="once">
+          <button class="end-pick" data-end="once">
+            <span class="style-dot" aria-hidden="true"></span>
+            <span class="style-name">Everyone goes once</span>
+          </button>
+          <div class="end-fold end-short"><div><p class="style-about">Each player makes one sound.</p></div></div>
+          <div class="end-fold end-open"><div>
+            <div class="end-picture end-figures" aria-hidden="true"></div>
+            <p class="style-about">One sound each. Most points wins.</p>
+            <div class="stepper" role="group" aria-labelledby="per-team-label">
+              <span id="per-team-label" class="stepper-label">Players per team</span>
+              <div class="stepper-controls">
+                <button class="stepper-button" data-setting="playersPerTeam" data-change="-1" aria-label="One fewer player per team">−</button>
+                <span class="stepper-count" data-show="playersPerTeam" aria-live="polite">3</span>
+                <button class="stepper-button" data-setting="playersPerTeam" data-change="1" aria-label="One more player per team">+</button>
+              </div>
+            </div>
+          </div></div>
         </div>
-        <!-- One turn: how many players each team has, so how many rounds. -->
-        <div id="per-team-options" class="stepper" role="group" aria-labelledby="per-team-label" hidden>
-          <span id="per-team-label" class="soft">Players per team</span>
-          <div class="stepper-controls">
-            <button id="per-team-minus" class="stepper-button" aria-label="One fewer player per team">−</button>
-            <span id="per-team-count" class="stepper-count" aria-live="polite">3</span>
-            <button id="per-team-plus" class="stepper-button" aria-label="One more player per team">+</button>
-          </div>
-        </div>
-        <!-- What the chosen ending means. Filled in by ui.js. -->
-        <p id="end-note" class="soft option-note"></p>
       </div>
 
-      <!-- These numbers match TURN_LENGTHS in game.js. -->
-      <div class="setup-group">
-        <p id="seconds-label" class="label">How long is a turn?</p>
-        <div class="option-row" role="group" aria-labelledby="seconds-label">
-          <button class="option-button" data-seconds="15">15</button>
-          <button class="option-button" data-seconds="30">30</button>
-          <button class="option-button" data-seconds="60">60</button>
-          <button class="option-button" data-seconds="90">90</button>
+      <!-- Seconds per turn: 15 to 120 in steps of 15 (SETTING_RANGES in game.js). -->
+      <div class="stepper seconds-stepper" role="group" aria-labelledby="seconds-label">
+        <span id="seconds-label" class="stepper-label">Seconds per turn</span>
+        <div class="stepper-controls">
+          <button class="stepper-button" data-setting="turnSeconds" data-change="-1" aria-label="Less time">−</button>
+          <span class="stepper-count" aria-live="polite"><span data-show="turnSeconds">60</span>s</span>
+          <button class="stepper-button" data-setting="turnSeconds" data-change="1" aria-label="More time">+</button>
         </div>
       </div>
 

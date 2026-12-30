@@ -59,6 +59,9 @@
 
   /* Tap targets */
   --tap-min: 48px;       /* smallest anything tappable may be */
+
+  /* Motion */
+  --fold-time: 320ms;   /* a card on How does the game end? opening or closing */
   --button-height: 76px; /* main buttons: I'm ready, Got it, Next turn */
   --name-button-height: 56px; /* Players mode: the name buttons and Skip */
 }
@@ -126,19 +129,20 @@ h1:focus {
 .screen[hidden],
 .option-row[hidden],
 .stepper[hidden],
+.end-card[hidden],
 .help-page[hidden] {
   display: none;
 }
 
 /* Screens that start with a row of small buttons (‹ Back, How to play).
    That row is already 48 px tall, so less space above it; this also lets
-   Which game? fit on a 375 × 667 screen. */
+   How does the game end? fit on a 375 × 667 screen. */
 .screen-top-row {
   padding-top: var(--space-m);
 }
 
 /* Everything from the top, with no gaps spread between: How to play,
-   Settings, Who's playing? and Which game?, where the choices stay under
+   Settings, Who's playing? and How does the game end?, where the choices stay under
    the heading.
    A main button, if there is one, still sits at the bottom. */
 .screen-start {
@@ -757,18 +761,23 @@ h1:focus {
   color: var(--color-text-soft);
 }
 
-/* The chosen style: the same lime outline as the chosen option buttons,
-   and a dot in the middle of its ring. */
+/* The chosen style, or the chosen ending on How does the game end?: the
+   same lime outline as the chosen option buttons, and a dot in the middle
+   of its ring. */
 .style-card[aria-pressed="true"],
-.style-card[aria-pressed="true"] .style-dot {
+.style-card[aria-pressed="true"] .style-dot,
+.end-card.chosen,
+.end-card.chosen .style-dot {
   border-color: var(--color-action);
 }
 
-.style-card[aria-pressed="true"] .style-name {
+.style-card[aria-pressed="true"] .style-name,
+.end-card.chosen .style-name {
   color: var(--color-action);
 }
 
-.style-card[aria-pressed="true"] .style-dot::after {
+.style-card[aria-pressed="true"] .style-dot::after,
+.end-card.chosen .style-dot::after {
   content: '';
   width: 12px;
   height: 12px;
@@ -789,7 +798,254 @@ h1:focus {
   height: var(--icon-s);
 }
 
-/* One turn: "Players per team", with − 3 + on the right. */
+/* How does the game end?: one card per ending, stacked, built on the
+   What play style? cards (.style-card). Here the card is a box rather than
+   a button, because the chosen card holds a stepper: the title row is the
+   button (.end-pick). */
+.end-cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.end-card {
+  display: block;
+}
+
+.end-card:not(.chosen) {
+  cursor: pointer;
+}
+
+.end-pick {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-s);
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+/* The parts that open and close. Each fold is a grid with one row. A row of
+   0fr is 0 high; 1fr is as high as what's inside. Moving between the two
+   lets the browser animate to the right height without us measuring it.
+   The left padding lines the text up under the title, past the dot. */
+.end-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  padding-left: calc(24px + var(--space-s));
+  transition: grid-template-rows var(--fold-time) ease, opacity var(--fold-time);
+}
+
+.end-fold > div {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.end-fold .style-about {
+  margin: 2px 0 0;
+}
+
+/* A closed card shows its short line; the chosen card shows the rest. */
+.end-card:not(.chosen) .end-short,
+.end-card.chosen .end-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.end-card .stepper {
+  padding-top: 2px;
+}
+
+/* A little narrower inside a card, so "Points to win" fits on one line. */
+.end-card .stepper-count {
+  min-width: 52px;
+}
+
+/* The pictures of how each ending plays, in the teams' own colours. Each
+   piece starts shrunk to nothing and grows when its card opens; --n
+   (set by ui.js) staggers them so they pop in one after another. */
+.end-picture {
+  padding: 4px 0 0;
+}
+
+.end-picture span {
+  transform: scale(0);
+  transition: transform var(--fold-time) ease;
+  transition-delay: calc(var(--n, 0) * var(--fold-time) / 10);
+}
+
+.end-card.chosen .end-picture span {
+  transform: none;
+}
+
+/* First to 15 points: a lane per team racing to a dashed finish line. */
+.end-race {
+  display: grid;
+  grid-template-columns: 1fr 3px auto;
+  column-gap: 9px;
+  align-items: center;
+}
+
+.end-lanes {
+  display: grid;
+  gap: 5px;
+}
+
+.end-lanes > .end-lane {
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--color-track);
+  overflow: hidden;
+  transform: none;
+}
+
+/* The coloured part of a lane grows from the left (transform-origin). */
+.end-lane > span {
+  display: block;
+  width: var(--progress);
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--color-team);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition-duration: calc(var(--fold-time) * 1.8);
+}
+
+.end-card.chosen .end-lane > span {
+  transform: none;
+}
+
+.end-race .end-finish {
+  align-self: stretch;
+  min-height: 30px;
+  background: repeating-linear-gradient(var(--color-action) 0 6px, transparent 6px 8px);
+  transform: none;
+}
+
+.end-race .end-finish-number {
+  min-width: 17px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 15px;
+  line-height: 1;
+  color: var(--color-action);
+  transform: none;
+}
+
+/* 3 teams: slimmer lanes; 4 to 6: slimmer still, so the card stays short. */
+.end-race.three .end-lanes { gap: 4px; }
+.end-race.three .end-lane { height: 8px; }
+.end-race.many .end-lanes { gap: 2px; }
+.end-race.many .end-lane { height: 5px; }
+
+/* 5 turns each: a row of dots per team, one dot per turn, the first few
+   filled in as if played. Each dot is 16 px wide, but flex-shrink lets it
+   get narrower when there are too many to fit (10 turns with 6 teams),
+   and aspect-ratio keeps it round. */
+.end-dots {
+  display: grid;
+  gap: 6px;
+}
+
+.end-dots > div {
+  display: flex;
+  gap: 6px;
+}
+
+.end-dots > div > span {
+  width: 16px;
+  flex-shrink: 1;
+  min-width: 0;
+  aspect-ratio: 1;
+  border: 2px solid var(--color-team);
+  border-radius: 50%;
+}
+
+.end-dots > div > .played {
+  background: var(--color-team);
+}
+
+/* 3 to 6 teams: the rows sit in columns of up to 3, with smaller dots.
+   Each column is as wide as its dots need (max-content), but may shrink
+   (from 0) when the columns don't fit side by side. */
+.end-dots.many {
+  grid-auto-flow: column;
+  grid-template-rows: repeat(var(--rows), auto);
+  grid-template-columns: repeat(var(--cols), minmax(0, max-content));
+  justify-content: start;
+  gap: 5px var(--space-m);
+}
+
+.end-dots.many > div {
+  gap: 3px;
+}
+
+.end-dots.many > div > span {
+  width: 11px;
+  border-width: 1.5px;
+}
+
+/* Everyone goes once: a figure for each player, grouped by team. */
+.end-figures {
+  display: flex;
+  gap: 4px;
+}
+
+.end-figures > div {
+  display: flex;
+  gap: 4px;
+}
+
+.end-figures > div + div {
+  margin-left: 10px;
+}
+
+.end-figures > div > span {
+  width: 14px;
+  height: 22px;
+  border-radius: 7px 7px 4px 4px;
+  background: var(--color-team);
+}
+
+/* 3 to 6 teams: smaller figures, the teams in rows of up to 3. */
+.end-figures.many {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), auto);
+  justify-content: start;
+  gap: 6px var(--space-s);
+}
+
+.end-figures.many > div {
+  gap: 3px;
+}
+
+.end-figures.many > div + div {
+  margin-left: 0;
+}
+
+.end-figures.many > div > span {
+  width: 10px;
+  height: 14px;
+  border-radius: 5px 5px 3px 3px;
+}
+
+/* Seconds per turn sits at the bottom, just above Let's go!. */
+.screen-start > .seconds-stepper {
+  margin-top: auto;
+}
+
+.screen-start > .seconds-stepper + .button:last-child {
+  margin-top: 0;
+}
+
+/* A stepper: its name on the left, with − 3 + on the right. */
 .stepper {
   display: flex;
   align-items: center;
@@ -800,10 +1056,16 @@ h1:focus {
 .stepper-controls {
   display: flex;
   align-items: center;
-  gap: var(--space-s);
 }
 
+.stepper-label {
+  font-weight: 700;
+}
+
+/* The buttons can be held down to keep counting (see hold.js), so a long
+   press must not select text or open the phone's copy menu. */
 .stepper-button {
+  flex: none;
   width: var(--tap-min);
   height: var(--tap-min);
   border-radius: var(--radius-pill);
@@ -813,9 +1075,23 @@ h1:focus {
   font-size: var(--text-input);
   cursor: pointer;
   touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition: transform 120ms, border-color 120ms;
 }
 
-/* At 2 or 6 players, the button that can't go further fades.
+/* Being held: a lime outline, pressed in a little. */
+.stepper-button:active,
+.stepper-button.held {
+  transform: scale(0.93);
+}
+
+.stepper-button.held {
+  border-color: var(--color-action);
+}
+
+/* At the end of its range, the button that can't go further fades.
    So does a level card with no prompts (only if the deck file is broken). */
 .stepper-button:disabled,
 .level-card:disabled {
@@ -824,18 +1100,12 @@ h1:focus {
 }
 
 .stepper-count {
-  min-width: var(--space-l);
+  min-width: 68px; /* room for "120s", so the buttons don't move */
   text-align: center;
   font-family: var(--font-display);
   font-weight: 800;
   font-size: var(--text-input);
   color: var(--color-action);
-}
-
-/* A short line under a choice, saying what it means. */
-.option-note {
-  text-align: center;
-  font-size: var(--text-s);
 }
 
 /* ---------- Sound-wave decoration ---------- */
@@ -1698,6 +1968,12 @@ h1:focus {
 @media (prefers-reduced-motion: reduce) {
   .wave-drumming span {
     animation: none;
+  }
+
+  /* How does the game end?: cards open and close at once, pictures appear. */
+  .end-fold,
+  .end-picture span {
+    transition: none;
   }
 
   .timer-progress {

@@ -26,6 +26,7 @@ import {
   setTargetScore,
   setTotalRounds,
   setPlayersPerTeam,
+  SETTING_RANGES,
   startGame,
   startPick,
   pickLevel,
@@ -54,6 +55,7 @@ import {
   stopSounds,
 } from './sound.js';
 import { keepScreenOn, letScreenSleep } from './wakelock.js';
+import { holdToRepeat } from './hold.js';
 import {
   render,
   showMessage,
@@ -176,10 +178,21 @@ function handlePlayMode(mode) {
   update(setMode(state, mode));
 }
 
-// Save the turn length straight away, so it's remembered next time.
-function handleTurnLength(seconds) {
-  update(setTurnSeconds(state, seconds));
-  save('turnSeconds', state.turnSeconds);
+// The function in game.js that changes each setting on How does the game end?.
+const SETTERS = {
+  targetScore: setTargetScore,
+  totalRounds: setTotalRounds,
+  turnSeconds: setTurnSeconds,
+  playersPerTeam: setPlayersPerTeam,
+};
+
+// One tap of a stepper's − (change -1) or + (change 1). game.js refuses a
+// value past either end, so the number just stays put there.
+function handleSettingStep(setting, change) {
+  const value = state[setting] + change * SETTING_RANGES[setting].step;
+  update(SETTERS[setting](state, value));
+  // Save the turn length straight away, so it's remembered next time.
+  if (setting === 'turnSeconds') save('turnSeconds', state.turnSeconds);
 }
 
 // Switch the sound on or off, here and on the Settings screen.
@@ -198,7 +211,7 @@ function handleBack() {
   update(goHome(state));
 }
 
-// Back on the Pass screen. Before the first turn it returns to Which game?,
+// Back on the Pass screen. Before the first turn it returns to How does the game end?,
 // and the game that hadn't started is forgotten, so Home doesn't offer to
 // resume it. After that it's Pause game: Home, ready to resume.
 function handlePassBack() {
@@ -233,13 +246,13 @@ function handleAddTeam() {
   update(addTeam(state));
 }
 
-// Let's go! on Who's playing?: on to Which game?.
+// Let's go! on Who's playing?: on to How does the game end?.
 function handleNext() {
   update(openSetup(state));
   pauseButton('startGame'); // it appears right where the last Let's go! was
 }
 
-// Back on Which game?: return to Who's playing?.
+// Back on How does the game end?: return to Who's playing?.
 function handleBackToTeams() {
   update(backToTeams(state));
 }
@@ -386,9 +399,6 @@ document.getElementById('settings-button').addEventListener('click', handleSetti
 for (const button of document.querySelectorAll('[data-play-mode]')) {
   button.addEventListener('click', () => handlePlayMode(button.dataset.playMode));
 }
-for (const button of document.querySelectorAll('[data-seconds]')) {
-  button.addEventListener('click', () => handleTurnLength(Number(button.dataset.seconds)));
-}
 for (const button of document.querySelectorAll('[data-sound]')) {
   button.addEventListener('click', () => handleSound(button.dataset.sound === 'on'));
 }
@@ -405,27 +415,19 @@ teamList.addEventListener('input', handleTeamTyping);
 teamList.addEventListener('keydown', handleTeamKey);
 teamList.addEventListener('click', handleTeamListTap);
 document.getElementById('add-team-button').addEventListener('click', handleAddTeam);
-for (const button of document.querySelectorAll('[data-mode]')) {
-  button.addEventListener('click', () => update(setEndMode(state, button.dataset.mode)));
-}
-// Data attributes are always text, so Number() turns "15" into 15.
-for (const button of document.querySelectorAll('[data-target]')) {
-  button.addEventListener('click', () => {
-    update(setTargetScore(state, Number(button.dataset.target)));
+// How does the game end?: a tap anywhere on a card chooses that ending,
+// except on its stepper.
+for (const card of document.querySelectorAll('.end-card')) {
+  card.addEventListener('click', (event) => {
+    if (event.target.closest('.stepper')) return;
+    update(setEndMode(state, card.dataset.end));
   });
 }
-for (const button of document.querySelectorAll('[data-rounds]')) {
-  button.addEventListener('click', () => {
-    update(setTotalRounds(state, Number(button.dataset.rounds)));
-  });
+// Each stepper button says which setting it changes, and which way.
+// Data attributes are always text, so Number() turns "-1" into -1.
+for (const button of document.querySelectorAll('[data-setting]')) {
+  holdToRepeat(button, () => handleSettingStep(button.dataset.setting, Number(button.dataset.change)));
 }
-// One turn: the − and + buttons change the players per team by one.
-document.getElementById('per-team-minus').addEventListener('click', () => {
-  update(setPlayersPerTeam(state, state.playersPerTeam - 1));
-});
-document.getElementById('per-team-plus').addEventListener('click', () => {
-  update(setPlayersPerTeam(state, state.playersPerTeam + 1));
-});
 document.getElementById('style-next-button').addEventListener('click', handleStyleNext);
 document.getElementById('next-button').addEventListener('click', handleNext);
 document.getElementById('start-game-button').addEventListener('click', handleStartGame);
