@@ -329,7 +329,7 @@ Reconsider Lit or Preact (no build step) only if components become needed. Consi
 Found by the tests for `js/game.js` (Dec 26, 2026). **All fixed on Dec 27, 2026, before the playtest.** None could happen through the buttons, because the buttons only offer valid choices, but `game.js` now refuses bad values on its own. Each one had a **todo** test in `tests/game.test.js`; the `{ todo }` is gone, so they must pass from now on. A refused value leaves the state as it was. (The tests still play 1-round games and a target of 3 for speed: the `setUp` helper puts those straight into the state.)
 
 1. [x] **`setTurnSeconds` accepts any length,** such as 0, -15, 45, `"60"` or NaN. Only `createHome` checks a saved length against `TURN_LENGTHS`. Fix: refuse anything not in `TURN_LENGTHS`. Test: "setTurnSeconds refuses lengths the game does not offer".
-2. [x] **`setTargetScore` and `setTotalRounds` accept any value,** such as 0, -1, NaN, `"15"` or 1.5. A target of 0 would end the game after the first round; NaN would never end a target game. Fix: only accept the choices on Which game? (10, 15, 20 and 3, 5, 7), kept as lists like `TURN_LENGTHS` (`TARGET_SCORES`, `ROUND_COUNTS`). Test: "setTargetScore and setTotalRounds refuse values the game does not offer".
+2. [x] **`setTargetScore` and `setTotalRounds` accept any value,** such as 0, -1, NaN, `"15"` or 1.5. A target of 0 would end the game after the first round; NaN would never end a target game. Fix: only accept the choices on Which game? (10, 15, 20 and 3, 5, 7), kept as lists like `TURN_LENGTHS` (`TARGET_SCORES`, `ROUND_COUNTS`). In Phase 14 these lists became ranges for the steppers (`SETTING_RANGES`). Test: "setTargetScore and setTotalRounds refuse values the game does not offer".
 3. [x] **`setPlayersPerTeam` lets through values that aren't whole numbers.** NaN, `"4"`, 2.5 and `undefined` pass the 2-to-6 clamp. NaN rounds would make a One turn game never end. Fix: refuse anything that isn't a whole number before clamping. Test: "setPlayersPerTeam refuses a value that is not a whole number".
 4. [x] **`pickLevel` crashes with a level that doesn't exist,** such as `'expert'`: `drawPrompt` finds no deck and throws. Fix: refuse a level that isn't in `POINTS` (checked with `Object.hasOwn`, so `'toString'` doesn't count). `handlePickLevel` in `main.js` no longer starts the timer when the level is refused. Test: "pickLevel refuses a level that does not exist".
 5. [x] **A level with only one prompt shows `undefined`** on the second draw: `drawPrompt` keeps the last prompt out, so nothing is left. Fix: when the level has only one prompt, show it again. Test: "a level with one prompt keeps showing it".
@@ -422,16 +422,23 @@ Built on the branch `play-style`. Designed on the Claude Design canvas on Dec 23
 
 **Playtest:** do 1v1 players feel the pull to pick Medium and Hard, or do they play Easy and draw? Does the guesser try as hard as the sound-maker? Do groups read the line on each card, or still open How to play?
 
-### Phase 14: How does the game end? (designing)
+### Phase 14: How does the game end?
 
-Which game? becomes **How does the game end?**. Designed from mockups and a clickable prototype (Dec 27–30, 2026), in the private artifact "How does the game end? mockups". Not built yet: the build plan comes once the design is settled.
+Which game? becomes **How does the game end?**. Designed from mockups and a clickable prototype (Dec 27–30, 2026), in the private artifact "How does the game end? mockups". Built on the branch `phase-14-game-end` (Dec 30, 2026).
 
-Decided so far:
-- **Cards like What play style?**, one per ending. The chosen card opens to show a **picture of how it plays** (two team bars racing to a finish line, a dot for each turn, a figure for each player), a line of meaning and its setting. With 3 to 6 teams or players the pictures are drawn smaller.
-- **The goal is the title:** "First to 15 points", "5 turns each", "Everyone goes once". The number in the title follows the setting.
-- **The time estimate stays on Let's go!**, as today.
-- **Every setting is a stepper:** Points to win in steps of 1 (range to decide), Turns each from 1 to 10, Seconds per turn from 15 to 120 in steps of 15 (8 lengths). 10/15/20 points and 3/5/7 turns were early choices.
-- Players and 1v1 show two cards, because Everyone goes once is Teams only.
+1. **Cards like What play style?**, one per ending, sharing its card look (`.style-card`). The chosen card opens to show a **picture of how it plays**, a line of meaning and its stepper; the others show a short line. In code, the card is a box and its title row (`.end-pick`) is the button, because a button can't hold the stepper's buttons. A tap anywhere on a closed card chooses it.
+   - **Opening and closing** move each fold's `grid-template-rows` between `0fr` and `1fr`, so the browser animates to the right height without measuring (`--fold-time`, 320 ms). With reduce motion on, cards switch at once.
+   - **Pictures**, in the teams' or players' own colours (`drawEndPictures` in `js/ui.js`): lanes racing to a dashed finish line, a dot for each turn (about 2 in 5 filled in), a figure for each player. With 3 to 6 they're drawn smaller: thinner lanes, dots in columns of up to 3 teams, figures in rows of up to 3. The dots shrink to fit 10 turns. Each piece pops in when its card opens; a picture is only redrawn when its numbers change, or the pop-in wouldn't play.
+2. **The goal is the title:** "First to 15 points", "5 turns each" ("1 turn each"), "Everyone goes once". The number follows the setting. In code the endings keep their names (`'target'`, `'rounds'`, `'once'`).
+3. **Every setting is a stepper.** `SETTING_RANGES` in `js/game.js` holds each one's limits, and `isAllowed()` checks a value: Points to win 5 to 50, Turns each 1 to 10, Seconds per turn 15 to 120 in steps of 15, Players per team 2 to 6. Starting values are unchanged (15 points, 5 turns, 60 s). Saved turn lengths from before (15, 30, 60, 90) still load. The setters refuse anything else, and `ui.js` greys out − and + at the ends.
+4. **Hold to count faster** (`js/hold.js`): a tap counts once; held, it counts once, then about 6 a second after half a second, and about 15 a second after 2 more seconds. It stops on lifting the finger, sliding off, or the end of the range. A keyboard press counts once.
+5. **The time estimate stays on Let's go!**, as before.
+6. Players and 1v1 show two cards, because Everyone goes once is Teams only.
+7. **How to play** uses the new names and ranges, and says you can hold a button down.
+
+At 375 × 667 every case fits without scrolling; the tightest (2 teams, turns each open) has 3 px to spare between the cards and Seconds per turn.
+
+**Playtest:** do new groups pick an ending without asking what it means? Does anyone hold a button down, or only tap? Do big groups notice the time on Let's go! before choosing many turns?
 
 **Idea:** a lower default number of turns for big groups. 6 teams at 5 turns each is about 42 minutes.
 
@@ -636,10 +643,10 @@ Tick each skill off when you can explain it to someone else without Claude's hel
 
 ## Where we left off
 
-Phases 0 to 13 are done, and the game is live: three play styles (2 to 6 teams, 3 to 6 players, or 1v1 for two), three levels, three ways to end the game (One turn is for Teams only), 278 prompts (120 easy, 88 medium, 70 hard), game commentary, games you can pause and resume, and a setup journey of What play style? › Who's playing? › Which game? › Pass.
+Phases 0 to 14 are done, and the game is live: three play styles (2 to 6 teams, 3 to 6 players, or 1v1 for two), three levels, three ways to end the game (Everyone goes once is for Teams only), 278 prompts (120 easy, 88 medium, 70 hard), game commentary, games you can pause and resume, and a setup journey of What play style? › Who's playing? › How does the game end? › Pass.
 
-Next: finish "Getting ready for the alpha" (the "Tell Pete" link), then have a playtest. Before the link is shared, Pete will settle the licensing. The current thinking, not yet decided, is to keep the app open source and the prompts proprietary, in a separate private repo. It covers everything since Phase 7, so use the Playtest questions above. Still open: the target scores, editing prompts after playtests (in the private repo), and up to 8 players or teams.
+Next: finish "Getting ready for the alpha" (the "Tell Pete" link), then have a playtest. Before the link is shared, Pete will settle the licensing. The current thinking, not yet decided, is to keep the app open source and the prompts proprietary, in a separate private repo. It covers everything since Phase 7, so use the Playtest questions above. Still open: editing prompts after playtests (in the private repo), and up to 8 players or teams.
 
 The project is on GitHub at https://github.com/petegordon007/sound-charades. Run `git push` after merging a phase into `main`, so the online copy stays up to date. Pushing to `main` also updates the live game, through GitHub Pages.
 
-Testing tip: to test quickly, choose 15-second turns on Which game?. For a short game, temporarily change `TARGET_SCORE` to `3` in `js/game.js`, and change it back before committing.
+Testing tip: for a quick game, choose 15 seconds per turn on How does the game end?, and First to 5 points or 1 turn each.
