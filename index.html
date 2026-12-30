@@ -103,7 +103,7 @@
           <button class="help-card" data-help-page="game">
             <span class="help-icon" aria-hidden="true">🏆</span>
             <span class="style-text">
-              <span class="style-name">Which game?</span>
+              <span class="style-name">How does the game end?</span>
               <span class="style-about">How to win, rounds and turns</span>
             </span>
             <span class="help-chevron" aria-hidden="true">›</span>
@@ -291,7 +291,7 @@
         </ul>
       </div>
 
-      <!-- Which game? How to win, and the game's settings. -->
+      <!-- How does the game end? How to win, and the game's settings. -->
       <div class="help-page" data-page="game" hidden>
         <div class="top-row help-top-row">
           <button class="back-button" data-help-page="contents">
@@ -299,7 +299,7 @@
           </button>
           <button class="back-button help-close help-close-right">Close</button>
         </div>
-        <h1 tabindex="-1" class="help-heading">Which game?</h1>
+        <h1 tabindex="-1" class="help-heading">How does the game end?</h1>
         <p class="help-text">
           <strong>How to win:</strong> whoever has the most points at the end
           wins. If two or more share the top score, it’s a draw.
@@ -309,38 +309,42 @@
           everyone always has the same number of turns.
         </p>
 
-        <h2 class="label">How does the game end?</h2>
+        <h2 class="label">Pick one</h2>
         <ul class="help-list help-list-roomy">
           <li>
-            <strong>Target score</strong> (10, 15 or 20): a race to the score.
-            When someone reaches it, that’s the last round: anyone still to go
-            this round gets their turn, then the game ends. The most points
-            wins, even if someone else got to the target first.
+            <strong>First to 15 points</strong>: a race to the target. Set
+            <strong>Points to win</strong> from 5 to 50. When someone reaches
+            it, that’s the last round: anyone still to go this round gets their
+            turn, then the game ends. The most points wins, even if someone
+            else got to the target first.
           </li>
           <li>
-            <strong>Fixed rounds</strong> (3, 5 or 7): choose how many turns
-            each team or player gets. Good when you know how long you’ve got.
+            <strong>5 turns each</strong>: set <strong>Turns each</strong> from
+            1 to 10. Good when you know how long you’ve got.
           </li>
           <li>
-            <strong>One turn</strong> (Teams only): a quick game where everyone
-            makes one sound. Set <strong>Players per team</strong> to the size
-            of your teams. If they’re uneven, use the biggest team, and someone
-            in a smaller team goes twice.
+            <strong>Everyone goes once</strong> (Teams only): a quick game where
+            everyone makes one sound. Set <strong>Players per team</strong> to
+            the size of your teams. If they’re uneven, use the biggest team,
+            and someone in a smaller team goes twice.
           </li>
         </ul>
-
-        <h2 class="label">How long is a turn?</h2>
         <p class="help-text">
-          15, 30, 60 or 90 seconds. 60 is a good start. Shorter turns are
-          faster and harder.
+          Tap − or +, or hold one down to count faster.
+        </p>
+
+        <h2 class="label">Seconds per turn</h2>
+        <p class="help-text">
+          15 to 120 seconds. 60 is a good start. Shorter turns are faster and
+          harder.
         </p>
 
         <h2 class="label">Making sure everyone gets a go</h2>
         <p class="help-text">
           In Teams, the phone goes to a different sound-maker on each turn.
-          <strong>One turn</strong> gives everyone exactly one go. With
-          <strong>Fixed rounds</strong>, pick at least as many rounds as there
-          are people in your biggest team.
+          <strong>Everyone goes once</strong> gives everyone exactly one go.
+          With <strong>turns each</strong>, pick at least as many turns as
+          there are people in your biggest team.
         </p>
 
         <p class="help-text">
@@ -838,7 +842,7 @@
     <!-- Screen 7: hand the phone to the next team (phase "pass") -->
     <section id="screen-pass" class="screen screen-top-row" hidden>
       <div class="top-row">
-        <!-- Before the first turn: Back, to Which game?. After it: Pause game,
+        <!-- Before the first turn: Back, to How does the game end?. After it: Pause game,
              to Home, where Resume game carries on. ui.js sets the words. -->
         <button id="pass-back-button" class="back-button">
           <span aria-hidden="true">‹</span> <span id="pass-back-label">Back</span>

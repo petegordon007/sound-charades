@@ -42,7 +42,7 @@ export const TARGET_SCORE = 15;
 // The same, for a game with a fixed number of rounds.
 export const TOTAL_ROUNDS = 5;
 
-// One turn (Teams only): every player makes one sound, so a team of 3
+// Everyone goes once (Teams only): every player makes one sound, so a team of 3
 // plays 3 rounds. Players choose the team size; this is where it starts.
 const PLAYERS_PER_TEAM = 3;
 export const MIN_PLAYERS_PER_TEAM = 2;
@@ -66,7 +66,7 @@ export function isAllowed(setting, value) {
   return Number.isInteger(value) && value >= min && value <= max && (value - min) % step === 0;
 }
 
-// The ways a game can end. 'once' is One turn, and only Teams has it: in
+// The ways a game can end. 'once' is Everyone goes once, and only Teams has it: in
 // Players and 1v1 it would always be one round.
 const END_MODES = ['target', 'rounds', 'once'];
 
@@ -351,7 +351,7 @@ export function renameTeam(state, index, name) {
 // 3 players or 2 for 1v1. Players flick between modes to see what each offers, and rows
 // left over from the other mode looked like a bug. Tapping the mode that's
 // already chosen changes nothing, so it can't wipe the names.
-// Only Teams has One turn, so the others go back to a target score.
+// Only Teams has Everyone goes once, so the others go back to a target score.
 export function setMode(state, mode) {
   if (state.phase !== 'style' || !MODES.includes(mode)) return state;
   if (mode === state.mode) return state;
@@ -384,7 +384,7 @@ export function setTotalRounds(state, totalRounds) {
   return { ...state, totalRounds: totalRounds };
 }
 
-// One turn: how many players are in each team, from 2 to 6.
+// Everyone goes once: how many players are in each team, from 2 to 6.
 // Math.min and Math.max keep the number inside those limits. They can't fix
 // something that isn't a whole number (like NaN or "4"), so that is refused.
 export function setPlayersPerTeam(state, playersPerTeam) {
@@ -393,7 +393,7 @@ export function setPlayersPerTeam(state, playersPerTeam) {
   return { ...state, playersPerTeam: limited };
 }
 
-// How many rounds a game with a fixed length has. One turn: one round for
+// How many rounds a game with a fixed length has. Everyone goes once: one round for
 // each player in a team. (A target score game has no set number.)
 export function getTotalRounds(state) {
   return state.endMode === 'once' ? state.playersPerTeam : state.totalRounds;
@@ -833,6 +833,6 @@ function createNextHome(state) {
     endMode: state.endMode,
     targetScore: state.targetScore,
     totalRounds: state.totalRounds,
-    playersPerTeam: state.playersPerTeam ?? PLAYERS_PER_TEAM, // a game from before One turn has none
+    playersPerTeam: state.playersPerTeam ?? PLAYERS_PER_TEAM, // a game from before Everyone goes once has none
   };
 }

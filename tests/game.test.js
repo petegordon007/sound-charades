@@ -622,7 +622,7 @@ describe('setMode (What play style?)', () => {
     assert.equal(g.setMode(style, 'teams'), style);
   });
 
-  test('One turn is Teams only: leaving Teams goes back to a target score', () => {
+  test('Everyone goes once is Teams only: leaving Teams goes back to a target score', () => {
     let s = setUp({ endMode: 'once' });
     assert.equal(s.endMode, 'once');
     s = g.backToStyle(g.backToTeams(s));
@@ -660,7 +660,7 @@ describe('How does the game end? settings', () => {
     assert.equal(g.setEndMode(g.setEndMode(s, 'once'), 'target').endMode, 'target');
   });
 
-  test('setEndMode: One turn is refused in Players and 1v1', () => {
+  test('setEndMode: Everyone goes once is refused in Players and 1v1', () => {
     for (const mode of ['players', 'duel']) {
       const s = setUp({ mode });
       assert.equal(g.setEndMode(s, 'once'), s, mode);
@@ -755,7 +755,7 @@ describe('How does the game end? settings', () => {
 });
 
 describe('getTotalRounds', () => {
-  test('Fixed rounds: the rounds chosen. One turn: one round per player in a team', () => {
+  test('Turns each: the rounds chosen. Everyone goes once: one round per player in a team', () => {
     assert.equal(game.getTotalRounds(setUp({ endMode: 'rounds', totalRounds: 7 })), 7);
     assert.equal(game.getTotalRounds(setUp({ endMode: 'once', playersPerTeam: 4 })), 4);
   });
@@ -781,7 +781,7 @@ describe('getGameMinutes (the time estimate on Let\'s go!)', () => {
     assert.equal(game.getGameMinutes(setUp({ endMode: 'rounds', totalRounds: 5 })), 14);
   });
 
-  test('One turn, teams of 3, 15-second turns: 90 s = 2 min each', () => {
+  test('Everyone goes once, teams of 3, 15-second turns: 90 s = 2 min each', () => {
     assert.equal(game.getGameMinutes(setUp({ endMode: 'once', playersPerTeam: 3, turnSeconds: 15 })), 4);
   });
 
@@ -1297,7 +1297,7 @@ describe('the end of the game: fixed rounds and one turn', () => {
     assert.equal(countTurns(start({ endMode: 'rounds', totalRounds: 3, rows: 3 })), 9);
   });
 
-  test('One turn: one round for each player in a team', () => {
+  test('Everyone goes once: one round for each player in a team', () => {
     assert.equal(countTurns(start({ endMode: 'once', playersPerTeam: 2 })), 4);
     assert.equal(countTurns(start({ endMode: 'once', playersPerTeam: 6, rows: 3 })), 18);
   });
@@ -1716,7 +1716,7 @@ describe('playAgain', () => {
     assert.ok(again.used.length > 0);
   });
 
-  test('a game from before One turn gets the usual 3 players per team', () => {
+  test('a game from before Everyone goes once gets the usual 3 players per team', () => {
     let s = g.showWinner(playTurns(start({ endMode: 'rounds', totalRounds: 1 }), [{}, {}]));
     const { playersPerTeam, ...old } = s;
     assert.equal(g.playAgain(deepFreeze(old)).playersPerTeam, 3);
